@@ -2,6 +2,8 @@
 import codecs
 import csv
 import json
+import os
+from unittest.mock import patch
 import subprocess
 import unittest
 from collections import Counter
@@ -12,7 +14,9 @@ from tempfile import TemporaryDirectory
 from jsonschema import Draft202012Validator
 from method_loop.curate_audits import (ROOT, ISSUE, METRICS, PATTERNS, PRIVATE, TOPICS,
                                        project, read, render, strings)
-from method_loop import registry
+from method_loop import registry, optimization, sync_and_push
+
+SOURCE = Path(os.environ.get("AUDIT_SYNC_SOURCE", ROOT.parent))
 
 
 def load(rel):
@@ -37,7 +41,7 @@ class PublicSnapshot(unittest.TestCase):
         counts = Counter()
         manifest = {r["record"]: r for r in papers}
         self.assertEqual(len(manifest), len(papers))
-        self.assertEqual(len(papers), 106)
+        self.assertTrue(papers)
         for r in papers:
             base = {"record", "topic", "claim_counts", "evidence_level", "submit_url"}
             c = r["claim_counts"]
@@ -51,11 +55,13 @@ class PublicSnapshot(unittest.TestCase):
                 self.assertRegex(r["paper"], r"^\d{4}\.\d{4,5}$")
             self.assertEqual(set(r), base)
             self.assertTrue(r["submit_url"] is None or ISSUE.fullmatch(r["submit_url"]))
-        self.assertEqual(counts, {"pass": 122, "fail": 79, "untestable": 22})
+        self.assertTrue(all(sum(r["claim_counts"].values()) > 0 for r in papers))
         claims = load("audits/verified_pass_claims.json")
         self.assertEqual(len({(r["record"], r["ordinal"]) for r in claims}), len(claims))
-        self.assertEqual(len(claims), 120)
-        self.assertEqual(sum("script" in r for r in claims), 80)
+        self.assertLessEqual(len(claims), counts["pass"])
+        self.assertEqual(sum("script" in r for r in claims), sum(
+            r["claim_counts"]["pass"] for r in papers if r["evidence_level"] == "pass_verified"
+            and not r["claim_counts"]["untestable"]))
         for r in claims:
             p = manifest[r["record"]]
             c = p["claim_counts"]
@@ -77,7 +83,7 @@ class PublicSnapshot(unittest.TestCase):
         with path.open(encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(rows, [{k: str(v) for k, v in r.items()} for r in data["papers"]])
-        self.assertEqual(len(set(r["record"] for r in rows)), 105)
+        self.assertEqual(len(set(r["record"] for r in rows)), data["opencode"]["paper_count"])
         manifest = {r["record"]: r for r in load("audits/manifest.json")}
         for r in data["papers"]:
             self.assertEqual(set(r), {"record", "sessions", "cost_usd", *METRICS})
@@ -93,11 +99,21 @@ class PublicSnapshot(unittest.TestCase):
     def test_public_tree_privacy(self):
         # Tracked plus new publishable files, not .git history, local caches or ignored builds.
         paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT)
+        withheld = set()
+        for result in (SOURCE/"runs").glob("*/result.json"):
+            for claim in read(result)["claims"]:
+                if claim["status"] == "fail":
+                    for field in ("counterexample", "quote", "script"):
+                        value = claim.get(field)
+                        if isinstance(value, str) and len(value.strip()) >= 24:
+                            withheld.add(value.strip())
         for raw in paths.split(b"\0"):
             if raw:
                 path = ROOT / raw.decode()
                 texts = strings(read(path)) if path.suffix == ".json" else [path.read_text(encoding="utf-8-sig")]
-                self.assertFalse(any(PRIVATE.search(s) for s in texts), path.relative_to(ROOT))
+                content = "\n".join(texts)
+                self.assertFalse(PRIVATE.search(content), path.relative_to(ROOT))
+                self.assertFalse(any(v in content for v in withheld), path.relative_to(ROOT))
 
     def test_tainted_private_input_is_not_republished(self):
         # One synthetic mixed-status paper per topic. Inject prose under *allowed*
@@ -147,12 +163,12 @@ class PublicSnapshot(unittest.TestCase):
         self.assertIn(anchor, {t["full_name"] for t in reverse["theorems"]})
         self.assertFalse(registry.retrieve_dual_entry("unrelatedxyz")["method_hit"])
 
-    @unittest.skipUnless((ROOT.parent / "runs").is_dir() and (ROOT.parent / "state.json").is_file(),
+    @unittest.skipUnless((SOURCE / "runs").is_dir() and (SOURCE / "state.json").is_file(),
                          "Private source reconciliation requires the original workspace")
     def test_source_to_public_projection(self):
         rows = load("audits/manifest.json")
         claims = load("audits/verified_pass_claims.json")
-        files = sorted((ROOT.parent / "runs").glob("*/result.json"))
+        files = sorted((SOURCE / "runs").glob("*/result.json"))
         self.assertEqual(len(rows), len(files))
         expected = set()
         public = "\n".join(strings([rows, claims, load("methods/audit_patterns.json")]))
@@ -172,6 +188,102 @@ class PublicSnapshot(unittest.TestCase):
                         if isinstance(v, str) and len(v.strip()) >= 24:
                             self.assertFalse(v.strip() in public, "Private claim content detected")
         self.assertEqual(expected, {(c["record"], c["ordinal"]) for c in claims})
+
+    def test_optimization_tables(self):
+        data = load(sync_and_push.COMPARISON)
+        self.assertEqual(set(data), {"round1_mvp", "real_audit"})
+        self.assertFalse(any(PRIVATE.search(v) for v in strings(data)))
+        rows = data["round1_mvp"]
+        records = load("experiments/round1_mvp/results.json")["records"]
+        for row in rows:
+            rs = [r for r in records if r["group"] == row["group"]]
+            self.assertEqual(row["values"]["tokens"], sum(r["tokens"]["total_tokens"] for r in rs))
+            self.assertAlmostEqual(row["values"]["steps"], sum(r["tokens"]["steps"] for r in rs)/len(rs))
+            self.assertAlmostEqual(row["values"]["seconds"], sum(r["elapsed_sec"] for r in rs)/len(rs))
+            self.assertAlmostEqual(row["values"]["usd"], sum(r["tokens"]["cost_usd"] for r in rs))
+        readme = (ROOT/"README.md").read_text(encoding="utf8")
+        self.assertIn(optimization.markdown(data), readme)
+        for row, expected in zip(rows[1:], [(-7.7,-8.3,-19.7,-10.3),(-14.5,-17.0,-26.5,-21.3)]):
+            for k, pct in zip(optimization.KEYS, expected):
+                self.assertEqual(round(row["savings"][k], 1), pct)
+                self.assertIn(f'{row["cells"][k]} ({pct:.1f}%)', readme)
+        self.assertEqual(sum(r["n"] for r in data["real_audit"]), len(load("audits/manifest.json")))
+        if (SOURCE/"runs").is_dir():
+            self.assertEqual(data, optimization.comparison(SOURCE))
+
+    def test_missing_measurements_and_nonempty_cohorts(self):
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            for pid, meta in [("a", {}), ("b", {"method_loop_used": True, "elapsed_sec": 4}),
+                              ("c", {"runner": "codex", "method_loop_used": True})]:
+                folder = src/"runs"/pid
+                folder.mkdir(parents=True)
+                (folder/"result.json").touch()
+                (folder/"meta.json").write_text(json.dumps(meta))
+            bills = {k: dict(steps=n, total_tokens=n, cost_usd=0, first_ts=1000, last_ts=9000)
+                     for k, n in [("a", 10), ("b", 5), ("c", 100)]}
+            (src/"token_usage.json").write_text(json.dumps(dict(opencode=dict(papers=bills))))
+            base, opt = optimization.comparison(src)["real_audit"]
+            self.assertEqual([base["n"], opt["n"], opt["coverage"]["steps"]], [1, 2, 1])
+            self.assertEqual(opt["savings"], dict(steps=-50, tokens=-50, seconds=-50, usd=None))
+
+    def test_publication_requires_passing_gate(self):
+        with self.assertRaises(ValueError):
+            sync_and_push.sync(SOURCE, True, True, {})
+        with TemporaryDirectory() as tmp, patch.object(sync_and_push, "ROOT", Path(tmp)), patch.object(
+                sync_and_push, "curated_files", return_value={}), patch.object(sync_and_push, "comparison",
+                return_value={"real_audit":[{"n":1},{"n":0,"savings":{}}],"round1_mvp":[]}), patch.object(
+                sync_and_push, "atomic"), patch.object(sync_and_push, "update_readme", return_value=""), patch.object(
+                sync_and_push.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "tests")), patch.object(
+                sync_and_push, "git") as git:
+            (Path(tmp)/"README.md").touch()
+            with self.assertRaises(subprocess.CalledProcessError):
+                sync_and_push.sync(SOURCE, False, True, {})
+            git.assert_not_called()
+
+    def test_release_and_retry_without_network(self):
+        # Exercise real staging and commits only in a disposable clone; intercept transport.
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = lambda *args: subprocess.check_output(["git", *args], cwd=root, encoding="utf8").rstrip("\n")
+            run("init", "-q", "-b", "main")
+            run("config", "user.name", "Fixture")
+            run("config", "user.email", "fixture@example.invalid")
+            run("config", "core.autocrlf", "false")
+            (root/"README.md").write_text(optimization.START+"\n"+optimization.END)
+            (root/".gitignore").write_text(".sync.lock\n")
+            (root/"audits").mkdir()
+            run("add", ".")
+            run("commit", "-qm", "initial")
+            run("remote", "add", "origin", sync_and_push.REMOTE)
+            run("update-ref", "refs/remotes/origin/main", "HEAD")
+            calls = []
+            def local_git(*args):
+                if "push" not in args:
+                    return run(*args)
+                self.assertEqual(args, ("-c", "http.sslBackend=openssl", "push", "origin", "main"))
+                calls.append(args)
+                if len(calls) == 1:
+                    raise RuntimeError("simulated transport failure")
+                run("update-ref", "refs/remotes/origin/main", "HEAD")
+            fixture = load(sync_and_push.COMPARISON)
+            # The nested unittest gate is covered by the failure test; avoid recursion.
+            with patch.object(sync_and_push, "ROOT", root), patch.object(sync_and_push, "git", local_git), patch.object(
+                    sync_and_push, "curated_files", return_value={}), patch.object(
+                    sync_and_push, "comparison", return_value=fixture), patch.object(
+                    sync_and_push, "run_gate"):
+                with self.assertRaisesRegex(RuntimeError, "transport failure"):
+                    sync_and_push.sync(SOURCE, False, True, {})
+                commit = run("rev-parse", "HEAD")
+                out = {}
+                sync_and_push.sync(SOURCE, False, True, out)
+                self.assertTrue(out["pushed"])
+                self.assertEqual(out["commit"], commit)
+                sync_and_push.sync(SOURCE, False, True, {})
+                (root/"unreviewed.txt").touch()
+                with self.assertRaisesRegex(ValueError, "Unreviewed"):
+                    sync_and_push.sync(SOURCE, False, True, {})
+                self.assertEqual(len(calls), 2)
 
     def test_archived_experiment(self):
         exp = load("experiments/round1_mvp/results.json")

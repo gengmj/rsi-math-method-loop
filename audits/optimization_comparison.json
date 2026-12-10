@@ -1,0 +1,169 @@
+{
+  "round1_mvp": [
+    {
+      "label": "G0 · 直接 Agent",
+      "n": 6,
+      "values": {
+        "steps": 11.666666666666666,
+        "tokens": 676312,
+        "seconds": 47.156666666666666,
+        "usd": 0.025315
+      },
+      "displayed": {
+        "steps": 11.7,
+        "tokens": 676.3,
+        "seconds": 47.2,
+        "usd": 0.0253
+      },
+      "cells": {
+        "steps": "11.7",
+        "tokens": "676.3K",
+        "seconds": "47.2s",
+        "usd": "$0.0253"
+      },
+      "group": "G0",
+      "passed": 6,
+      "savings": {},
+      "raw_savings": {}
+    },
+    {
+      "label": "G1 · 加定理库",
+      "n": 6,
+      "values": {
+        "steps": 10.833333333333334,
+        "tokens": 620404,
+        "seconds": 37.87833333333333,
+        "usd": 0.02272
+      },
+      "displayed": {
+        "steps": 10.8,
+        "tokens": 620.4,
+        "seconds": 37.9,
+        "usd": 0.0227
+      },
+      "cells": {
+        "steps": "10.8",
+        "tokens": "620.4K",
+        "seconds": "37.9s",
+        "usd": "$0.0227"
+      },
+      "group": "G1",
+      "passed": 6,
+      "savings": {
+        "steps": -7.692307692307676,
+        "tokens": -8.265562620138988,
+        "seconds": -19.703389830508478,
+        "usd": -10.276679841897229
+      },
+      "raw_savings": {
+        "steps": -7.142857142857128,
+        "tokens": -8.266598847869034,
+        "seconds": -19.675549586484774,
+        "usd": -10.250839423266832
+      }
+    },
+    {
+      "label": "G2 · 再加方法卡和快筛",
+      "n": 6,
+      "values": {
+        "steps": 10,
+        "tokens": 561249,
+        "seconds": 34.69166666666667,
+        "usd": 0.019892
+      },
+      "displayed": {
+        "steps": 10.0,
+        "tokens": 561.2,
+        "seconds": 34.7,
+        "usd": 0.0199
+      },
+      "cells": {
+        "steps": "10.0",
+        "tokens": "561.2K",
+        "seconds": "34.7s",
+        "usd": "$0.0199"
+      },
+      "group": "G2",
+      "passed": 6,
+      "savings": {
+        "steps": -14.529914529914523,
+        "tokens": -17.01907437527723,
+        "seconds": -26.483050847457623,
+        "usd": -21.34387351778656
+      },
+      "raw_savings": {
+        "steps": -14.28571428571428,
+        "tokens": -17.013301553129324,
+        "seconds": -26.43316604227044,
+        "usd": -21.422081769701762
+      }
+    }
+  ],
+  "real_audit": [
+    {
+      "label": "基线组（未启用或无记录）",
+      "n": 106,
+      "values": {
+        "steps": 23.20952380952381,
+        "tokens": 1874918.3047619048,
+        "seconds": 184.18157142857143,
+        "usd": 0.04082203809523809
+      },
+      "displayed": {
+        "steps": 23.2,
+        "tokens": 1874918.0,
+        "seconds": 184.2,
+        "usd": 0.0408
+      },
+      "cells": {
+        "steps": "23.2",
+        "tokens": "1,874,918",
+        "seconds": "184.2s",
+        "usd": "$0.0408"
+      },
+      "coverage": {
+        "steps": 105,
+        "tokens": 105,
+        "seconds": 105,
+        "usd": 105
+      },
+      "ledger_time_count": 105,
+      "savings": {}
+    },
+    {
+      "label": "方法库优化组（方法卡 + AST 防空跑）",
+      "n": 0,
+      "values": {
+        "steps": null,
+        "tokens": null,
+        "seconds": null,
+        "usd": null
+      },
+      "displayed": {
+        "steps": null,
+        "tokens": null,
+        "seconds": null,
+        "usd": null
+      },
+      "cells": {
+        "steps": "—",
+        "tokens": "—",
+        "seconds": "—",
+        "usd": "—"
+      },
+      "coverage": {
+        "steps": 0,
+        "tokens": 0,
+        "seconds": 0,
+        "usd": 0
+      },
+      "ledger_time_count": 0,
+      "savings": {
+        "steps": null,
+        "tokens": null,
+        "seconds": null,
+        "usd": null
+      }
+    }
+  ]
+}

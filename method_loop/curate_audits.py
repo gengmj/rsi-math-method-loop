@@ -180,23 +180,27 @@ def render(data):
     return files
 
 
+def curated_files(source, offline):
+    cached = next((p for p in (source / "data/tasks.json", source / "tasks.json")
+                   if p.exists()), None)
+    tasks = []
+    if cached:
+        tasks = read(cached)
+    elif not offline:
+        try:
+            with urlopen(DESK + "/data/tasks.json", timeout=15) as response:
+                tasks = json.load(response)
+        except OSError:
+            pass  # Missing topics remain unknown.
+    return render(project(source, {r["id"]: r for r in tasks}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", type=Path, required=True)
     parser.add_argument("--offline", action="store_true", help="Use only cached tasks metadata")
     args = parser.parse_args()
-    cached = next((p for p in (args.source_dir / "data/tasks.json", args.source_dir / "tasks.json")
-                   if p.exists()), None)
-    tasks = []
-    if cached:
-        tasks = read(cached)
-    elif not args.offline:
-        try:
-            with urlopen(DESK + "/data/tasks.json", timeout=15) as response:
-                tasks = json.load(response)
-        except OSError:
-            print("Task snapshot unavailable; missing topics remain unknown.")
-    files = render(project(args.source_dir, {r["id"]: r for r in tasks}))
+    files = curated_files(args.source_dir, args.offline)
     for name, content in files.items():
         target = ROOT / name
         target.parent.mkdir(exist_ok=True)
