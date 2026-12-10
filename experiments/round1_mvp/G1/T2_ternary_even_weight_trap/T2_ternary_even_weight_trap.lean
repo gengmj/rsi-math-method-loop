@@ -1,0 +1,11 @@
+import MethodLoop.Track2Coding
+
+theorem T2_ternary_even_weight_trap :
+    ¬ (∀ u v : List Nat, u.length = v.length →
+        MethodLoop.Track2Coding.ternaryWeight u % 2 = 0 →
+        MethodLoop.Track2Coding.ternaryWeight v % 2 = 0 →
+        MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternaryAdd u v) % 2 = 0) := by
+  intro h
+  have hcounter := h [1, 1] [2, 1] (by rfl) (by decide) (by decide)
+  simp [MethodLoop.Track2Coding.ternaryWeight,
+    MethodLoop.Track2Coding.ternaryAdd] at hcounter

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RSI-Math Structured Method Card Schema",
+  "description": "Strict schema preventing vague platitudes or ungrounded LLM summaries in the Method Library (Principle 6).",
+  "type": "object",
+  "required": ["version", "methods"],
+  "properties": {
+    "version": { "type": "string" },
+    "methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "track",
+          "name",
+          "bottleneck_pattern",
+          "core_transformation",
+          "required_hypotheses",
+          "failure_conditions",
+          "variant_directions",
+          "lean_theorems",
+          "lean_counterexamples",
+          "keywords"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^M-[A-Z0-9]+-[0-9]+$" },
+          "track": { "type": "string", "enum": ["track1_graph", "track2_coding", "track3_mathlib2_nt"] },
+          "name": { "type": "string" },
+          "bottleneck_pattern": { "type": "string" },
+          "core_transformation": { "type": "string" },
+          "required_hypotheses": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "failure_conditions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "variant_directions": { "type": "array", "items": { "type": "string" } },
+          "lean_theorems": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "lean_counterexamples": { "type": "array", "items": { "type": "string" } },
+          "keywords": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+          "proven_variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["task_id", "lean_theorem", "summary", "verified_at"]
+            }
+          }
+        }
+      }
+    }
+  }
+}

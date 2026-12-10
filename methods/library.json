@@ -1,0 +1,155 @@
+{
+  "version": "0.1.0",
+  "methods": [
+    {
+      "id": "M-GRAPH-01",
+      "track": "track1_graph",
+      "name": "删边单调性 → 最小超限构造归约",
+      "bottleneck_pattern": "需要排除所有尺寸 > k 的合法有限构造（增广图、超限边集等），直接对任意长度构造做分类讨论会状态空间爆炸。",
+      "core_transformation": "利用删除单元素不破坏合法性（Hereditary P），通过连续删除 d = xs.length - (k + 1) 个元素（xs.drop d），将任意尺寸 > k 的合法构造归约到尺寸恰好为 k + 1 的最小超限构造，从而只需排除长度 = k + 1 的情形。",
+      "required_hypotheses": [
+        "Hereditary P：删除元素（如删边）不破坏构造合法性（∀ x xs, P (x :: xs) → P xs）",
+        "所有恰好达到最小超限尺寸 k + 1 的构造均不满足 P"
+      ],
+      "failure_conditions": [
+        "一旦 P 不满足删边单调性（例如要求总边数恰好等于某常数、或删边破坏连通性/正则性/下界约束），仅排除尺寸 = k + 1 无法推出尺寸 > k 全不成立（见反例 non_hereditary_counterexample）。"
+      ],
+      "variant_directions": [
+        "当删边会破坏 P 的合法性时，不要强证 Hereditary P；改证弱化条件 HasBoundedWitness P Q k：每个尺寸 > k 且满足 P 的构造都能提取出一个尺寸恰为 k + 1 且满足辅助不变量 Q 的合法见证，再排除所有尺寸 k + 1 上满足 Q 的构造。"
+      ],
+      "lean_theorems": [
+        "MethodLoop.Track1Graph.hereditary_drop_suffix",
+        "MethodLoop.Track1Graph.hereditary_minimal_obstruction",
+        "MethodLoop.Track1Graph.HasBoundedWitness"
+      ],
+      "lean_counterexamples": [
+        "MethodLoop.Track1Graph.non_hereditary_counterexample"
+      ],
+      "keywords": [
+        "Hereditary",
+        "HasBoundedWitness",
+        "minimal obstruction",
+        "length > k",
+        "drop",
+        "augmented graph",
+        "增广图",
+        "删边",
+        "见证",
+        "超限构造"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "T1_witness_obstruction",
+          "lean_theorem": "experiments/round1_mvp/G2/T1_witness_obstruction/T1_witness_obstruction.lean::T1_witness_obstruction",
+          "summary": "[prove] 非单调增广结构的有界见证排除定理（方法 M-GRAPH-01 变体生长）",
+          "verified_at": "2026-12-10T07:36:49Z"
+        },
+        {
+          "task_id": "T1_nonhereditary_even_sum_trap",
+          "lean_theorem": "experiments/round1_mvp/G2/T1_nonhereditary_even_sum_trap/T1_nonhereditary_even_sum_trap.lean::T1_nonhereditary_even_sum_trap",
+          "summary": "[disprove] 去掉删边单调性后的假排除命题（偶数和长度约束反例）",
+          "verified_at": "2026-12-10T07:40:32Z"
+        }
+      ]
+    },
+    {
+      "id": "M-CODE-01",
+      "track": "track2_coding",
+      "name": "二元码字逐位同步归纳与异或重量分解",
+      "bottleneck_pattern": "涉及两个等长码字（List Bool）的按位运算（xorVec）与汉明重量（hammingWeight / commonOnes）之间的精确恒等式或奇偶守恒。",
+      "core_transformation": "对第一个列表 u 做结构归纳并同时对第二个列表 v 分情况（利用 u.length = v.length 消去 nil/cons 不匹配分支），在首字符 (a, b) 上做 4 种 Bool 穷举（cases a <;> cases b）并配合 omega 直接闭合线性整数恒等式。",
+      "required_hypotheses": [
+        "两码字长度相等（u.length = v.length）",
+        "字母表为二元域 GF(2)（Bool，满足 1 + 1 = 0 的异或抵消律）"
+      ],
+      "failure_conditions": [
+        "推广到三元及以上有限域（q ≥ 3，如 ternaryAdd / ternaryWeight）时，偶汉明重量封闭性失效！反例：u = [1, 1], v = [1, 2] 均重 2，逐位模 3 和为 [2, 0] 重 1（奇数）。遇到非二元线性码的重量奇偶命题，务必先做小参数反例快筛。"
+      ],
+      "variant_directions": [
+        "若需把奇偶守恒升级为精确重量公式（用于推导二元码内积与自正交性），把模 2 等式替换为精确计数恒等式：hammingWeight (xorVec u v) + 2 * commonOnes u v = hammingWeight u + hammingWeight v。"
+      ],
+      "lean_theorems": [
+        "MethodLoop.Track2Coding.hammingWeight_xor_le",
+        "MethodLoop.Track2Coding.even_weight_xor_closed"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "hammingWeight",
+        "xorVec",
+        "commonOnes",
+        "ternaryWeight",
+        "ternaryAdd",
+        "linear code",
+        "even weight",
+        "编码",
+        "汉明重量",
+        "异或"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "T2_xor_weight_overlap_identity",
+          "lean_theorem": "experiments/round1_mvp/G2/T2_xor_weight_overlap_identity/T2_xor_weight_overlap_identity.lean::T2_xor_weight_overlap_identity",
+          "summary": "[prove] 二元线性码异或重量与公共 1 位置精确恒等式（方法 M-CODE-01 升级）",
+          "verified_at": "2026-12-10T07:41:59Z"
+        },
+        {
+          "task_id": "T2_ternary_even_weight_trap",
+          "lean_theorem": "experiments/round1_mvp/G2/T2_ternary_even_weight_trap/T2_ternary_even_weight_trap.lean::T2_ternary_even_weight_trap",
+          "summary": "[disprove] 三元码偶汉明重量封闭性假命题（方法 M-CODE-01 失败边界证伪）",
+          "verified_at": "2026-12-10T07:43:43Z"
+        }
+      ]
+    },
+    {
+      "id": "M-NT-01",
+      "track": "track3_mathlib2_nt",
+      "name": "递推求和闭式消去 + 有限模边界快筛（RSI-Math p3_thm1 同族）",
+      "bottleneck_pattern": "需要证明递归数列前缀和（如 sumFib / sumFibEven / sumFibOdd）的闭式恒等式，或判断某模 p 余数结论是否对所有素数成立。",
+      "core_transformation": "对上标 n 做简单数学归纳，利用递归定义把新一项并入 fib 的相邻两项递推关系（fib (k+2) = fib (k+1) + fib k），消去求和号得到闭式后再取模；对于带模条件的全称命题，先用 Python 在 p ∈ {2, 3, 5, 7, 11, 13} 暴力验算，有反例直接用 Lean 的 decide 构造反例证伪。",
+      "required_hypotheses": [
+        "严格核对求和下标是 0-based（fib 0 = 0）还是 1-based（差 1 是最常见误报源）",
+        "涉及减法（fib (n+2) - 1）在 Nat 上需先证 fib (n+2) ≥ 1 以防 Nat 截断减法陷阱"
+      ],
+      "failure_conditions": [
+        "Fibonacci 模 p 性质在退化素数 p = 2, 3, 5 上常出现例外（如 fib_sum_mod5_counterexample：sumFib 4 % 5 = 2 ≠ 1，以及 RSI-Math arXiv:2504.09938 的 p > 5 前提）；忽略小素数边界会直接导致假全称命题。"
+      ],
+      "variant_directions": [
+        "对于奇偶下标分离求和（sumFibEven / sumFibOdd），同样按 n 归纳，展开 fib (2*n + 3) = fib (2*n + 2) + fib (2*n + 1) 即可一步闭合。"
+      ],
+      "lean_theorems": [
+        "MethodLoop.Track3Mathlib2Bridge.fib_sum_identity",
+        "MethodLoop.Track3Mathlib2Bridge.fib_ge_one_of_pos",
+        "MethodLoop.Track3Mathlib2Bridge.sumFib_mod_eq"
+      ],
+      "lean_counterexamples": [
+        "MethodLoop.Track3Mathlib2Bridge.fib_sum_mod5_counterexample"
+      ],
+      "keywords": [
+        "fib",
+        "sumFib",
+        "sumFibEven",
+        "sumFibOdd",
+        "Fibonacci",
+        "mod",
+        "prime",
+        "p3_thm1",
+        "递归求和",
+        "模算术"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "T3_fib_even_index_sum",
+          "lean_theorem": "experiments/round1_mvp/G2/T3_fib_even_index_sum/T3_fib_even_index_sum.lean::T3_fib_even_index_sum",
+          "summary": "[prove] Fibonacci 偶数下标前缀和闭式恒等式（方法 M-NT-01 迁移）",
+          "verified_at": "2026-12-10T07:45:53Z"
+        },
+        {
+          "task_id": "T3_fib_prefix_mod_prime_trap",
+          "lean_theorem": "experiments/round1_mvp/G2/T3_fib_prefix_mod_prime_trap/T3_fib_prefix_mod_prime_trap.lean::T3_fib_prefix_mod_prime_trap",
+          "summary": "[disprove] Fibonacci 前 p 项和模 p 恒为 0 假命题（RSI-Math p3_thm1 风格反例）",
+          "verified_at": "2026-12-10T07:47:34Z"
+        }
+      ]
+    }
+  ]
+}

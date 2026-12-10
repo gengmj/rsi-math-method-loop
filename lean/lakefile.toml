@@ -1,0 +1,6 @@
+name = "method_loop"
+version = "0.1.0"
+defaultTargets = ["MethodLoop"]
+
+[[lean_lib]]
+name = "MethodLoop"

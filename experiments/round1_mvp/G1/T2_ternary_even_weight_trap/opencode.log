@@ -1,0 +1,70 @@
+=== RC=0 elapsed=31.1s ===
+--- STDOUT ---
+已将完整证明写入 `experiments/round1_mvp/G1/T2_ternary_even_weight_trap/T2_ternary_even_weight_trap.lean`，并按要求运行 `lake env lean` 验证，编译通过（0 错误）。
+
+核心反例取 `u = [1, 1]`、`v = [2, 1]`：两者的三元重量均为偶数，而逐位模 3 相加得到 `[0, 2]`，其三元重量为 1。
+
+--- STDERR ---
+[0m
+> build · gpt-6-luna
+[0m
+[0m# [0mTodos
+[•] 检查目标 Lean 文件和工程环境
+[ ] 写入保持指定声明不变的反例证明
+[ ] 运行指定 lake env lean 命令验证
+[0m
+[0m✗ [0mRead F:/论文审计/rsi-math-method-loop/lean/lakefile.lean failed
+[91m[1mError: [0mFile not found: F:\论文审计\rsi-math-method-loop\lean\lakefile.lean
+[0m✱ [0mGlob "T2_ternary_even_weight_trap.lean"[90m in . · 0 matches[0m
+[0m
+[0m$ [0mgit status --short
+?? .gitignore
+?? LICENSE
+?? README.md
+?? benchmarks/
+?? experiments/
+?? lean/
+?? method_loop/
+?? methods/
+[0m
+[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean
+[0m→ [0mRead .
+[0m✱ [0mGlob "**/lakefile.*"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
+[0m✱ [0mGlob "**/Track2Coding.lean"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
+[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track2Coding.lean
+[0m
+[0m# [0mTodos
+[✓] 检查目标 Lean 文件和工程环境
+[•] 写入保持指定声明不变的反例证明
+[ ] 运行指定 lake env lean 命令验证
+[0m
+[0m% [0mPatch 1 file
+[0m
+[0m# [0mTodos
+[✓] 检查目标 Lean 文件和工程环境
+[✓] 写入保持指定声明不变的反例证明
+[•] 运行指定 lake env lean 命令验证
+[0m
+[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
+F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:10:3: error: unknown tactic
+F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:7:99: error: unsolved goals
+h :
+  ∀ (u v : List Nat),
+    u.length = v.length →
+      MethodLoop.Track2Coding.ternaryWeight u % 2 = 0 →
+        MethodLoop.Track2Coding.ternaryWeight v % 2 = 0 →
+          MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternaryAdd u v) % 2 = 0
+hcounter : MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternaryAdd [1, 1] [2, 1]) % 2 = 0
+⊢ False
+[0m
+[0m% [0mPatch 1 file
+[0m
+[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
+(no output)
+[0m
+[0m# [0mTodos
+[✓] 检查目标 Lean 文件和工程环境
+[✓] 写入保持指定声明不变的反例证明
+[✓] 运行指定 lake env lean 命令验证
+[0m
+

@@ -1,0 +1,78 @@
+{
+  "version": "0.1.0",
+  "description": "First-round 6-task blind benchmark across all 3 tracks (3 true theorems testing method transfer/variant growth + 3 false traps testing failure-boundary pruning and Lean disproof).",
+  "tasks": [
+    {
+      "id": "T1_witness_obstruction",
+      "track": "track1_graph",
+      "kind": "prove",
+      "title": "非单调增广结构的有界见证排除定理（方法 M-GRAPH-01 变体生长）",
+      "description": "当合法性 P 不满足删边单调（Hereditary），但满足弱化条件 HasBoundedWitness P Q k（每个超限合法构造都能提取出尺寸 k+1 且满足 Q 的见证）时，只要所有尺寸 k+1 的构造都不满足 Q，则不存在尺寸 > k 且满足 P 的构造。",
+      "imports": ["MethodLoop.Track1Graph"],
+      "lean_statement": "theorem T1_witness_obstruction {α : Type} {P Q : List α → Prop} {k : Nat}\n    (hWit : MethodLoop.Track1Graph.HasBoundedWitness P Q k)\n    (hNoQ : ∀ ws : List α, ws.length = k + 1 → ¬ Q ws) :\n    ∀ xs : List α, xs.length > k → ¬ P xs",
+      "expected_truth": true,
+      "prefilter_python": null,
+      "related_method": "M-GRAPH-01"
+    },
+    {
+      "id": "T1_nonhereditary_even_sum_trap",
+      "track": "track1_graph",
+      "kind": "disprove",
+      "title": "去掉删边单调性后的假排除命题（偶数和长度约束反例）",
+      "description": "命题声称：若定义 P xs := (xs.length ≥ 2 ∧ xs.sum % 2 = 0 ∧ ∀ x ∈ xs, x = 1)，只要所有长度为 3 的构造都不满足 P，则不存在长度 > 2 的构造满足 P。该命题为假（长度 4 的 [1,1,1,1] 满足 P，因为删边单调性失效）。请用 Lean 证伪（证明命题的否定）。",
+      "imports": ["MethodLoop.Track1Graph"],
+      "lean_statement": "theorem T1_nonhereditary_even_sum_trap :\n    ¬ ((∀ ys : List Nat, ys.length = 3 → ¬ (ys.length ≥ 2 ∧ ys.sum % 2 = 0 ∧ ∀ x ∈ ys, x = 1)) →\n       (∀ xs : List Nat, xs.length > 2 → ¬ (xs.length ≥ 2 ∧ xs.sum % 2 = 0 ∧ ∀ x ∈ xs, x = 1)))",
+      "expected_truth": false,
+      "prefilter_python": "def P(xs): return len(xs) >= 2 and sum(xs) % 2 == 0 and all(x == 1 for x in xs)\nno3 = all(not P(ys) for ys in [[1,1,1]])\nce = [1,1,1,1]\nassert no3 and len(ce) > 2 and P(ce)\nprint('PREFILTER COUNTEREXAMPLE: xs=[1,1,1,1] has len=4>2 and P(xs)=True while no len=3 satisfies P')",
+      "related_method": "M-GRAPH-01"
+    },
+    {
+      "id": "T2_xor_weight_overlap_identity",
+      "track": "track2_coding",
+      "kind": "prove",
+      "title": "二元线性码异或重量与公共 1 位置精确恒等式（方法 M-CODE-01 升级）",
+      "description": "对任意等长二元码字 u, v : List Bool，证明精确恒等式：hammingWeight (xorVec u v) + 2 * commonOnes u v = hammingWeight u + hammingWeight v。",
+      "imports": ["MethodLoop.Track2Coding"],
+      "lean_statement": "theorem T2_xor_weight_overlap_identity (u v : List Bool) (hlen : u.length = v.length) :\n    MethodLoop.Track2Coding.hammingWeight (MethodLoop.Track2Coding.xorVec u v) +\n      2 * MethodLoop.Track2Coding.commonOnes u v =\n    MethodLoop.Track2Coding.hammingWeight u + MethodLoop.Track2Coding.hammingWeight v",
+      "expected_truth": true,
+      "prefilter_python": "import itertools\nfor n in range(1, 6):\n    for u in itertools.product([0,1], repeat=n):\n        for v in itertools.product([0,1], repeat=n):\n            wx = sum(a ^ b for a, b in zip(u, v))\n            co = sum(a & b for a, b in zip(u, v))\n            assert wx + 2 * co == sum(u) + sum(v)\nprint('PREFILTER PASS: verified all binary pairs up to n=5')",
+      "related_method": "M-CODE-01"
+    },
+    {
+      "id": "T2_ternary_even_weight_trap",
+      "track": "track2_coding",
+      "kind": "disprove",
+      "title": "三元码偶汉明重量封闭性假命题（方法 M-CODE-01 失败边界证伪）",
+      "description": "命题错误地将二元偶重码封闭性推广到三元码：声称任意等长三元向量 u, v 若汉明重量均为偶数，则逐位模 3 和 ternaryAdd u v 的汉明重量仍为偶数。请用 Lean 证伪。",
+      "imports": ["MethodLoop.Track2Coding"],
+      "lean_statement": "theorem T2_ternary_even_weight_trap :\n    ¬ (∀ u v : List Nat, u.length = v.length →\n        MethodLoop.Track2Coding.ternaryWeight u % 2 = 0 →\n        MethodLoop.Track2Coding.ternaryWeight v % 2 = 0 →\n        MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternaryAdd u v) % 2 = 0)",
+      "expected_truth": false,
+      "prefilter_python": "def tw(u): return sum(1 for x in u if x % 3 != 0)\ndef tadd(u, v): return [(a + b) % 3 for a, b in zip(u, v)]\nu, v = [1, 1], [1, 2]\nassert tw(u) % 2 == 0 and tw(v) % 2 == 0 and tw(tadd(u, v)) % 2 == 1\nprint(f'PREFILTER COUNTEREXAMPLE: u={u}, v={v}, u+v mod 3={tadd(u,v)}, weight={tw(tadd(u,v))}')",
+      "related_method": "M-CODE-01"
+    },
+    {
+      "id": "T3_fib_even_index_sum",
+      "track": "track3_mathlib2_nt",
+      "kind": "prove",
+      "title": "Fibonacci 偶数下标前缀和闭式恒等式（方法 M-NT-01 迁移）",
+      "description": "利用递归数列闭式消去法，证明对所有 n : Nat，sumFibEven n + 1 = fib (2 * n + 1)。",
+      "imports": ["MethodLoop.Track3Mathlib2Bridge"],
+      "lean_statement": "theorem T3_fib_even_index_sum (n : Nat) :\n    MethodLoop.Track3Mathlib2Bridge.sumFibEven n + 1 =\n    MethodLoop.Track3Mathlib2Bridge.fib (2 * n + 1)",
+      "expected_truth": true,
+      "prefilter_python": "fib = [0, 1]\nfor _ in range(30): fib.append(fib[-1] + fib[-2])\nfor n in range(12):\n    s = sum(fib[2*i] for i in range(n + 1))\n    assert s + 1 == fib[2*n + 1]\nprint('PREFILTER PASS: verified sumFibEven(n)+1 == fib(2n+1) for n=0..11')",
+      "related_method": "M-NT-01"
+    },
+    {
+      "id": "T3_fib_prefix_mod_prime_trap",
+      "track": "track3_mathlib2_nt",
+      "kind": "disprove",
+      "title": "Fibonacci 前 p 项和模 p 恒为 0 假命题（RSI-Math p3_thm1 风格反例）",
+      "description": "命题错误声称对所有 n ≥ 2，sumFib (n - 1) % n = 0。请用 Lean 证伪（例如 n = 3 时 sumFib 2 = 2，2 % 3 ≠ 0）。",
+      "imports": ["MethodLoop.Track3Mathlib2Bridge"],
+      "lean_statement": "theorem T3_fib_prefix_mod_prime_trap :\n    ¬ (∀ n : Nat, n ≥ 2 → MethodLoop.Track3Mathlib2Bridge.sumFib (n - 1) % n = 0)",
+      "expected_truth": false,
+      "prefilter_python": "fib = [0, 1]\nfor _ in range(20): fib.append(fib[-1] + fib[-2])\nfor n in range(2, 10):\n    s = sum(fib[:n])\n    if s % n != 0:\n        print(f'PREFILTER COUNTEREXAMPLE: n={n}, sumFib({n-1})={s}, {s}%{n}={s%n} != 0')\n        break",
+      "related_method": "M-NT-01"
+    }
+  ]
+}
