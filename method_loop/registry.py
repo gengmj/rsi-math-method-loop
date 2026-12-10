@@ -148,24 +148,28 @@ def record_verified_variant(
     methods_file: Path = METHODS_FILE,
 ) -> bool:
     """将经 Lean 内核验证通过的新证明/变体回流写入 methods/library.json（仅收真实验证结果）。"""
-    data = json.loads(methods_file.read_text(encoding="utf-8"))
-    updated = False
-    for m in data.get("methods") or []:
-        if m.get("id") != method_id:
-            continue
-        variants = m.setdefault("proven_variants", [])
-        variants = [v for v in variants if v.get("task_id") != task_id]
-        variants.append(
-            {
-                "task_id": task_id,
-                "lean_theorem": lean_theorem,
-                "summary": summary,
-                "verified_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            }
-        )
-        m["proven_variants"] = variants
-        updated = True
-        break
-    if updated:
-        methods_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return updated
+    from .cards import edit_library, _public
+
+    def edit(data):
+        updated = False
+        for m in data.get("methods") or []:
+            if m.get("id") != method_id:
+                continue
+            variants = m.setdefault("proven_variants", [])
+            variants = [v for v in variants if v.get("task_id") != task_id]
+            variants.append(
+                {
+                    "task_id": task_id,
+                    "lean_theorem": lean_theorem.replace(chr(92), "/"),
+                    "summary": summary,
+                    "verified_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                }
+            )
+            m["proven_variants"] = variants
+            updated = True
+            break
+        if updated:
+            _public(variants[-1])
+        return updated
+
+    return edit_library(methods_file, "schema", edit)

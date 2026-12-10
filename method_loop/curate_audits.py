@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DESK = "https://raw.githubusercontent.com/lizaixi01/paper-audit-desk/4860a17d5d3ac6025fc7b03c2f8641b391db4171"
 ISSUE = re.compile(r"https://github\.com/lizaixi01/paper-audit-desk/issues/[1-9]\d*")
 PRIVATE = re.compile(r"(?i)(?<![a-z])[a-z]:[\\/]|/(?:home|Users)/[^/\s]+|"
+                     r"\borg-[a-zA-Z0-9_-]{8,}|(?:organization[_ -]?id|org[_ -]?id)\s*[\"\x27]?\s*[:=]\s*[\"\x27]?[a-z0-9_-]{6,}|"
                      r"(?:gh[pousr]_|github_pat_|sk-)[\w-]{16,}|"
                      r"(?:authorization\s*:\s*bearer|cookie\s*:|api[_-]?key\s*[:=])\s*['\"]?[\w+/=.%-]{8,}")
 TOPICS = ("code", "seq", "graph", "nt", "alg", "other")
@@ -107,7 +108,7 @@ def project(src, tasks):
             row["evidence_level"] = "clue_pending_lean_l0_l1"
         else:
             state_status = state_row.get("status", "unknown")
-            if state_status not in ("submitted", "submit_rejected", "failed", "unknown", "skipped"):
+            if state_status not in ("submitted", "submit_rejected", "failed", "unknown", "skipped", "claimed"):
                 raise ValueError("Unrecognized submission state")
             row["status"] = state_status
             level = "pass_verified" if counts["pass"] and meta.get("validation_passed") else (
@@ -133,6 +134,12 @@ def project(src, tasks):
         if not restricted:
             row.update(tokens=billed["total_tokens"] if billed else None,
                        cost_usd=billed["cost_usd"] if billed else None)
+    # The live ledger includes jobs that have not produced any result yet.
+    # Keep every billed session without inventing a manifest entry or disclosing a paper.
+    pending = sorted(usage["opencode"]["papers"].keys() - topics.keys())
+    for i, pid in enumerate(pending, 1):
+        ledger.append(dict(record=f"P{i:03d}", **metrics(usage["opencode"]["papers"][pid],
+                                                        ("sessions", *METRICS, "cost_usd"))))
     oc = metrics(usage["opencode"]["summary"], ("paper_count", "sessions", *METRICS, "cost_usd"))
     agy = metrics(usage["agy"]["summary"], ("conversations", "steps", "total_tokens", "input_tokens",
                                             "cache_read_tokens", "output_tokens"))

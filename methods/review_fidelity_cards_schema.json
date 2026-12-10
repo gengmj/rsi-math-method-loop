@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "pattern": "^RF-[A-Z0-9-]+$",
+        "type": "string"
+      },
+      "category": {
+        "enum": [
+          "isolated_arithmetic",
+          "missing_definitions",
+          "quantifier_mismatch",
+          "incomplete_witness",
+          "skipped_core_theorems",
+          "convention_drift",
+          "junk_values"
+        ]
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "symptom_pattern": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rule": {
+        "type": "string",
+        "minLength": 1
+      },
+      "anti_pattern": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fix_strategy": {
+        "type": "string",
+        "minLength": 1
+      },
+      "keywords": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "evidence_count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "verified_at": {
+        "type": "string",
+        "minLength": 1,
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "category",
+      "title",
+      "symptom_pattern",
+      "rule",
+      "anti_pattern",
+      "fix_strategy",
+      "keywords",
+      "evidence_count",
+      "verified_at"
+    ],
+    "additionalProperties": false
+  }
+}

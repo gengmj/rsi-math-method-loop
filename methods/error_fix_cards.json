@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EF-HISTORY-UNKNOWN-MODULE",
+    "category": "import_missing",
+    "error_signature": "unknown module",
+    "hit_count": 9,
+    "fix_pattern": "在锁定依赖的工程中运行 lake env lean，并核对导入模块。",
+    "keywords": [
+      "import_missing",
+      "unknown module"
+    ],
+    "verified_at": "2026-12-10T13:39:57Z"
+  }
+]

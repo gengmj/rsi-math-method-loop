@@ -1,0 +1,273 @@
+[
+  {
+    "id": "FM-1008.1946",
+    "paper": "1008.1946",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Real",
+      "Real.exp"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "Real",
+      "Real.exp"
+    ],
+    "verified_at": "2026-12-10T13:11:06Z"
+  },
+  {
+    "id": "FM-1012.0433",
+    "paper": "1012.0433",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Rat"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "Rat"
+    ],
+    "verified_at": "2026-12-10T13:11:06Z"
+  },
+  {
+    "id": "FM-1010.3231",
+    "paper": "1010.3231",
+    "domain": "alg",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Fin",
+      "Matrix",
+      "Matrix.det",
+      "Matrix.mulVec",
+      "Nat",
+      "Real",
+      "Set.range",
+      "Submodule.span"
+    ],
+    "modeling_patterns": [
+      "用 Fin 类型编码指标范围，区分维数与最大下标。",
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "alg",
+      "Fin",
+      "Matrix",
+      "Matrix.det",
+      "Matrix.mulVec",
+      "Nat",
+      "Real",
+      "Set.range",
+      "Submodule.span"
+    ],
+    "verified_at": "2026-12-10T13:11:06Z"
+  },
+  {
+    "id": "FM-1001.1311",
+    "paper": "1001.1311",
+    "domain": "alg",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Field"
+    ],
+    "modeling_patterns": [
+      "逆元在零点也有值；用非零前提限定域上参数。"
+    ],
+    "keywords": [
+      "alg",
+      "Field"
+    ],
+    "verified_at": "2026-12-10T13:08:30Z"
+  },
+  {
+    "id": "FM-1001.3587",
+    "paper": "1001.3587",
+    "domain": "alg",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Group"
+    ],
+    "modeling_patterns": [
+      "用群乘法与逆元明确共轭方向，保留因子次序。",
+      "用显式存在见证表达不等条件，检查前提何时为空。"
+    ],
+    "keywords": [
+      "alg",
+      "Group"
+    ],
+    "verified_at": "2026-12-10T13:08:30Z"
+  },
+  {
+    "id": "FM-1006.0590",
+    "paper": "1006.0590",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "List",
+      "Nat"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "List",
+      "Nat"
+    ],
+    "verified_at": "2026-12-10T13:08:30Z"
+  },
+  {
+    "id": "FM-1201.6529",
+    "paper": "1201.6529",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Nat"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "Nat"
+    ],
+    "verified_at": "2026-12-10T13:15:18Z"
+  },
+  {
+    "id": "FM-1107.0495",
+    "paper": "1107.0495",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other"
+    ],
+    "verified_at": "2026-12-10T13:15:18Z"
+  },
+  {
+    "id": "FM-1512.02475",
+    "paper": "1512.02475",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Int",
+      "List",
+      "Nat"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "Int",
+      "List",
+      "Nat"
+    ],
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "FM-1410.2164",
+    "paper": "1410.2164",
+    "domain": "graph",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Fin",
+      "Int",
+      "Matrix",
+      "Matrix.mulVec",
+      "Nat",
+      "SimpleGraph"
+    ],
+    "modeling_patterns": [
+      "用 Fin 类型编码指标范围，区分维数与最大下标。",
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "graph",
+      "Fin",
+      "Int",
+      "Matrix",
+      "Matrix.mulVec",
+      "Nat",
+      "SimpleGraph"
+    ],
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "FM-1108.1445",
+    "paper": "1108.1445",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [
+      "Nat",
+      "Real"
+    ],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other",
+      "Nat",
+      "Real"
+    ],
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "FM-1211.5531",
+    "paper": "1211.5531",
+    "domain": "other",
+    "lean_version": "v4.36.0",
+    "mathlib_imports": [
+      "Mathlib"
+    ],
+    "mathlib_symbols": [],
+    "modeling_patterns": [
+      "检查边界输入及空类型，区分合法实例与空真。"
+    ],
+    "keywords": [
+      "other"
+    ],
+    "verified_at": "2026-12-10T13:31:57Z"
+  }
+]

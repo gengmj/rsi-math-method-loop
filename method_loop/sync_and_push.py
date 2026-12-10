@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,9 @@ REMOTE = 'https://github.com/gengmj/rsi-math-method-loop'
 COMPARISON = 'audits/optimization_comparison.json'
 # Initial AGY-reviewed installation; unrelated work must never enter an automatic commit.
 INSTALL = {'.gitignore', 'tests/test_repo_integrity.py', 'method_loop/curate_audits.py',
-           'method_loop/sync_and_push.py', 'method_loop/optimization.py', 'method_loop/sync_lock.py'}
+           'method_loop/sync_and_push.py', 'method_loop/optimization.py', 'method_loop/sync_lock.py',
+           'methods/review_fidelity_cards_schema.json', 'methods/debug_layer_stats_schema.json',
+           'methods/formalisation_patterns_schema.json', 'methods/error_fix_cards_schema.json'}
 
 
 def git(*args):
@@ -37,9 +40,22 @@ def atomic(path, content):
 
 
 def run_gate(src):
-    subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
+    subprocess.run([sys.executable, '-X', 'utf8', '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, stdout=sys.stderr, check=True,
                    env={**os.environ, 'AUDIT_SYNC_SOURCE': str(src.resolve())})
+
+
+def snapshot_inputs(source, destination):
+    """Capture only the private inputs used by the projector, outside the public tree."""
+    inputs = [source/name for name in ("state.json", "token_usage.json", "data/tasks.json", "tasks.json",
+                                       "paper-audit-method-kit/methods/library.json")]
+    for result in sorted((source/"runs").glob("*/result.json")):
+        inputs.extend((result, result.with_name("meta.json")))
+    for path in inputs:
+        if path.is_file():
+            target = destination/path.relative_to(source)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path,target)
 
 
 def sync(src, offline, publish, out):
@@ -48,7 +64,11 @@ def sync(src, offline, publish, out):
     lock = acquire(ROOT / '.sync.lock')
     if lock is None:
         raise RuntimeError('Another synchronization is running')
-    with lock:
+    with lock, tempfile.TemporaryDirectory() as private:
+        if Path(private).resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError("Private snapshot requires a temporary directory outside the public tree")
+        snapshot_inputs(src, Path(private))
+        src = Path(private)
         files = curated_files(src, offline)
         data = comparison(src)
         files[COMPARISON] = (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False)+'\n').encode()
@@ -68,7 +88,9 @@ def sync(src, offline, publish, out):
         if git('branch', '--show-current') != 'main' or git('remote', 'get-url', '--push', '--all', 'origin') not in (REMOTE, REMOTE+'.git'):
             raise ValueError('Unexpected publication branch or destination')
         bootstrap = not git('ls-tree', '--name-only', 'HEAD', '--', 'method_loop/sync_and_push.py')
-        allowed = files.keys() | (INSTALL if bootstrap else set())
+        allowed = files.keys() | {"methods/library.json", "methods/formalisation_patterns.json",
+                                  "methods/error_fix_cards.json", "methods/review_fidelity_cards.json",
+                                  "audits/debug_layer_stats.json"} | (INSTALL if bootstrap else set())
         if set(changed) - allowed or any(not (ROOT / p).is_file() for p in changed):
             raise ValueError('Unreviewed paths in worktree or index; publication stopped')
         pending = ROOT / git('rev-parse', '--git-path', 'audit-sync-pending')

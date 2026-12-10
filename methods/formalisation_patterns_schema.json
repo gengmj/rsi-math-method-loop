@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^FM-[0-9]{4}\\.[0-9]{4,5}$"
+      },
+      "paper": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[0-9]{4}\\.[0-9]{4,5}$"
+      },
+      "domain": {
+        "enum": [
+          "alg",
+          "nt",
+          "graph",
+          "code",
+          "seq",
+          "other"
+        ]
+      },
+      "lean_version": {
+        "const": "v4.36.0"
+      },
+      "mathlib_imports": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^Mathlib(?:\\.[A-Za-z][A-Za-z0-9_]*)*$"
+        },
+        "uniqueItems": true
+      },
+      "mathlib_symbols": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][\\w.]*$"
+        },
+        "uniqueItems": true
+      },
+      "modeling_patterns": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "keywords": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "verified_at": {
+        "type": "string",
+        "minLength": 1,
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "paper",
+      "domain",
+      "lean_version",
+      "mathlib_imports",
+      "mathlib_symbols",
+      "modeling_patterns",
+      "keywords",
+      "verified_at"
+    ],
+    "additionalProperties": false
+  }
+}

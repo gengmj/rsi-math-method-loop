@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^EF-[A-Z0-9_-]+$"
+      },
+      "error_signature": {
+        "type": "string",
+        "minLength": 1
+      },
+      "category": {
+        "enum": [
+          "import_missing",
+          "api_rename",
+          "type_coercion",
+          "tactic_failure",
+          "guard_violation",
+          "other"
+        ]
+      },
+      "fix_pattern": {
+        "type": "string",
+        "minLength": 1
+      },
+      "keywords": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "hit_count": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "verified_at": {
+        "type": "string",
+        "minLength": 1,
+        "format": "date-time",
+        "pattern": "Z$"
+      }
+    },
+    "required": [
+      "id",
+      "error_signature",
+      "category",
+      "fix_pattern",
+      "keywords",
+      "hit_count",
+      "verified_at"
+    ],
+    "additionalProperties": false
+  }
+}

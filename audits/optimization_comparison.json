@@ -102,73 +102,73 @@
   "real_audit": [
     {
       "label": "基线组（未启用或无记录）",
-      "n": 106,
+      "n": 111,
       "values": {
-        "steps": 23.21904761904762,
-        "tokens": 1874918.3047619048,
-        "seconds": 163.0909504950495,
-        "usd": 0.04082203809523809
+        "steps": 23.009090909090908,
+        "tokens": 1838427.5909090908,
+        "seconds": 162.18085046728973,
+        "usd": 0.04041547272727273
       },
       "displayed": {
-        "steps": 23.2,
-        "tokens": 1874918.0,
-        "seconds": 163.1,
-        "usd": 0.0408
+        "steps": 23.0,
+        "tokens": 1838428.0,
+        "seconds": 162.2,
+        "usd": 0.0404
       },
       "cells": {
-        "steps": "23.2",
-        "tokens": "1,874,918",
-        "seconds": "163.1s",
-        "usd": "$0.0408"
+        "steps": "23.0",
+        "tokens": "1,838,428",
+        "seconds": "162.2s",
+        "usd": "$0.0404"
       },
       "coverage": {
-        "steps": 105,
-        "tokens": 105,
-        "seconds": 101,
-        "usd": 105
+        "steps": 110,
+        "tokens": 110,
+        "seconds": 107,
+        "usd": 110
       },
-      "duration_outliers_excluded": 4,
-      "median_seconds": 130.743,
-      "duration_upper_fence": 546.88,
-      "ledger_time_count": 101,
+      "duration_outliers_excluded": 3,
+      "median_seconds": 130.572,
+      "duration_upper_fence": 597.123,
+      "ledger_time_count": 99,
       "savings": {}
     },
     {
       "label": "方法库优化组（方法卡 + AST 防空跑）",
-      "n": 0,
+      "n": 55,
       "values": {
-        "steps": null,
-        "tokens": null,
-        "seconds": null,
-        "usd": null
+        "steps": 22.563636363636363,
+        "tokens": 1435649.8727272728,
+        "seconds": 222.81105555555555,
+        "usd": 0.03419094545454546
       },
       "displayed": {
-        "steps": null,
-        "tokens": null,
-        "seconds": null,
-        "usd": null
+        "steps": 22.6,
+        "tokens": 1435650.0,
+        "seconds": 222.8,
+        "usd": 0.0342
       },
       "cells": {
-        "steps": "—",
-        "tokens": "—",
-        "seconds": "—",
-        "usd": "—"
+        "steps": "22.6",
+        "tokens": "1,435,650",
+        "seconds": "222.8s",
+        "usd": "$0.0342"
       },
       "coverage": {
-        "steps": 0,
-        "tokens": 0,
-        "seconds": 0,
-        "usd": 0
+        "steps": 55,
+        "tokens": 55,
+        "seconds": 54,
+        "usd": 55
       },
-      "duration_outliers_excluded": 0,
-      "median_seconds": null,
-      "duration_upper_fence": 546.88,
+      "duration_outliers_excluded": 1,
+      "median_seconds": 168.32799999999997,
+      "duration_upper_fence": 597.123,
       "ledger_time_count": 0,
       "savings": {
-        "steps": null,
-        "tokens": null,
-        "seconds": null,
-        "usd": null
+        "steps": -1.9359936783879927,
+        "tokens": -21.908815999799426,
+        "seconds": 37.3843181322411,
+        "usd": -15.40134718881292
       }
     }
   ]

@@ -1,0 +1,28 @@
+{
+  "samples": 40,
+  "compiled": 12,
+  "review_rejected": 9,
+  "repaired_approved": 0,
+  "submitted": 3,
+  "rate_limit_failures": 19,
+  "review_fidelity_cards": 7,
+  "method_cards": 8,
+  "formalisation_cards": 12,
+  "error_fix_cards": 1,
+  "compile_pass_rate": 0.3,
+  "review_categories": {
+    "isolated_arithmetic": 6,
+    "missing_definitions": 7,
+    "quantifier_mismatch": 5,
+    "incomplete_witness": 7,
+    "skipped_core_theorems": 2,
+    "convention_drift": 6,
+    "junk_values": 7
+  },
+  "retrieval_hits": {
+    "review_fidelity_cards": 40,
+    "method_cards": 3,
+    "formalisation_cards": 40,
+    "error_fix_cards": 11
+  }
+}

@@ -4,17 +4,17 @@
     "name": "枚举码字并重建重量分布",
     "procedure": "从生成关系构造去重后的码字，逐字计数非零坐标，再比较整个重量直方图。",
     "boundary": "先固定域、维数和零字口径；不要把二元加法的抵消规律搬到非二元域。",
-    "corpus_papers": 11,
-    "kit_papers": 9,
-    "matching_kit_papers": 3
+    "corpus_papers": 15,
+    "kit_papers": 12,
+    "matching_kit_papers": 5
   },
   {
     "topic": "seq",
     "name": "逐位计算周期统计",
     "procedure": "先直接生成一个完整周期，再逐移位计算相关量，与推导值逐项比较。",
     "boundary": "明确起始下标为 0 还是 1，以及末项是否与首项重复。",
-    "corpus_papers": 6,
-    "kit_papers": 5,
+    "corpus_papers": 10,
+    "kit_papers": 9,
     "matching_kit_papers": 2
   },
   {
@@ -22,35 +22,35 @@
     "name": "从定义枚举小图",
     "procedure": "按顶点数构造小图，过滤假设后直接数目标结构，与公式独立对照。",
     "boundary": "标记有向性、连通性和孤立点；不满足前提的图不得作为证据。",
-    "corpus_papers": 20,
-    "kit_papers": 12,
-    "matching_kit_papers": 9
+    "corpus_papers": 38,
+    "kit_papers": 27,
+    "matching_kit_papers": 21
   },
   {
     "topic": "nt",
     "name": "在有限模型中直接重算",
     "procedure": "按定义列出剩余类或有限环元素，逐项比较集合及其基数。",
     "boundary": "区分整数等式与同余；运用除法前检查分母可逆。",
-    "corpus_papers": 30,
-    "kit_papers": 20,
-    "matching_kit_papers": 16
+    "corpus_papers": 46,
+    "kit_papers": 28,
+    "matching_kit_papers": 21
   },
   {
     "topic": "alg",
     "name": "用穷举校准算法输出",
     "procedure": "在可穷举的输入上独立求可行解或最优值，与算法输出比对。",
     "boundary": "单列空输入、最小规模与并列最优；小例通过不认证渐近复杂度。",
-    "corpus_papers": 5,
-    "kit_papers": 3,
-    "matching_kit_papers": 1
+    "corpus_papers": 8,
+    "kit_papers": 4,
+    "matching_kit_papers": 2
   },
   {
     "topic": "other",
     "name": "用独立定义验证有限实例",
     "procedure": "把可计算条件拆成谓词，按原定义重算，并保存实际比较次数。",
     "boundary": "AST 先筛空脚本；只有触发有效比较的实例才计入，结构检查不代替数学核验。",
-    "corpus_papers": 34,
-    "kit_papers": 19,
+    "corpus_papers": 49,
+    "kit_papers": 20,
     "matching_kit_papers": 17
   }
 ]

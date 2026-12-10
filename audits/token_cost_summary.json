@@ -1,34 +1,34 @@
 {
   "opencode": {
-    "paper_count": 105,
-    "sessions": 110,
-    "steps": 2438,
-    "total_tokens": 196866422,
-    "input_tokens": 7308,
-    "output_tokens": 785442,
-    "reasoning_tokens": 1128240,
-    "cache_read_tokens": 183477343,
-    "cache_write_tokens": 11468089,
-    "cost_usd": 4.286314
+    "paper_count": 167,
+    "sessions": 191,
+    "steps": 3787,
+    "total_tokens": 281825972,
+    "input_tokens": 11295,
+    "output_tokens": 1158431,
+    "reasoning_tokens": 1695666,
+    "cache_read_tokens": 260971322,
+    "cache_write_tokens": 17989258,
+    "cost_usd": 6.347004
   },
   "agy": {
     "conversations": 3,
-    "steps": 268,
-    "total_tokens": 56950919,
-    "input_tokens": 2714757,
-    "cache_read_tokens": 53963482,
-    "output_tokens": 272680,
+    "steps": 421,
+    "total_tokens": 85266003,
+    "input_tokens": 5276790,
+    "cache_read_tokens": 79577900,
+    "output_tokens": 411313,
     "cost_usd": null
   },
   "combined": {
-    "steps": 2706,
-    "total_tokens": 253817341,
-    "input_tokens": 2722065,
-    "output_tokens": 1058122,
-    "reasoning_tokens": 1128240,
-    "cache_read_tokens": 237440825,
-    "cache_write_tokens": 11468089,
-    "opencode_cost_usd": 4.286314
+    "steps": 4208,
+    "total_tokens": 367091975,
+    "input_tokens": 5288085,
+    "output_tokens": 1569744,
+    "reasoning_tokens": 1695666,
+    "cache_read_tokens": 340549222,
+    "cache_write_tokens": 17989258,
+    "opencode_cost_usd": 6.347004
   },
   "papers": [
     {
@@ -70,6 +70,30 @@
     {
       "record": "A004",
       "sessions": 1,
+      "steps": 11,
+      "total_tokens": 315116,
+      "input_tokens": 33,
+      "output_tokens": 2580,
+      "reasoning_tokens": 5367,
+      "cache_read_tokens": 269975,
+      "cache_write_tokens": 37161,
+      "cost_usd": 0.011322
+    },
+    {
+      "record": "A005",
+      "sessions": 1,
+      "steps": 18,
+      "total_tokens": 1854751,
+      "input_tokens": 54,
+      "output_tokens": 6580,
+      "reasoning_tokens": 7357,
+      "cache_read_tokens": 1705900,
+      "cache_write_tokens": 134860,
+      "cost_usd": 0.04089
+    },
+    {
+      "record": "A006",
+      "sessions": 1,
       "steps": 19,
       "total_tokens": 914267,
       "input_tokens": 57,
@@ -80,7 +104,7 @@
       "cost_usd": 0.020303
     },
     {
-      "record": "A005",
+      "record": "A007",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 1090155,
@@ -92,7 +116,7 @@
       "cost_usd": 0.025809
     },
     {
-      "record": "A006",
+      "record": "A008",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 1351770,
@@ -104,7 +128,19 @@
       "cost_usd": 0.030597
     },
     {
-      "record": "A007",
+      "record": "A009",
+      "sessions": 2,
+      "steps": 29,
+      "total_tokens": 1697960,
+      "input_tokens": 84,
+      "output_tokens": 4605,
+      "reasoning_tokens": 9501,
+      "cache_read_tokens": 1503429,
+      "cache_write_tokens": 180341,
+      "cost_usd": 0.044638
+    },
+    {
+      "record": "A010",
       "sessions": 1,
       "steps": 15,
       "total_tokens": 1103906,
@@ -116,7 +152,7 @@
       "cost_usd": 0.027594
     },
     {
-      "record": "A008",
+      "record": "A011",
       "sessions": 1,
       "steps": 19,
       "total_tokens": 1142619,
@@ -128,7 +164,7 @@
       "cost_usd": 0.026226
     },
     {
-      "record": "A009",
+      "record": "A012",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 1136970,
@@ -140,7 +176,7 @@
       "cost_usd": 0.028711
     },
     {
-      "record": "A010",
+      "record": "A013",
       "sessions": 1,
       "steps": 14,
       "total_tokens": 687524,
@@ -152,7 +188,19 @@
       "cost_usd": 0.017911
     },
     {
-      "record": "A011",
+      "record": "A014",
+      "sessions": 1,
+      "steps": 22,
+      "total_tokens": 1259115,
+      "input_tokens": 66,
+      "output_tokens": 2945,
+      "reasoning_tokens": 8300,
+      "cache_read_tokens": 1149622,
+      "cache_write_tokens": 98182,
+      "cost_usd": 0.029398
+    },
+    {
+      "record": "A015",
       "sessions": 1,
       "steps": 23,
       "total_tokens": 913234,
@@ -164,7 +212,7 @@
       "cost_usd": 0.021506
     },
     {
-      "record": "A012",
+      "record": "A016",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 1218625,
@@ -176,7 +224,31 @@
       "cost_usd": 0.028014
     },
     {
-      "record": "A013",
+      "record": "A017",
+      "sessions": 1,
+      "steps": 17,
+      "total_tokens": 1323768,
+      "input_tokens": 51,
+      "output_tokens": 3838,
+      "reasoning_tokens": 9107,
+      "cache_read_tokens": 1209939,
+      "cache_write_tokens": 100833,
+      "cost_usd": 0.031181
+    },
+    {
+      "record": "A018",
+      "sessions": 2,
+      "steps": 36,
+      "total_tokens": 2056286,
+      "input_tokens": 105,
+      "output_tokens": 8273,
+      "reasoning_tokens": 8918,
+      "cache_read_tokens": 1845753,
+      "cache_write_tokens": 193237,
+      "cost_usd": 0.051218
+    },
+    {
+      "record": "A019",
       "sessions": 1,
       "steps": 21,
       "total_tokens": 1869841,
@@ -188,7 +260,7 @@
       "cost_usd": 0.038218
     },
     {
-      "record": "A014",
+      "record": "A020",
       "sessions": 1,
       "steps": 35,
       "total_tokens": 3713917,
@@ -200,7 +272,7 @@
       "cost_usd": 0.065997
     },
     {
-      "record": "A015",
+      "record": "A021",
       "sessions": 1,
       "steps": 15,
       "total_tokens": 576990,
@@ -212,19 +284,43 @@
       "cost_usd": 0.016949
     },
     {
-      "record": "A016",
-      "sessions": 1,
-      "steps": 28,
-      "total_tokens": 2405284,
-      "input_tokens": 84,
-      "output_tokens": 10520,
-      "reasoning_tokens": 12324,
-      "cache_read_tokens": 2265230,
-      "cache_write_tokens": 117126,
-      "cost_usd": 0.048723
+      "record": "A022",
+      "sessions": 2,
+      "steps": 21,
+      "total_tokens": 1003223,
+      "input_tokens": 57,
+      "output_tokens": 5964,
+      "reasoning_tokens": 7774,
+      "cache_read_tokens": 806443,
+      "cache_write_tokens": 182985,
+      "cost_usd": 0.037812
     },
     {
-      "record": "A017",
+      "record": "A023",
+      "sessions": 1,
+      "steps": 10,
+      "total_tokens": 288971,
+      "input_tokens": 30,
+      "output_tokens": 4577,
+      "reasoning_tokens": 3082,
+      "cache_read_tokens": 241658,
+      "cache_write_tokens": 39624,
+      "cost_usd": 0.011202
+    },
+    {
+      "record": "A024",
+      "sessions": 2,
+      "steps": 44,
+      "total_tokens": 3270059,
+      "input_tokens": 132,
+      "output_tokens": 18099,
+      "reasoning_tokens": 25890,
+      "cache_read_tokens": 3031170,
+      "cache_write_tokens": 194768,
+      "cost_usd": 0.076665
+    },
+    {
+      "record": "A025",
       "sessions": 1,
       "steps": 23,
       "total_tokens": 2082800,
@@ -236,7 +332,7 @@
       "cost_usd": 0.041709
     },
     {
-      "record": "A018",
+      "record": "A026",
       "sessions": 1,
       "steps": 24,
       "total_tokens": 2124487,
@@ -248,7 +344,7 @@
       "cost_usd": 0.041421
     },
     {
-      "record": "A019",
+      "record": "A027",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 2034579,
@@ -260,7 +356,31 @@
       "cost_usd": 0.04727
     },
     {
-      "record": "A020",
+      "record": "A028",
+      "sessions": 1,
+      "steps": 20,
+      "total_tokens": 1138871,
+      "input_tokens": 60,
+      "output_tokens": 7079,
+      "reasoning_tokens": 12202,
+      "cache_read_tokens": 1047268,
+      "cache_write_tokens": 72262,
+      "cost_usd": 0.029152
+    },
+    {
+      "record": "A029",
+      "sessions": 1,
+      "steps": 20,
+      "total_tokens": 1630813,
+      "input_tokens": 60,
+      "output_tokens": 6788,
+      "reasoning_tokens": 8064,
+      "cache_read_tokens": 1500578,
+      "cache_write_tokens": 115323,
+      "cost_usd": 0.036853
+    },
+    {
+      "record": "A030",
       "sessions": 1,
       "steps": 15,
       "total_tokens": 2034313,
@@ -272,7 +392,7 @@
       "cost_usd": 0.0477
     },
     {
-      "record": "A021",
+      "record": "A031",
       "sessions": 1,
       "steps": 13,
       "total_tokens": 552328,
@@ -284,7 +404,55 @@
       "cost_usd": 0.021779
     },
     {
-      "record": "A022",
+      "record": "A032",
+      "sessions": 2,
+      "steps": 26,
+      "total_tokens": 1140584,
+      "input_tokens": 75,
+      "output_tokens": 5160,
+      "reasoning_tokens": 4118,
+      "cache_read_tokens": 993392,
+      "cache_write_tokens": 137839,
+      "cost_usd": 0.03181
+    },
+    {
+      "record": "A033",
+      "sessions": 1,
+      "steps": 11,
+      "total_tokens": 268388,
+      "input_tokens": 33,
+      "output_tokens": 2799,
+      "reasoning_tokens": 2547,
+      "cache_read_tokens": 232000,
+      "cache_write_tokens": 31009,
+      "cost_usd": 0.008872
+    },
+    {
+      "record": "A034",
+      "sessions": 1,
+      "steps": 31,
+      "total_tokens": 2637843,
+      "input_tokens": 93,
+      "output_tokens": 5979,
+      "reasoning_tokens": 15708,
+      "cache_read_tokens": 2497952,
+      "cache_write_tokens": 118111,
+      "cost_usd": 0.050596
+    },
+    {
+      "record": "A035",
+      "sessions": 1,
+      "steps": 19,
+      "total_tokens": 1469367,
+      "input_tokens": 57,
+      "output_tokens": 2482,
+      "reasoning_tokens": 2596,
+      "cache_read_tokens": 1356796,
+      "cache_write_tokens": 107436,
+      "cost_usd": 0.029542
+    },
+    {
+      "record": "A036",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 687599,
@@ -296,7 +464,7 @@
       "cost_usd": 0.01879
     },
     {
-      "record": "A023",
+      "record": "A037",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 2866063,
@@ -308,7 +476,7 @@
       "cost_usd": 0.055476
     },
     {
-      "record": "A024",
+      "record": "A038",
       "sessions": 1,
       "steps": 35,
       "total_tokens": 2395601,
@@ -320,7 +488,19 @@
       "cost_usd": 0.047307
     },
     {
-      "record": "A025",
+      "record": "A039",
+      "sessions": 2,
+      "steps": 31,
+      "total_tokens": 1692078,
+      "input_tokens": 90,
+      "output_tokens": 6913,
+      "reasoning_tokens": 10573,
+      "cache_read_tokens": 1535799,
+      "cache_write_tokens": 138703,
+      "cost_usd": 0.041448
+    },
+    {
+      "record": "A040",
       "sessions": 1,
       "steps": 23,
       "total_tokens": 2055022,
@@ -332,7 +512,7 @@
       "cost_usd": 0.04188
     },
     {
-      "record": "A026",
+      "record": "A041",
       "sessions": 1,
       "steps": 20,
       "total_tokens": 1184926,
@@ -344,7 +524,7 @@
       "cost_usd": 0.030778
     },
     {
-      "record": "A027",
+      "record": "A042",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 1046904,
@@ -356,7 +536,7 @@
       "cost_usd": 0.025024
     },
     {
-      "record": "A028",
+      "record": "A043",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 2273320,
@@ -368,7 +548,7 @@
       "cost_usd": 0.044527
     },
     {
-      "record": "A029",
+      "record": "A044",
       "sessions": 1,
       "steps": 28,
       "total_tokens": 1714736,
@@ -380,7 +560,7 @@
       "cost_usd": 0.037032
     },
     {
-      "record": "A030",
+      "record": "A045",
       "sessions": 1,
       "steps": 20,
       "total_tokens": 2070200,
@@ -392,7 +572,7 @@
       "cost_usd": 0.042641
     },
     {
-      "record": "A031",
+      "record": "A046",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 1016047,
@@ -404,7 +584,7 @@
       "cost_usd": 0.025034
     },
     {
-      "record": "A032",
+      "record": "A047",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 2357157,
@@ -416,7 +596,7 @@
       "cost_usd": 0.052759
     },
     {
-      "record": "A033",
+      "record": "A048",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 1612210,
@@ -428,7 +608,7 @@
       "cost_usd": 0.034856
     },
     {
-      "record": "A034",
+      "record": "A049",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 884706,
@@ -440,7 +620,7 @@
       "cost_usd": 0.023929
     },
     {
-      "record": "A035",
+      "record": "A050",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 2368954,
@@ -452,7 +632,7 @@
       "cost_usd": 0.087615
     },
     {
-      "record": "A036",
+      "record": "A051",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 3320401,
@@ -464,7 +644,7 @@
       "cost_usd": 0.062335
     },
     {
-      "record": "A037",
+      "record": "A052",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 728751,
@@ -476,7 +656,7 @@
       "cost_usd": 0.018436
     },
     {
-      "record": "A038",
+      "record": "A053",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 2239210,
@@ -488,7 +668,19 @@
       "cost_usd": 0.080992
     },
     {
-      "record": "A039",
+      "record": "A054",
+      "sessions": 2,
+      "steps": 32,
+      "total_tokens": 1657846,
+      "input_tokens": 93,
+      "output_tokens": 6684,
+      "reasoning_tokens": 15083,
+      "cache_read_tokens": 1501565,
+      "cache_write_tokens": 134421,
+      "cost_usd": 0.042711
+    },
+    {
+      "record": "A055",
       "sessions": 1,
       "steps": 20,
       "total_tokens": 1632241,
@@ -500,7 +692,7 @@
       "cost_usd": 0.03401
     },
     {
-      "record": "A040",
+      "record": "A056",
       "sessions": 3,
       "steps": 79,
       "total_tokens": 6953480,
@@ -512,7 +704,7 @@
       "cost_usd": 0.133974
     },
     {
-      "record": "A041",
+      "record": "A057",
       "sessions": 1,
       "steps": 26,
       "total_tokens": 1923796,
@@ -524,7 +716,31 @@
       "cost_usd": 0.037965
     },
     {
-      "record": "A042",
+      "record": "A058",
+      "sessions": 2,
+      "steps": 33,
+      "total_tokens": 2011793,
+      "input_tokens": 96,
+      "output_tokens": 9573,
+      "reasoning_tokens": 12496,
+      "cache_read_tokens": 1814821,
+      "cache_write_tokens": 174807,
+      "cost_usd": 0.051043
+    },
+    {
+      "record": "A059",
+      "sessions": 1,
+      "steps": 19,
+      "total_tokens": 1627560,
+      "input_tokens": 57,
+      "output_tokens": 5497,
+      "reasoning_tokens": 7171,
+      "cache_read_tokens": 1497023,
+      "cache_write_tokens": 117812,
+      "cost_usd": 0.036036
+    },
+    {
+      "record": "A060",
       "sessions": 1,
       "steps": 15,
       "total_tokens": 537263,
@@ -536,7 +752,7 @@
       "cost_usd": 0.019023
     },
     {
-      "record": "A043",
+      "record": "A061",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 646169,
@@ -548,7 +764,7 @@
       "cost_usd": 0.017273
     },
     {
-      "record": "A044",
+      "record": "A062",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 1980975,
@@ -560,7 +776,19 @@
       "cost_usd": 0.042554
     },
     {
-      "record": "A045",
+      "record": "A063",
+      "sessions": 2,
+      "steps": 24,
+      "total_tokens": 1467105,
+      "input_tokens": 66,
+      "output_tokens": 7058,
+      "reasoning_tokens": 17008,
+      "cache_read_tokens": 1305820,
+      "cache_write_tokens": 137153,
+      "cost_usd": 0.042242
+    },
+    {
+      "record": "A064",
       "sessions": 1,
       "steps": 34,
       "total_tokens": 2478033,
@@ -572,7 +800,19 @@
       "cost_usd": 0.047343
     },
     {
-      "record": "A046",
+      "record": "A065",
+      "sessions": 1,
+      "steps": 24,
+      "total_tokens": 1740058,
+      "input_tokens": 72,
+      "output_tokens": 7190,
+      "reasoning_tokens": 10193,
+      "cache_read_tokens": 1626413,
+      "cache_write_tokens": 96190,
+      "cost_usd": 0.036987
+    },
+    {
+      "record": "A066",
       "sessions": 1,
       "steps": 11,
       "total_tokens": 799779,
@@ -584,7 +824,19 @@
       "cost_usd": 0.024231
     },
     {
-      "record": "A047",
+      "record": "A067",
+      "sessions": 1,
+      "steps": 18,
+      "total_tokens": 1378212,
+      "input_tokens": 54,
+      "output_tokens": 3772,
+      "reasoning_tokens": 6203,
+      "cache_read_tokens": 1258070,
+      "cache_write_tokens": 110113,
+      "cost_usd": 0.031338
+    },
+    {
+      "record": "A068",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 1898560,
@@ -596,7 +848,7 @@
       "cost_usd": 0.047297
     },
     {
-      "record": "A048",
+      "record": "A069",
       "sessions": 1,
       "steps": 36,
       "total_tokens": 2788491,
@@ -608,7 +860,7 @@
       "cost_usd": 0.053039
     },
     {
-      "record": "A049",
+      "record": "A070",
       "sessions": 1,
       "steps": 20,
       "total_tokens": 1904805,
@@ -620,7 +872,19 @@
       "cost_usd": 0.043895
     },
     {
-      "record": "A050",
+      "record": "A071",
+      "sessions": 1,
+      "steps": 17,
+      "total_tokens": 861890,
+      "input_tokens": 51,
+      "output_tokens": 6311,
+      "reasoning_tokens": 4652,
+      "cache_read_tokens": 786805,
+      "cache_write_tokens": 64071,
+      "cost_usd": 0.021364
+    },
+    {
+      "record": "A072",
       "sessions": 1,
       "steps": 28,
       "total_tokens": 1882538,
@@ -632,7 +896,7 @@
       "cost_usd": 0.035952
     },
     {
-      "record": "A051",
+      "record": "A073",
       "sessions": 1,
       "steps": 21,
       "total_tokens": 2444077,
@@ -644,19 +908,31 @@
       "cost_usd": 0.052442
     },
     {
-      "record": "A052",
-      "sessions": 1,
-      "steps": 24,
-      "total_tokens": 1072986,
-      "input_tokens": 72,
-      "output_tokens": 5848,
-      "reasoning_tokens": 5017,
-      "cache_read_tokens": 999592,
-      "cache_write_tokens": 62457,
-      "cost_usd": 0.023243
+      "record": "A074",
+      "sessions": 3,
+      "steps": 36,
+      "total_tokens": 1712785,
+      "input_tokens": 105,
+      "output_tokens": 5042,
+      "reasoning_tokens": 9278,
+      "cache_read_tokens": 1443738,
+      "cache_write_tokens": 254622,
+      "cost_usd": 0.053436
     },
     {
-      "record": "A053",
+      "record": "A075",
+      "sessions": 2,
+      "steps": 33,
+      "total_tokens": 1352579,
+      "input_tokens": 99,
+      "output_tokens": 6990,
+      "reasoning_tokens": 8136,
+      "cache_read_tokens": 1235378,
+      "cache_write_tokens": 101976,
+      "cost_usd": 0.032674
+    },
+    {
+      "record": "A076",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 1673109,
@@ -668,7 +944,31 @@
       "cost_usd": 0.033526
     },
     {
-      "record": "A054",
+      "record": "A077",
+      "sessions": 3,
+      "steps": 28,
+      "total_tokens": 780967,
+      "input_tokens": 78,
+      "output_tokens": 7035,
+      "reasoning_tokens": 11832,
+      "cache_read_tokens": 609098,
+      "cache_write_tokens": 152924,
+      "cost_usd": 0.034648
+    },
+    {
+      "record": "A078",
+      "sessions": 1,
+      "steps": 16,
+      "total_tokens": 1158578,
+      "input_tokens": 48,
+      "output_tokens": 4501,
+      "reasoning_tokens": 4563,
+      "cache_read_tokens": 1056409,
+      "cache_write_tokens": 93057,
+      "cost_usd": 0.026733
+    },
+    {
+      "record": "A079",
       "sessions": 1,
       "steps": 38,
       "total_tokens": 4096596,
@@ -680,7 +980,7 @@
       "cost_usd": 0.074045
     },
     {
-      "record": "A055",
+      "record": "A080",
       "sessions": 1,
       "steps": 10,
       "total_tokens": 404357,
@@ -692,7 +992,31 @@
       "cost_usd": 0.014037
     },
     {
-      "record": "A056",
+      "record": "A081",
+      "sessions": 1,
+      "steps": 17,
+      "total_tokens": 1059042,
+      "input_tokens": 51,
+      "output_tokens": 4281,
+      "reasoning_tokens": 6328,
+      "cache_read_tokens": 965352,
+      "cache_write_tokens": 83030,
+      "cost_usd": 0.025342
+    },
+    {
+      "record": "A082",
+      "sessions": 1,
+      "steps": 16,
+      "total_tokens": 934496,
+      "input_tokens": 48,
+      "output_tokens": 5624,
+      "reasoning_tokens": 6214,
+      "cache_read_tokens": 886222,
+      "cache_write_tokens": 36388,
+      "cost_usd": 0.019335
+    },
+    {
+      "record": "A083",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 780293,
@@ -704,7 +1028,7 @@
       "cost_usd": 0.024545
     },
     {
-      "record": "A057",
+      "record": "A084",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 900956,
@@ -716,7 +1040,19 @@
       "cost_usd": 0.024597
     },
     {
-      "record": "A058",
+      "record": "A085",
+      "sessions": 1,
+      "steps": 22,
+      "total_tokens": 1371373,
+      "input_tokens": 66,
+      "output_tokens": 9279,
+      "reasoning_tokens": 9077,
+      "cache_read_tokens": 1275192,
+      "cache_write_tokens": 77759,
+      "cost_usd": 0.031656
+    },
+    {
+      "record": "A086",
       "sessions": 1,
       "steps": 26,
       "total_tokens": 1481058,
@@ -728,7 +1064,31 @@
       "cost_usd": 0.029993
     },
     {
-      "record": "A059",
+      "record": "A087",
+      "sessions": 1,
+      "steps": 26,
+      "total_tokens": 1105371,
+      "input_tokens": 78,
+      "output_tokens": 4700,
+      "reasoning_tokens": 7292,
+      "cache_read_tokens": 1029898,
+      "cache_write_tokens": 63403,
+      "cost_usd": 0.024228
+    },
+    {
+      "record": "A088",
+      "sessions": 2,
+      "steps": 31,
+      "total_tokens": 1961182,
+      "input_tokens": 90,
+      "output_tokens": 4201,
+      "reasoning_tokens": 16646,
+      "cache_read_tokens": 1803684,
+      "cache_write_tokens": 136561,
+      "cost_usd": 0.045539
+    },
+    {
+      "record": "A089",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 1771877,
@@ -740,7 +1100,7 @@
       "cost_usd": 0.04208
     },
     {
-      "record": "A060",
+      "record": "A090",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 2317075,
@@ -752,7 +1112,7 @@
       "cost_usd": 0.045826
     },
     {
-      "record": "A061",
+      "record": "A091",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 1681217,
@@ -764,7 +1124,7 @@
       "cost_usd": 0.038926
     },
     {
-      "record": "A062",
+      "record": "A092",
       "sessions": 1,
       "steps": 19,
       "total_tokens": 1426324,
@@ -776,7 +1136,19 @@
       "cost_usd": 0.032601
     },
     {
-      "record": "A063",
+      "record": "A093",
+      "sessions": 1,
+      "steps": 20,
+      "total_tokens": 2287539,
+      "input_tokens": 60,
+      "output_tokens": 4389,
+      "reasoning_tokens": 5045,
+      "cache_read_tokens": 2134841,
+      "cache_write_tokens": 143204,
+      "cost_usd": 0.043972
+    },
+    {
+      "record": "A094",
       "sessions": 1,
       "steps": 24,
       "total_tokens": 2187252,
@@ -788,19 +1160,31 @@
       "cost_usd": 0.042353
     },
     {
-      "record": "A064",
-      "sessions": 2,
-      "steps": 23,
-      "total_tokens": 1081771,
-      "input_tokens": 66,
-      "output_tokens": 5343,
-      "reasoning_tokens": 7022,
-      "cache_read_tokens": 994537,
-      "cache_write_tokens": 74803,
-      "cost_usd": 0.025485
+      "record": "A095",
+      "sessions": 1,
+      "steps": 16,
+      "total_tokens": 1173564,
+      "input_tokens": 48,
+      "output_tokens": 4769,
+      "reasoning_tokens": 5539,
+      "cache_read_tokens": 1066014,
+      "cache_write_tokens": 97194,
+      "cost_usd": 0.027968
     },
     {
-      "record": "A065",
+      "record": "A096",
+      "sessions": 3,
+      "steps": 31,
+      "total_tokens": 1528807,
+      "input_tokens": 90,
+      "output_tokens": 6593,
+      "reasoning_tokens": 8902,
+      "cache_read_tokens": 1342344,
+      "cache_write_tokens": 170878,
+      "cost_usd": 0.04254
+    },
+    {
+      "record": "A097",
       "sessions": 1,
       "steps": 33,
       "total_tokens": 3538197,
@@ -812,7 +1196,7 @@
       "cost_usd": 0.063234
     },
     {
-      "record": "A066",
+      "record": "A098",
       "sessions": 1,
       "steps": 14,
       "total_tokens": 1182378,
@@ -824,7 +1208,19 @@
       "cost_usd": 0.029593
     },
     {
-      "record": "A067",
+      "record": "A099",
+      "sessions": 1,
+      "steps": 13,
+      "total_tokens": 1110624,
+      "input_tokens": 39,
+      "output_tokens": 4267,
+      "reasoning_tokens": 8416,
+      "cache_read_tokens": 988330,
+      "cache_write_tokens": 109572,
+      "cost_usd": 0.029925
+    },
+    {
+      "record": "A100",
       "sessions": 1,
       "steps": 26,
       "total_tokens": 2272803,
@@ -836,7 +1232,7 @@
       "cost_usd": 0.044119
     },
     {
-      "record": "A068",
+      "record": "A101",
       "sessions": 1,
       "steps": 10,
       "total_tokens": 448247,
@@ -848,7 +1244,19 @@
       "cost_usd": 0.015983
     },
     {
-      "record": "A069",
+      "record": "A102",
+      "sessions": 1,
+      "steps": 12,
+      "total_tokens": 782542,
+      "input_tokens": 36,
+      "output_tokens": 2774,
+      "reasoning_tokens": 6376,
+      "cache_read_tokens": 683369,
+      "cache_write_tokens": 89987,
+      "cost_usd": 0.022661
+    },
+    {
+      "record": "A103",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 1546297,
@@ -860,7 +1268,31 @@
       "cost_usd": 0.038543
     },
     {
-      "record": "A070",
+      "record": "A104",
+      "sessions": 1,
+      "steps": 28,
+      "total_tokens": 1449474,
+      "input_tokens": 84,
+      "output_tokens": 7453,
+      "reasoning_tokens": 13875,
+      "cache_read_tokens": 1360258,
+      "cache_write_tokens": 67804,
+      "cost_usd": 0.03275
+    },
+    {
+      "record": "A105",
+      "sessions": 1,
+      "steps": 14,
+      "total_tokens": 873395,
+      "input_tokens": 42,
+      "output_tokens": 6489,
+      "reasoning_tokens": 8990,
+      "cache_read_tokens": 772545,
+      "cache_write_tokens": 85329,
+      "cost_usd": 0.026135
+    },
+    {
+      "record": "A106",
       "sessions": 1,
       "steps": 22,
       "total_tokens": 1228809,
@@ -872,7 +1304,19 @@
       "cost_usd": 0.028597
     },
     {
-      "record": "A071",
+      "record": "A107",
+      "sessions": 1,
+      "steps": 19,
+      "total_tokens": 824190,
+      "input_tokens": 57,
+      "output_tokens": 3299,
+      "reasoning_tokens": 8597,
+      "cache_read_tokens": 754586,
+      "cache_write_tokens": 57651,
+      "cost_usd": 0.020706
+    },
+    {
+      "record": "A108",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 1248217,
@@ -884,7 +1328,19 @@
       "cost_usd": 0.031153
     },
     {
-      "record": "A072",
+      "record": "A109",
+      "sessions": 1,
+      "steps": 18,
+      "total_tokens": 1113322,
+      "input_tokens": 54,
+      "output_tokens": 5521,
+      "reasoning_tokens": 10584,
+      "cache_read_tokens": 1015262,
+      "cache_write_tokens": 81901,
+      "cost_usd": 0.028448
+    },
+    {
+      "record": "A110",
       "sessions": 1,
       "steps": 33,
       "total_tokens": 1756426,
@@ -896,7 +1352,19 @@
       "cost_usd": 0.037496
     },
     {
-      "record": "A073",
+      "record": "A111",
+      "sessions": 1,
+      "steps": 19,
+      "total_tokens": 1977338,
+      "input_tokens": 57,
+      "output_tokens": 4868,
+      "reasoning_tokens": 7036,
+      "cache_read_tokens": 1826435,
+      "cache_write_tokens": 138942,
+      "cost_usd": 0.04159
+    },
+    {
+      "record": "A112",
       "sessions": 1,
       "steps": 21,
       "total_tokens": 1695055,
@@ -908,7 +1376,19 @@
       "cost_usd": 0.037299
     },
     {
-      "record": "A074",
+      "record": "A113",
+      "sessions": 1,
+      "steps": 12,
+      "total_tokens": 516145,
+      "input_tokens": 36,
+      "output_tokens": 6134,
+      "reasoning_tokens": 6863,
+      "cache_read_tokens": 479395,
+      "cache_write_tokens": 23717,
+      "cost_usd": 0.014261
+    },
+    {
+      "record": "A114",
       "sessions": 1,
       "steps": 30,
       "total_tokens": 3731807,
@@ -920,7 +1400,7 @@
       "cost_usd": 0.066082
     },
     {
-      "record": "A075",
+      "record": "A115",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 797673,
@@ -932,7 +1412,7 @@
       "cost_usd": 0.019497
     },
     {
-      "record": "A076",
+      "record": "A116",
       "sessions": 1,
       "steps": 21,
       "total_tokens": 1985925,
@@ -944,7 +1424,7 @@
       "cost_usd": 0.041865
     },
     {
-      "record": "A077",
+      "record": "A117",
       "sessions": 1,
       "steps": 36,
       "total_tokens": 2684279,
@@ -956,7 +1436,7 @@
       "cost_usd": 0.060728
     },
     {
-      "record": "A078",
+      "record": "A118",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 2115191,
@@ -968,7 +1448,19 @@
       "cost_usd": 0.048773
     },
     {
-      "record": "A079",
+      "record": "A119",
+      "sessions": 1,
+      "steps": 18,
+      "total_tokens": 1309463,
+      "input_tokens": 54,
+      "output_tokens": 4545,
+      "reasoning_tokens": 5949,
+      "cache_read_tokens": 1191844,
+      "cache_write_tokens": 107071,
+      "cost_usd": 0.030555
+    },
+    {
+      "record": "A120",
       "sessions": 1,
       "steps": 23,
       "total_tokens": 1664656,
@@ -980,7 +1472,7 @@
       "cost_usd": 0.036151
     },
     {
-      "record": "A080",
+      "record": "A121",
       "sessions": 1,
       "steps": 12,
       "total_tokens": 688022,
@@ -992,7 +1484,7 @@
       "cost_usd": 0.023651
     },
     {
-      "record": "A081",
+      "record": "A122",
       "sessions": 1,
       "steps": 47,
       "total_tokens": 5616209,
@@ -1004,7 +1496,31 @@
       "cost_usd": 0.106751
     },
     {
-      "record": "A082",
+      "record": "A123",
+      "sessions": 2,
+      "steps": 38,
+      "total_tokens": 1855977,
+      "input_tokens": 111,
+      "output_tokens": 11211,
+      "reasoning_tokens": 19107,
+      "cache_read_tokens": 1737769,
+      "cache_write_tokens": 87779,
+      "cost_usd": 0.04352
+    },
+    {
+      "record": "A124",
+      "sessions": 1,
+      "steps": 12,
+      "total_tokens": 536509,
+      "input_tokens": 36,
+      "output_tokens": 3702,
+      "reasoning_tokens": 4059,
+      "cache_read_tokens": 468397,
+      "cache_write_tokens": 60315,
+      "cost_usd": 0.016107
+    },
+    {
+      "record": "A125",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 1707861,
@@ -1016,7 +1532,7 @@
       "cost_usd": 0.037768
     },
     {
-      "record": "A083",
+      "record": "A126",
       "sessions": 1,
       "steps": 31,
       "total_tokens": 2748742,
@@ -1028,7 +1544,43 @@
       "cost_usd": 0.055092
     },
     {
-      "record": "A084",
+      "record": "A127",
+      "sessions": 2,
+      "steps": 42,
+      "total_tokens": 2293790,
+      "input_tokens": 123,
+      "output_tokens": 11189,
+      "reasoning_tokens": 14099,
+      "cache_read_tokens": 2178446,
+      "cache_write_tokens": 89933,
+      "cost_usd": 0.045682
+    },
+    {
+      "record": "A128",
+      "sessions": 1,
+      "steps": 17,
+      "total_tokens": 991253,
+      "input_tokens": 51,
+      "output_tokens": 4454,
+      "reasoning_tokens": 6888,
+      "cache_read_tokens": 901451,
+      "cache_write_tokens": 78409,
+      "cost_usd": 0.024492
+    },
+    {
+      "record": "A129",
+      "sessions": 1,
+      "steps": 20,
+      "total_tokens": 1506889,
+      "input_tokens": 60,
+      "output_tokens": 4733,
+      "reasoning_tokens": 7725,
+      "cache_read_tokens": 1398321,
+      "cache_write_tokens": 96050,
+      "cost_usd": 0.032224
+    },
+    {
+      "record": "A130",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 1141260,
@@ -1040,7 +1592,7 @@
       "cost_usd": 0.029969
     },
     {
-      "record": "A085",
+      "record": "A131",
       "sessions": 1,
       "steps": 18,
       "total_tokens": 960035,
@@ -1052,7 +1604,7 @@
       "cost_usd": 0.025584
     },
     {
-      "record": "A086",
+      "record": "A132",
       "sessions": 1,
       "steps": 36,
       "total_tokens": 4901646,
@@ -1064,7 +1616,7 @@
       "cost_usd": 0.088642
     },
     {
-      "record": "A087",
+      "record": "A133",
       "sessions": 1,
       "steps": 17,
       "total_tokens": 941280,
@@ -1076,7 +1628,7 @@
       "cost_usd": 0.022059
     },
     {
-      "record": "A088",
+      "record": "A134",
       "sessions": 1,
       "steps": 51,
       "total_tokens": 4460641,
@@ -1088,7 +1640,43 @@
       "cost_usd": 0.079428
     },
     {
-      "record": "A089",
+      "record": "A135",
+      "sessions": 1,
+      "steps": 14,
+      "total_tokens": 811162,
+      "input_tokens": 42,
+      "output_tokens": 2476,
+      "reasoning_tokens": 6547,
+      "cache_read_tokens": 720726,
+      "cache_write_tokens": 81371,
+      "cost_usd": 0.021894
+    },
+    {
+      "record": "A136",
+      "sessions": 1,
+      "steps": 28,
+      "total_tokens": 2414087,
+      "input_tokens": 84,
+      "output_tokens": 9445,
+      "reasoning_tokens": 12914,
+      "cache_read_tokens": 2281322,
+      "cache_write_tokens": 110322,
+      "cost_usd": 0.047791
+    },
+    {
+      "record": "A137",
+      "sessions": 1,
+      "steps": 11,
+      "total_tokens": 323404,
+      "input_tokens": 33,
+      "output_tokens": 3330,
+      "reasoning_tokens": 4507,
+      "cache_read_tokens": 276656,
+      "cache_write_tokens": 38878,
+      "cost_usd": 0.011548
+    },
+    {
+      "record": "A138",
       "sessions": 1,
       "steps": 19,
       "total_tokens": 529035,
@@ -1100,7 +1688,7 @@
       "cost_usd": 0.019774
     },
     {
-      "record": "A090",
+      "record": "A139",
       "sessions": 1,
       "steps": 19,
       "total_tokens": 570553,
@@ -1112,7 +1700,7 @@
       "cost_usd": 0.017541
     },
     {
-      "record": "A091",
+      "record": "A140",
       "sessions": 1,
       "steps": 29,
       "total_tokens": 3372414,
@@ -1124,7 +1712,7 @@
       "cost_usd": 0.072449
     },
     {
-      "record": "A092",
+      "record": "A141",
       "sessions": 1,
       "steps": 50,
       "total_tokens": 6652262,
@@ -1136,7 +1724,7 @@
       "cost_usd": 0.104501
     },
     {
-      "record": "A093",
+      "record": "A142",
       "sessions": 1,
       "steps": 42,
       "total_tokens": 3600744,
@@ -1148,7 +1736,55 @@
       "cost_usd": 0.070549
     },
     {
-      "record": "A094",
+      "record": "A143",
+      "sessions": 1,
+      "steps": 17,
+      "total_tokens": 1934380,
+      "input_tokens": 51,
+      "output_tokens": 3529,
+      "reasoning_tokens": 6043,
+      "cache_read_tokens": 1765338,
+      "cache_write_tokens": 159419,
+      "cost_usd": 0.042372
+    },
+    {
+      "record": "A144",
+      "sessions": 1,
+      "steps": 39,
+      "total_tokens": 1896387,
+      "input_tokens": 117,
+      "output_tokens": 15960,
+      "reasoning_tokens": 23756,
+      "cache_read_tokens": 1782274,
+      "cache_write_tokens": 74280,
+      "cost_usd": 0.046977
+    },
+    {
+      "record": "A145",
+      "sessions": 2,
+      "steps": 28,
+      "total_tokens": 1948890,
+      "input_tokens": 81,
+      "output_tokens": 6426,
+      "reasoning_tokens": 8792,
+      "cache_read_tokens": 1763506,
+      "cache_write_tokens": 170085,
+      "cost_usd": 0.046513
+    },
+    {
+      "record": "A146",
+      "sessions": 1,
+      "steps": 28,
+      "total_tokens": 1942172,
+      "input_tokens": 84,
+      "output_tokens": 5141,
+      "reasoning_tokens": 7074,
+      "cache_read_tokens": 1880302,
+      "cache_write_tokens": 49571,
+      "cost_usd": 0.031115
+    },
+    {
+      "record": "A147",
       "sessions": 1,
       "steps": 23,
       "total_tokens": 1036006,
@@ -1160,7 +1796,7 @@
       "cost_usd": 0.028964
     },
     {
-      "record": "A095",
+      "record": "A148",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 1680761,
@@ -1172,7 +1808,7 @@
       "cost_usd": 0.041503
     },
     {
-      "record": "A096",
+      "record": "A149",
       "sessions": 1,
       "steps": 13,
       "total_tokens": 385236,
@@ -1184,7 +1820,31 @@
       "cost_usd": 0.013331
     },
     {
-      "record": "A097",
+      "record": "A150",
+      "sessions": 1,
+      "steps": 14,
+      "total_tokens": 1052243,
+      "input_tokens": 42,
+      "output_tokens": 4665,
+      "reasoning_tokens": 7301,
+      "cache_read_tokens": 931226,
+      "cache_write_tokens": 109009,
+      "cost_usd": 0.028926
+    },
+    {
+      "record": "A151",
+      "sessions": 1,
+      "steps": 18,
+      "total_tokens": 1411808,
+      "input_tokens": 54,
+      "output_tokens": 6620,
+      "reasoning_tokens": 9466,
+      "cache_read_tokens": 1281363,
+      "cache_write_tokens": 114305,
+      "cost_usd": 0.03515
+    },
+    {
+      "record": "A152",
       "sessions": 2,
       "steps": 21,
       "total_tokens": 934636,
@@ -1196,7 +1856,19 @@
       "cost_usd": 0.028434
     },
     {
-      "record": "A098",
+      "record": "A153",
+      "sessions": 1,
+      "steps": 12,
+      "total_tokens": 725396,
+      "input_tokens": 36,
+      "output_tokens": 3267,
+      "reasoning_tokens": 6223,
+      "cache_read_tokens": 631614,
+      "cache_write_tokens": 84256,
+      "cost_usd": 0.021597
+    },
+    {
+      "record": "A154",
       "sessions": 1,
       "steps": 16,
       "total_tokens": 792162,
@@ -1208,7 +1880,7 @@
       "cost_usd": 0.021594
     },
     {
-      "record": "A099",
+      "record": "A155",
       "sessions": 1,
       "steps": 30,
       "total_tokens": 2866066,
@@ -1220,7 +1892,7 @@
       "cost_usd": 0.056851
     },
     {
-      "record": "A100",
+      "record": "A156",
       "sessions": 1,
       "steps": 14,
       "total_tokens": 324369,
@@ -1232,7 +1904,31 @@
       "cost_usd": 0.011408
     },
     {
-      "record": "A101",
+      "record": "A157",
+      "sessions": 1,
+      "steps": 16,
+      "total_tokens": 1733572,
+      "input_tokens": 48,
+      "output_tokens": 6583,
+      "reasoning_tokens": 5646,
+      "cache_read_tokens": 1578357,
+      "cache_write_tokens": 142938,
+      "cost_usd": 0.03977
+    },
+    {
+      "record": "A158",
+      "sessions": 1,
+      "steps": 35,
+      "total_tokens": 2907382,
+      "input_tokens": 102,
+      "output_tokens": 19733,
+      "reasoning_tokens": 21885,
+      "cache_read_tokens": 2770586,
+      "cache_write_tokens": 95076,
+      "cost_usd": 0.06041
+    },
+    {
+      "record": "A159",
       "sessions": 1,
       "steps": 13,
       "total_tokens": 485576,
@@ -1244,7 +1940,31 @@
       "cost_usd": 0.016602
     },
     {
-      "record": "A102",
+      "record": "A160",
+      "sessions": 1,
+      "steps": 26,
+      "total_tokens": 1702051,
+      "input_tokens": 78,
+      "output_tokens": 10278,
+      "reasoning_tokens": 18040,
+      "cache_read_tokens": 1589695,
+      "cache_write_tokens": 83960,
+      "cost_usd": 0.040559
+    },
+    {
+      "record": "A161",
+      "sessions": 1,
+      "steps": 16,
+      "total_tokens": 719612,
+      "input_tokens": 48,
+      "output_tokens": 4935,
+      "reasoning_tokens": 7262,
+      "cache_read_tokens": 636979,
+      "cache_write_tokens": 70388,
+      "cost_usd": 0.021272
+    },
+    {
+      "record": "A162",
       "sessions": 2,
       "steps": 64,
       "total_tokens": 6367357,
@@ -1256,7 +1976,7 @@
       "cost_usd": 0.132698
     },
     {
-      "record": "A103",
+      "record": "A163",
       "sessions": 1,
       "steps": 25,
       "total_tokens": 2812139,
@@ -1268,7 +1988,7 @@
       "cost_usd": 0.055576
     },
     {
-      "record": "A105",
+      "record": "A165",
       "sessions": 1,
       "steps": 20,
       "total_tokens": 1504562,
@@ -1280,7 +2000,7 @@
       "cost_usd": 0.032725
     },
     {
-      "record": "A106",
+      "record": "A166",
       "sessions": 1,
       "steps": 19,
       "total_tokens": 1157419,
@@ -1290,6 +2010,30 @@
       "cache_read_tokens": 1058724,
       "cache_write_tokens": 83724,
       "cost_usd": 0.028515
+    },
+    {
+      "record": "P001",
+      "sessions": 1,
+      "steps": 13,
+      "total_tokens": 630620,
+      "input_tokens": 36,
+      "output_tokens": 3414,
+      "reasoning_tokens": 4908,
+      "cache_read_tokens": 540625,
+      "cache_write_tokens": 81637,
+      "cost_usd": 0.019775
+    },
+    {
+      "record": "P002",
+      "sessions": 1,
+      "steps": 2,
+      "total_tokens": 7574,
+      "input_tokens": 3,
+      "output_tokens": 109,
+      "reasoning_tokens": 99,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 7363,
+      "cost_usd": 0.001025
     }
   ]
 }

@@ -40,6 +40,40 @@
   },
   {
     "record": "A004",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1558",
+    "status": "submitted",
+    "paper": "1001.5338",
+    "title": "Rings whose total graphs have genus at most one",
+    "citations": 74,
+    "evidence_level": "pass_verified",
+    "tokens": 315116,
+    "cost_usd": 0.011322
+  },
+  {
+    "record": "A005",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1517",
+    "status": "submitted",
+    "paper": "1001.5437",
+    "title": "Higher dimensional cluster combinatorics and representation theory",
+    "citations": 105,
+    "evidence_level": "pass_verified",
+    "tokens": 1854751,
+    "cost_usd": 0.04089
+  },
+  {
+    "record": "A006",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -56,7 +90,7 @@
     "cost_usd": 0.020303
   },
   {
-    "record": "A005",
+    "record": "A007",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -73,7 +107,7 @@
     "cost_usd": 0.025809
   },
   {
-    "record": "A006",
+    "record": "A008",
     "topic": "other",
     "claim_counts": {
       "pass": 3,
@@ -90,7 +124,18 @@
     "cost_usd": 0.030597
   },
   {
-    "record": "A007",
+    "record": "A009",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1546",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A010",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -107,7 +152,7 @@
     "cost_usd": 0.027594
   },
   {
-    "record": "A008",
+    "record": "A011",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -124,7 +169,7 @@
     "cost_usd": 0.026226
   },
   {
-    "record": "A009",
+    "record": "A012",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -135,7 +180,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A010",
+    "record": "A013",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -152,7 +197,24 @@
     "cost_usd": 0.017911
   },
   {
-    "record": "A011",
+    "record": "A014",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 0,
+      "untestable": 2
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1610",
+    "status": "submitted",
+    "paper": "1005.1713",
+    "title": "The classification of irreducible admissible mod p representations of a p-adic GL_n",
+    "citations": 107,
+    "evidence_level": "untestable",
+    "tokens": 1259115,
+    "cost_usd": 0.029398
+  },
+  {
+    "record": "A015",
     "topic": "nt",
     "claim_counts": {
       "pass": 2,
@@ -169,7 +231,7 @@
     "cost_usd": 0.021506
   },
   {
-    "record": "A012",
+    "record": "A016",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -186,7 +248,35 @@
     "cost_usd": 0.028014
   },
   {
-    "record": "A013",
+    "record": "A017",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1529",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A018",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1542",
+    "status": "submitted",
+    "paper": "1006.1326",
+    "title": "The exoticness and realisability of twisted Haagerup--Izumi modular data",
+    "citations": 112,
+    "evidence_level": "pass_verified",
+    "tokens": 2056286,
+    "cost_usd": 0.051218
+  },
+  {
+    "record": "A019",
     "topic": "alg",
     "claim_counts": {
       "pass": 1,
@@ -203,7 +293,7 @@
     "cost_usd": 0.038218
   },
   {
-    "record": "A014",
+    "record": "A020",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
@@ -214,7 +304,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A015",
+    "record": "A021",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -231,18 +321,46 @@
     "cost_usd": 0.016949
   },
   {
-    "record": "A016",
+    "record": "A022",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1541",
+    "status": "submitted",
+    "paper": "1009.4134",
+    "title": "Supercharacters, symmetric functions in noncommuting variables, and related Hopf algebras",
+    "citations": 112,
+    "evidence_level": "pass_verified",
+    "tokens": 1003223,
+    "cost_usd": 0.037812
+  },
+  {
+    "record": "A023",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
-      "fail": 3,
+      "fail": 1,
       "untestable": 0
     },
-    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1007",
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1522",
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A017",
+    "record": "A024",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 5,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1521",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A025",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -259,7 +377,7 @@
     "cost_usd": 0.041709
   },
   {
-    "record": "A018",
+    "record": "A026",
     "topic": "seq",
     "claim_counts": {
       "pass": 0,
@@ -270,7 +388,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A019",
+    "record": "A027",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -281,7 +399,35 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A020",
+    "record": "A028",
+    "topic": "seq",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1506",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A029",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1600",
+    "status": "submitted",
+    "paper": "1012.5480",
+    "title": "Weyl modules, Demazure modules and finite crystals for non-simply laced type",
+    "citations": 111,
+    "evidence_level": "pass_verified",
+    "tokens": 1630813,
+    "cost_usd": 0.036853
+  },
+  {
+    "record": "A030",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -298,7 +444,7 @@
     "cost_usd": 0.0477
   },
   {
-    "record": "A021",
+    "record": "A031",
     "topic": "nt",
     "claim_counts": {
       "pass": 3,
@@ -315,7 +461,57 @@
     "cost_usd": 0.021779
   },
   {
-    "record": "A022",
+    "record": "A032",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1566",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A033",
+    "topic": "alg",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1480",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A034",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1487",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A035",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 0,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1628",
+    "status": "submitted",
+    "paper": "1103.2239",
+    "title": "Distal and non-distal NIP theories",
+    "citations": 103,
+    "evidence_level": "untestable",
+    "tokens": 1469367,
+    "cost_usd": 0.029542
+  },
+  {
+    "record": "A036",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -332,7 +528,7 @@
     "cost_usd": 0.01879
   },
   {
-    "record": "A023",
+    "record": "A037",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -349,7 +545,7 @@
     "cost_usd": 0.055476
   },
   {
-    "record": "A024",
+    "record": "A038",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -366,7 +562,24 @@
     "cost_usd": 0.047307
   },
   {
-    "record": "A025",
+    "record": "A039",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1554",
+    "status": "submitted",
+    "paper": "1104.1182",
+    "title": "Algebraic formulas for the coefficients of half-integral weight harmonic weak Maass forms",
+    "citations": 111,
+    "evidence_level": "pass_verified",
+    "tokens": 1692078,
+    "cost_usd": 0.041448
+  },
+  {
+    "record": "A040",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -383,7 +596,7 @@
     "cost_usd": 0.04188
   },
   {
-    "record": "A026",
+    "record": "A041",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -394,7 +607,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A027",
+    "record": "A042",
     "topic": "nt",
     "claim_counts": {
       "pass": 0,
@@ -405,7 +618,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A028",
+    "record": "A043",
     "topic": "nt",
     "claim_counts": {
       "pass": 0,
@@ -416,7 +629,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A029",
+    "record": "A044",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -427,7 +640,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A030",
+    "record": "A045",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
@@ -444,7 +657,7 @@
     "cost_usd": 0.042641
   },
   {
-    "record": "A031",
+    "record": "A046",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -461,7 +674,7 @@
     "cost_usd": 0.025034
   },
   {
-    "record": "A032",
+    "record": "A047",
     "topic": "graph",
     "claim_counts": {
       "pass": 3,
@@ -472,7 +685,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A033",
+    "record": "A048",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -489,7 +702,7 @@
     "cost_usd": 0.034856
   },
   {
-    "record": "A034",
+    "record": "A049",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -506,7 +719,7 @@
     "cost_usd": 0.023929
   },
   {
-    "record": "A035",
+    "record": "A050",
     "topic": "code",
     "claim_counts": {
       "pass": 1,
@@ -523,7 +736,7 @@
     "cost_usd": 0.087615
   },
   {
-    "record": "A036",
+    "record": "A051",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -534,7 +747,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A037",
+    "record": "A052",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -551,7 +764,7 @@
     "cost_usd": 0.018436
   },
   {
-    "record": "A038",
+    "record": "A053",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -568,7 +781,18 @@
     "cost_usd": 0.080992
   },
   {
-    "record": "A039",
+    "record": "A054",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1538",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A055",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -585,7 +809,7 @@
     "cost_usd": 0.03401
   },
   {
-    "record": "A040",
+    "record": "A056",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -596,7 +820,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A041",
+    "record": "A057",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -613,7 +837,35 @@
     "cost_usd": 0.037965
   },
   {
-    "record": "A042",
+    "record": "A058",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1599",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A059",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1604",
+    "status": "submitted",
+    "paper": "1201.4981",
+    "title": "Skew-monoidal categories and bialgebroids",
+    "citations": 111,
+    "evidence_level": "pass_verified",
+    "tokens": 1627560,
+    "cost_usd": 0.036036
+  },
+  {
+    "record": "A060",
     "topic": "seq",
     "claim_counts": {
       "pass": 0,
@@ -624,7 +876,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A043",
+    "record": "A061",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
@@ -635,7 +887,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A044",
+    "record": "A062",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -652,7 +904,18 @@
     "cost_usd": 0.042554
   },
   {
-    "record": "A045",
+    "record": "A063",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 2,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1569",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A064",
     "topic": "seq",
     "claim_counts": {
       "pass": 2,
@@ -663,7 +926,18 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A046",
+    "record": "A065",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 1,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1609",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A066",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -680,7 +954,24 @@
     "cost_usd": 0.024231
   },
   {
-    "record": "A047",
+    "record": "A067",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1611",
+    "status": "submitted",
+    "paper": "1208.3179",
+    "title": "The Breuil–Mézard Conjecture for Potentially Barsotti–Tate representations.",
+    "citations": 108,
+    "evidence_level": "pass_verified",
+    "tokens": 1378212,
+    "cost_usd": 0.031338
+  },
+  {
+    "record": "A068",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -697,7 +988,7 @@
     "cost_usd": 0.047297
   },
   {
-    "record": "A048",
+    "record": "A069",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -708,7 +999,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A049",
+    "record": "A070",
     "topic": "nt",
     "claim_counts": {
       "pass": 3,
@@ -725,7 +1016,24 @@
     "cost_usd": 0.043895
   },
   {
-    "record": "A050",
+    "record": "A071",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1614",
+    "status": "submitted",
+    "paper": "1210.5126",
+    "title": "Geometric RSK correspondence, Whittaker functions and symmetrized random polymers",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 861890,
+    "cost_usd": 0.021364
+  },
+  {
+    "record": "A072",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -742,7 +1050,7 @@
     "cost_usd": 0.035952
   },
   {
-    "record": "A051",
+    "record": "A073",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -753,24 +1061,41 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A052",
+    "record": "A074",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 0,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1560",
+    "status": "submitted",
+    "paper": "1211.6043",
+    "title": "Algebraic trace functions over the primes",
+    "citations": 108,
+    "evidence_level": "untestable",
+    "tokens": 1712785,
+    "cost_usd": 0.053436
+  },
+  {
+    "record": "A075",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
       "fail": 0,
       "untestable": 0
     },
-    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1056",
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1559",
     "status": "submit_rejected",
     "paper": "1212.5216",
     "title": "Expansion of Random Graphs: New Proofs, New Results",
     "citations": 114,
     "evidence_level": "pass_verified",
-    "tokens": 1072986,
-    "cost_usd": 0.023243
+    "tokens": 1352579,
+    "cost_usd": 0.032674
   },
   {
-    "record": "A053",
+    "record": "A076",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -787,7 +1112,35 @@
     "cost_usd": 0.033526
   },
   {
-    "record": "A054",
+    "record": "A077",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1626",
+    "status": "submitted",
+    "paper": "1304.1462",
+    "title": "Existence of q-Analogs of Steiner Systems",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 780967,
+    "cost_usd": 0.034648
+  },
+  {
+    "record": "A078",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1623",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A079",
     "topic": "nt",
     "claim_counts": {
       "pass": 3,
@@ -804,7 +1157,7 @@
     "cost_usd": 0.074045
   },
   {
-    "record": "A055",
+    "record": "A080",
     "topic": "code",
     "claim_counts": {
       "pass": 1,
@@ -821,7 +1174,35 @@
     "cost_usd": 0.014037
   },
   {
-    "record": "A056",
+    "record": "A081",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1527",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A082",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1574",
+    "status": "submitted",
+    "paper": "1309.3595",
+    "title": "Conditional bounds for the least quadratic non-residue and related problems",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 934496,
+    "cost_usd": 0.019335
+  },
+  {
+    "record": "A083",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -838,7 +1219,7 @@
     "cost_usd": 0.024545
   },
   {
-    "record": "A057",
+    "record": "A084",
     "topic": "nt",
     "claim_counts": {
       "pass": 3,
@@ -855,7 +1236,24 @@
     "cost_usd": 0.024597
   },
   {
-    "record": "A058",
+    "record": "A085",
+    "topic": "code",
+    "claim_counts": {
+      "pass": 3,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1494",
+    "status": "submitted",
+    "paper": "1312.0022",
+    "title": "On products and powers of linear codes under componentwise multiplication",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 1371373,
+    "cost_usd": 0.031656
+  },
+  {
+    "record": "A086",
     "topic": "seq",
     "claim_counts": {
       "pass": 0,
@@ -866,7 +1264,41 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A059",
+    "record": "A087",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 3
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1607",
+    "status": "submitted",
+    "paper": "1401.4159",
+    "title": "Proof of the 1-factorization and Hamilton Decomposition Conjectures",
+    "citations": 111,
+    "evidence_level": "pass_verified",
+    "tokens": 1105371,
+    "cost_usd": 0.024228
+  },
+  {
+    "record": "A088",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1551",
+    "status": "submitted",
+    "paper": "1402.0031",
+    "title": "The geometric sieve and the density of squarefree values of invariant polynomials",
+    "citations": 112,
+    "evidence_level": "pass_verified",
+    "tokens": 1961182,
+    "cost_usd": 0.045539
+  },
+  {
+    "record": "A089",
     "topic": "alg",
     "claim_counts": {
       "pass": 1,
@@ -883,7 +1315,7 @@
     "cost_usd": 0.04208
   },
   {
-    "record": "A060",
+    "record": "A090",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
@@ -894,7 +1326,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A061",
+    "record": "A091",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -911,7 +1343,7 @@
     "cost_usd": 0.038926
   },
   {
-    "record": "A062",
+    "record": "A092",
     "topic": "other",
     "claim_counts": {
       "pass": 3,
@@ -928,7 +1360,24 @@
     "cost_usd": 0.032601
   },
   {
-    "record": "A063",
+    "record": "A093",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1627",
+    "status": "submitted",
+    "paper": "1404.4442",
+    "title": "Proof of the middle levels conjecture",
+    "citations": 106,
+    "evidence_level": "pass_verified",
+    "tokens": 2287539,
+    "cost_usd": 0.043972
+  },
+  {
+    "record": "A094",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -939,24 +1388,41 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A064",
+    "record": "A095",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 1
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1625",
+    "status": "submitted",
+    "paper": "1405.5800",
+    "title": "A quantitative improvement for Roth's theorem on arithmetic progressions",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 1173564,
+    "cost_usd": 0.027968
+  },
+  {
+    "record": "A096",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
       "fail": 0,
       "untestable": 0
     },
-    "submit_url": null,
-    "status": "submit_rejected",
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1474",
+    "status": "submitted",
     "paper": "1405.7805",
     "title": "n-abelian and n-exact categories",
     "citations": 186,
     "evidence_level": "pass_verified",
-    "tokens": 1081771,
-    "cost_usd": 0.025485
+    "tokens": 1528807,
+    "cost_usd": 0.04254
   },
   {
-    "record": "A065",
+    "record": "A097",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -973,7 +1439,7 @@
     "cost_usd": 0.063234
   },
   {
-    "record": "A066",
+    "record": "A098",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -990,7 +1456,18 @@
     "cost_usd": 0.029593
   },
   {
-    "record": "A067",
+    "record": "A099",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1617",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A100",
     "topic": "nt",
     "claim_counts": {
       "pass": 2,
@@ -1007,7 +1484,7 @@
     "cost_usd": 0.044119
   },
   {
-    "record": "A068",
+    "record": "A101",
     "topic": "nt",
     "claim_counts": {
       "pass": 3,
@@ -1024,7 +1501,18 @@
     "cost_usd": 0.015983
   },
   {
-    "record": "A069",
+    "record": "A102",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1584",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A103",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1035,7 +1523,35 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A070",
+    "record": "A104",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1530",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A105",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1516",
+    "status": "submitted",
+    "paper": "1410.5750",
+    "title": "Edge-decompositions of graphs with high minimum degree",
+    "citations": 106,
+    "evidence_level": "pass_verified",
+    "tokens": 873395,
+    "cost_usd": 0.026135
+  },
+  {
+    "record": "A106",
     "topic": "nt",
     "claim_counts": {
       "pass": 2,
@@ -1052,7 +1568,24 @@
     "cost_usd": 0.028597
   },
   {
-    "record": "A071",
+    "record": "A107",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1619",
+    "status": "submitted",
+    "paper": "1503.04639",
+    "title": "Torsion classes, wide subcategories and localisations",
+    "citations": 106,
+    "evidence_level": "pass_verified",
+    "tokens": 824190,
+    "cost_usd": 0.020706
+  },
+  {
+    "record": "A108",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
@@ -1063,7 +1596,18 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A072",
+    "record": "A109",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1508",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A110",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1074,7 +1618,24 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A073",
+    "record": "A111",
+    "topic": "other",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 3
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1621",
+    "status": "submitted",
+    "paper": "1507.03306",
+    "title": "On Orbifold Theory",
+    "citations": 105,
+    "evidence_level": "pass_verified",
+    "tokens": 1977338,
+    "cost_usd": 0.04159
+  },
+  {
+    "record": "A112",
     "topic": "nt",
     "claim_counts": {
       "pass": 2,
@@ -1091,7 +1652,24 @@
     "cost_usd": 0.037299
   },
   {
-    "record": "A074",
+    "record": "A113",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 4,
+      "fail": 0,
+      "untestable": 2
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1552",
+    "status": "submitted",
+    "paper": "1507.05840",
+    "title": "Large GCD sums and extreme values of the Riemann zeta function",
+    "citations": 111,
+    "evidence_level": "pass_verified",
+    "tokens": 516145,
+    "cost_usd": 0.014261
+  },
+  {
+    "record": "A114",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -1108,7 +1686,7 @@
     "cost_usd": 0.066082
   },
   {
-    "record": "A075",
+    "record": "A115",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
@@ -1125,7 +1703,7 @@
     "cost_usd": 0.019497
   },
   {
-    "record": "A076",
+    "record": "A116",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1142,7 +1720,7 @@
     "cost_usd": 0.041865
   },
   {
-    "record": "A077",
+    "record": "A117",
     "topic": "seq",
     "claim_counts": {
       "pass": 1,
@@ -1153,7 +1731,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A078",
+    "record": "A118",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -1164,7 +1742,24 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A079",
+    "record": "A119",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1513",
+    "status": "submitted",
+    "paper": "1601.07134",
+    "title": "Sparse Exchangeable Graphs and Their Limits via Graphon Processes",
+    "citations": 107,
+    "evidence_level": "pass_verified",
+    "tokens": 1309463,
+    "cost_usd": 0.030555
+  },
+  {
+    "record": "A120",
     "topic": "other",
     "claim_counts": {
       "pass": 0,
@@ -1181,7 +1776,7 @@
     "cost_usd": 0.036151
   },
   {
-    "record": "A080",
+    "record": "A121",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
@@ -1192,7 +1787,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A081",
+    "record": "A122",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1203,7 +1798,35 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A082",
+    "record": "A123",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 4,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1581",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A124",
+    "topic": "code",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1477",
+    "status": "submitted",
+    "paper": "1604.07863",
+    "title": "Constructions of Self-Dual and Formally Self-Dual Codes from Group Rings",
+    "citations": 68,
+    "evidence_level": "pass_verified",
+    "tokens": 536509,
+    "cost_usd": 0.016107
+  },
+  {
+    "record": "A125",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1220,7 +1843,7 @@
     "cost_usd": 0.037768
   },
   {
-    "record": "A083",
+    "record": "A126",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1237,7 +1860,40 @@
     "cost_usd": 0.055092
   },
   {
-    "record": "A084",
+    "record": "A127",
+    "topic": "code",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 2,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1588",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A128",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1577",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A129",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1510",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A130",
     "topic": "alg",
     "claim_counts": {
       "pass": 2,
@@ -1254,7 +1910,7 @@
     "cost_usd": 0.029969
   },
   {
-    "record": "A085",
+    "record": "A131",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -1271,7 +1927,7 @@
     "cost_usd": 0.025584
   },
   {
-    "record": "A086",
+    "record": "A132",
     "topic": "code",
     "claim_counts": {
       "pass": 2,
@@ -1282,7 +1938,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A087",
+    "record": "A133",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -1299,7 +1955,7 @@
     "cost_usd": 0.022059
   },
   {
-    "record": "A088",
+    "record": "A134",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1310,7 +1966,46 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A089",
+    "record": "A135",
+    "topic": "alg",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 2
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1593",
+    "status": "submitted",
+    "paper": "1707.05386",
+    "title": "Suboptimality of local algorithms for a class of max-cut problems",
+    "citations": 100,
+    "evidence_level": "pass_verified",
+    "tokens": 811162,
+    "cost_usd": 0.021894
+  },
+  {
+    "record": "A136",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 4,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1489",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A137",
+    "topic": "seq",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1497",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A138",
     "topic": "nt",
     "claim_counts": {
       "pass": 0,
@@ -1321,7 +2016,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A090",
+    "record": "A139",
     "topic": "nt",
     "claim_counts": {
       "pass": 1,
@@ -1338,7 +2033,7 @@
     "cost_usd": 0.017541
   },
   {
-    "record": "A091",
+    "record": "A140",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1349,7 +2044,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A092",
+    "record": "A141",
     "topic": "code",
     "claim_counts": {
       "pass": 3,
@@ -1360,7 +2055,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A093",
+    "record": "A142",
     "topic": "other",
     "claim_counts": {
       "pass": 1,
@@ -1371,7 +2066,57 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A094",
+    "record": "A143",
+    "topic": "code",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1481",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A144",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 3,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1525",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A145",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 1,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1597",
+    "status": "submitted",
+    "paper": "1810.10402",
+    "title": "Cohomological Hall algebras, vertex algebras and instantons",
+    "citations": 102,
+    "evidence_level": "pass_verified",
+    "tokens": 1948890,
+    "cost_usd": 0.046513
+  },
+  {
+    "record": "A146",
+    "topic": "nt",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1583",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A147",
     "topic": "graph",
     "claim_counts": {
       "pass": 2,
@@ -1382,7 +2127,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A095",
+    "record": "A148",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
@@ -1393,7 +2138,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A096",
+    "record": "A149",
     "topic": "other",
     "claim_counts": {
       "pass": 2,
@@ -1410,7 +2155,41 @@
     "cost_usd": 0.013331
   },
   {
-    "record": "A097",
+    "record": "A150",
+    "topic": "alg",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1595",
+    "status": "submitted",
+    "paper": "1908.11518",
+    "title": "Inexact Proximal-Point Penalty Methods for Constrained Non-Convex Optimization",
+    "citations": 105,
+    "evidence_level": "pass_verified",
+    "tokens": 1052243,
+    "cost_usd": 0.028926
+  },
+  {
+    "record": "A151",
+    "topic": "seq",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1500",
+    "status": "submitted",
+    "paper": "1910.00810",
+    "title": "An Algebraic Attack on Rank Metric Code-Based Cryptosystems",
+    "citations": 110,
+    "evidence_level": "pass_verified",
+    "tokens": 1411808,
+    "cost_usd": 0.03515
+  },
+  {
+    "record": "A152",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,
@@ -1421,7 +2200,24 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A098",
+    "record": "A153",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1528",
+    "status": "submitted",
+    "paper": "1911.13082",
+    "title": "The spectral radius of graphs with no intersecting triangles",
+    "citations": 101,
+    "evidence_level": "pass_verified",
+    "tokens": 725396,
+    "cost_usd": 0.021597
+  },
+  {
+    "record": "A154",
     "topic": "alg",
     "claim_counts": {
       "pass": 0,
@@ -1432,7 +2228,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A099",
+    "record": "A155",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1443,7 +2239,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A100",
+    "record": "A156",
     "topic": "graph",
     "claim_counts": {
       "pass": 1,
@@ -1460,7 +2256,35 @@
     "cost_usd": 0.011408
   },
   {
-    "record": "A101",
+    "record": "A157",
+    "topic": "seq",
+    "claim_counts": {
+      "pass": 3,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1502",
+    "status": "submitted",
+    "paper": "2007.10525",
+    "title": "Sequential Quadratic Optimization for Nonlinear Equality Constrained Stochastic Optimization",
+    "citations": 106,
+    "evidence_level": "pass_verified",
+    "tokens": 1733572,
+    "cost_usd": 0.03977
+  },
+  {
+    "record": "A158",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 4,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1590",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A159",
     "topic": "alg",
     "claim_counts": {
       "pass": 3,
@@ -1477,7 +2301,35 @@
     "cost_usd": 0.016602
   },
   {
-    "record": "A102",
+    "record": "A160",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 0,
+      "fail": 1,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1490",
+    "evidence_level": "clue_pending_lean_l0_l1"
+  },
+  {
+    "record": "A161",
+    "topic": "graph",
+    "claim_counts": {
+      "pass": 2,
+      "fail": 0,
+      "untestable": 0
+    },
+    "submit_url": "https://github.com/lizaixi01/paper-audit-desk/issues/1488",
+    "status": "submitted",
+    "paper": "2207.04701",
+    "title": "Spectral radius and edge-disjoint spanning trees",
+    "citations": 30,
+    "evidence_level": "pass_verified",
+    "tokens": 719612,
+    "cost_usd": 0.021272
+  },
+  {
+    "record": "A162",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1488,7 +2340,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A103",
+    "record": "A163",
     "topic": "code",
     "claim_counts": {
       "pass": 0,
@@ -1499,7 +2351,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A104",
+    "record": "A164",
     "topic": "code",
     "claim_counts": {
       "pass": 1,
@@ -1510,7 +2362,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A105",
+    "record": "A165",
     "topic": "seq",
     "claim_counts": {
       "pass": 0,
@@ -1521,7 +2373,7 @@
     "evidence_level": "clue_pending_lean_l0_l1"
   },
   {
-    "record": "A106",
+    "record": "A166",
     "topic": "graph",
     "claim_counts": {
       "pass": 0,

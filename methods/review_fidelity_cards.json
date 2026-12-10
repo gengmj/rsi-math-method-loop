@@ -1,0 +1,134 @@
+[
+  {
+    "id": "RF-ISOLATED-ARITH",
+    "category": "isolated_arithmetic",
+    "title": "数值检验代替命题",
+    "symptom_pattern": "化简后只剩两个常数",
+    "rule": "保留实例与原定义的联系",
+    "anti_pattern": "把计算结果直接写成常数等式",
+    "fix_strategy": "从参数化定义推导待比较的两侧",
+    "keywords": [
+      "孤立",
+      "常数",
+      "硬编码",
+      "算术",
+      "列表",
+      "isolated",
+      "arithmetic"
+    ],
+    "evidence_count": 6,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-MISSING-DEFS",
+    "category": "missing_definitions",
+    "title": "对象没有定义",
+    "symptom_pattern": "结论提到的结构在类型中缺席",
+    "rule": "显式编码核心对象及构造关系",
+    "anti_pattern": "用无约束变量代替论文定义",
+    "fix_strategy": "先形式化定义，再在结论中引用它",
+    "keywords": [
+      "定义",
+      "没有表示",
+      "没有定义",
+      "缺少",
+      "对象",
+      "definition"
+    ],
+    "evidence_count": 7,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-QUANTIFIERS",
+    "category": "quantifier_mismatch",
+    "title": "量词范围错位",
+    "symptom_pattern": "形式化域比原文更宽或更窄",
+    "rule": "核对量词顺序和指标边界",
+    "anti_pattern": "用任意自然数代替正整数",
+    "fix_strategy": "逐一对齐绑定变量、依赖与界限",
+    "keywords": [
+      "量词",
+      "范围",
+      "正维",
+      "全称",
+      "正整数",
+      "quantifier"
+    ],
+    "evidence_count": 5,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-WITNESS",
+    "category": "incomplete_witness",
+    "title": "见证不满足前提",
+    "symptom_pattern": "存在性说明只覆盖部分条件",
+    "rule": "同一见证须满足全部约束",
+    "anti_pattern": "分别给出不兼容的局部例子",
+    "fix_strategy": "对单个候选见证逐项核对假设",
+    "keywords": [
+      "见证",
+      "例子",
+      "实例",
+      "witness",
+      "satisfiable"
+    ],
+    "evidence_count": 7,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-SKIPPED-CORE",
+    "category": "skipped_core_theorems",
+    "title": "核心结论遗漏",
+    "symptom_pattern": "仅保留易于翻译的推论",
+    "rule": "逐条核对主定理与依赖",
+    "anti_pattern": "以文本提取不全为由略过主结果",
+    "fix_strategy": "对照全文补齐主结论及其分支",
+    "keywords": [
+      "遗漏",
+      "跳过",
+      "skipped",
+      "主定理",
+      "主结果",
+      "核心"
+    ],
+    "evidence_count": 2,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-CONVENTIONS",
+    "category": "convention_drift",
+    "title": "约定不一致",
+    "symptom_pattern": "相同符号采用不同约定",
+    "rule": "固定论文的方向、归一化和索引",
+    "anti_pattern": "未经核对采用库默认约定",
+    "fix_strategy": "在类型或定义中明确约定并检查边界",
+    "keywords": [
+      "约定",
+      "方向",
+      "归一化",
+      "索引",
+      "convention"
+    ],
+    "evidence_count": 6,
+    "verified_at": "2026-12-10T13:31:57Z"
+  },
+  {
+    "id": "RF-JUNK",
+    "category": "junk_values",
+    "title": "非法输入仍有值",
+    "symptom_pattern": "总函数在退化输入上返回合法项",
+    "rule": "显式排除未定义输入",
+    "anti_pattern": "依赖默认逆元或空域得到空真",
+    "fix_strategy": "补充非零、非空或成员资格前提",
+    "keywords": [
+      "零点",
+      "空真",
+      "junk",
+      "分母",
+      "非零",
+      "未定义"
+    ],
+    "evidence_count": 7,
+    "verified_at": "2026-12-10T13:31:57Z"
+  }
+]
