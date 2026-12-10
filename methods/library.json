@@ -20,7 +20,8 @@
       "lean_theorems": [
         "MethodLoop.Track1Graph.hereditary_drop_suffix",
         "MethodLoop.Track1Graph.hereditary_minimal_obstruction",
-        "MethodLoop.Track1Graph.HasBoundedWitness"
+        "MethodLoop.Track1Graph.HasBoundedWitness",
+        "MethodLoop.AuditedTheorems.bounded_witness_obstruction"
       ],
       "lean_counterexamples": [
         "MethodLoop.Track1Graph.non_hereditary_counterexample"
@@ -70,7 +71,9 @@
       ],
       "lean_theorems": [
         "MethodLoop.Track2Coding.hammingWeight_xor_le",
-        "MethodLoop.Track2Coding.even_weight_xor_closed"
+        "MethodLoop.Track2Coding.even_weight_xor_closed",
+        "MethodLoop.AuditedTheorems.xor_weight_overlap_identity",
+        "MethodLoop.AuditedTheorems.ternary_even_weight_not_closed"
       ],
       "lean_counterexamples": [],
       "keywords": [
@@ -119,7 +122,8 @@
       "lean_theorems": [
         "MethodLoop.Track3Mathlib2Bridge.fib_sum_identity",
         "MethodLoop.Track3Mathlib2Bridge.fib_ge_one_of_pos",
-        "MethodLoop.Track3Mathlib2Bridge.sumFib_mod_eq"
+        "MethodLoop.Track3Mathlib2Bridge.sumFib_mod_eq",
+        "MethodLoop.AuditedTheorems.fib_even_index_sum"
       ],
       "lean_counterexamples": [
         "MethodLoop.Track3Mathlib2Bridge.fib_sum_mod5_counterexample"
@@ -150,6 +154,135 @@
           "verified_at": "2026-12-10T07:47:34Z"
         }
       ]
+    },
+    {
+      "id": "M-GRAPH-02",
+      "track": "track1_graph",
+      "name": "关联项计数",
+      "bottleneck_pattern": "从边推导顶点下界、度数和或同余式",
+      "core_transformation": "按边展开端点，再按顶点重分组；匹配用无重复性，度数和则保留重数。",
+      "required_hypotheses": [
+        "匹配边等长且顶点无重复；度数桶保持端点多重集。"
+      ],
+      "failure_conditions": [
+        "重叠边不能用于无交匹配下界。"
+      ],
+      "variant_directions": [],
+      "lean_theorems": [
+        "MethodLoop.AuditedTheorems.uniform_matching_bound",
+        "MethodLoop.AuditedTheorems.degree_sum_twice_edges",
+        "MethodLoop.AuditedTheorems.degree_sum_even",
+        "MethodLoop.AuditedTheorems.discard_edge_correction"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "matching",
+        "incidence",
+        "degree",
+        "handshake"
+      ],
+      "proven_variants": []
+    },
+    {
+      "id": "M-CODE-02",
+      "track": "track2_coding",
+      "name": "整数重量比",
+      "bottleneck_pattern": "比较两种码长尺度下的重量比",
+      "core_transformation": "交叉相乘后比较整数，约去同一个正缩放因子。",
+      "required_hypotheses": [
+        "重量为自然数，缩放因子为正。"
+      ],
+      "failure_conditions": [
+        "零倍缩放不保留严格不等式。"
+      ],
+      "variant_directions": [],
+      "lean_theorems": [
+        "MethodLoop.AuditedTheorems.weight_ratio_positive",
+        "MethodLoop.AuditedTheorems.weight_ratio_scale"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "weight",
+        "ratio",
+        "scaling"
+      ],
+      "proven_variants": []
+    },
+    {
+      "id": "M-SEQ-01",
+      "track": "track2_coding",
+      "name": "非周期自相关对称性",
+      "bottleneck_pattern": "序列变长搜索中需消除等能量的等价候选",
+      "core_transformation": "将每个滞后的乘积和写为重叠窗口的点积；取负时抵消符号，反转时交换窗口并反序。",
+      "required_hypotheses": [
+        "滞后不超过序列长度。"
+      ],
+      "failure_conditions": [
+        "不等权位置加权时不能直接反序。"
+      ],
+      "variant_directions": [],
+      "lean_theorems": [
+        "MethodLoop.AuditedTheorems.correlation_negate",
+        "MethodLoop.AuditedTheorems.correlation_reverse",
+        "MethodLoop.AuditedTheorems.energy_negate",
+        "MethodLoop.AuditedTheorems.energy_reverse"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "correlation",
+        "reversal",
+        "energy"
+      ],
+      "proven_variants": []
+    },
+    {
+      "id": "M-ALG-01",
+      "track": "track3_mathlib2_nt",
+      "name": "测试族限制与高阶关系降阶",
+      "bottleneck_pattern": "从已有证书限制到测试子族，或利用低阶独立性排除高阶关系。",
+      "core_transformation": "子族证书沿包含关系限制。独立性则反向排除关系：冻结多余变量，使任一非零高阶关系诱导非零低阶关系。",
+      "required_hypotheses": [
+        "证书限制需测试族包含；关系降阶需保持关系且能检出非零系数。"
+      ],
+      "failure_conditions": [
+        "不能仅凭阶数大小假定包含关系。"
+      ],
+      "variant_directions": [],
+      "lean_theorems": [
+        "MethodLoop.AuditedTheorems.restrict_test_family",
+        "MethodLoop.AuditedTheorems.independence_by_contraction"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "restriction",
+        "monotonicity",
+        "independence"
+      ],
+      "proven_variants": []
+    },
+    {
+      "id": "M-ALG-02",
+      "track": "track3_mathlib2_nt",
+      "name": "有限和的秩上界",
+      "bottleneck_pattern": "单项低秩界需要覆盖整个分解",
+      "core_transformation": "将二项次可加界沿有限分解累加。",
+      "required_hypotheses": [
+        "零元秩为零且两项合并满足次可加性。"
+      ],
+      "failure_conditions": [
+        "秩函数的次可加性须在目标结构中另证。"
+      ],
+      "variant_directions": [],
+      "lean_theorems": [
+        "MethodLoop.AuditedTheorems.finite_sum_rank_bound"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "rank",
+        "subadditivity",
+        "decomposition"
+      ],
+      "proven_variants": []
     }
   ]
 }

@@ -1,5 +1,5 @@
 """Public aggregates. Negative change means lower consumption."""
-from statistics import mean
+from statistics import mean, median, quantiles
 
 from .curate_audits import ROOT, read, number
 
@@ -42,6 +42,15 @@ def micro_rows():
     return rows
 
 
+def duration_fence(values):
+    """Linear-interpolated quartiles of positive durations, as in the audit chart."""
+    if not values:
+        return 0
+    q1, mid, q3 = quantiles(values, n=4, method="inclusive") if len(values) > 1 else values * 3
+    fence = max(q3 + 3 * (q3 - q1), mid * 4, q3 * 2.5)
+    return min(1200, fence) if q3 <= 400 else fence
+
+
 def comparison(src):
     billing = read(src / 'token_usage.json')['opencode']['papers']
     groups = [[], []]
@@ -59,12 +68,20 @@ def comparison(src):
             estimated = True
         groups[enabled].append((dict(steps=bill.get('steps'), tokens=bill.get('total_tokens'),
                                      seconds=sec, usd=bill.get('cost_usd')), estimated))
+    positive = [number(v["seconds"]) for group in groups for v, _ in group
+                if v["seconds"] is not None and number(v["seconds"]) > 0]
+    fence = duration_fence(positive)
     real = []
     for label, items in zip(('基线组（未启用或无记录）', '方法库优化组（方法卡 + AST 防空跑）'), groups):
         samples = {k: [number(v[k]) for v, _ in items if v[k] is not None] for k in KEYS}
+        durations = samples["seconds"]
+        samples["seconds"] = [x for x in durations if 0 < x <= fence]
         vals = {k: mean(xs) if xs else None for k, xs in samples.items()}
         r = row(label, len(items), vals, coverage={k: len(v) for k, v in samples.items()},
-                ledger_time_count=sum(est for _, est in items))
+                duration_outliers_excluded=sum(x > fence for x in durations),
+                median_seconds=median(samples["seconds"]) if samples["seconds"] else None,
+                duration_upper_fence=fence or None,
+                ledger_time_count=sum(est and 0 < v["seconds"] <= fence for v, est in items))
         r['savings'] = changes(real[0]['values'], vals) if real else {}
         real.append(r)
     return dict(round1_mvp=micro_rows(), real_audit=real)
@@ -94,7 +111,7 @@ def markdown(data):
                 cells.append(cell)
             lines.append('| ' + ' | '.join(cells) + ' |')
     lines += ['', '按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。'
-              '各列有效篇数见 JSON；两组差异不等于方法库的因果收益。', '', END]
+              '耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。', '', END]
     return '\n'.join(lines)
 
 

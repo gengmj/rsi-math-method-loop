@@ -3,6 +3,7 @@ import codecs
 import csv
 import json
 import os
+import re
 from unittest.mock import patch
 import subprocess
 import unittest
@@ -149,6 +150,16 @@ class PublicSnapshot(unittest.TestCase):
 
     def test_lean_build(self):
         subprocess.run(["lake", "build"], cwd=ROOT / "lean", timeout=240, check=True)
+        names = [t["full_name"] for t in registry.index_lean_theorems()
+                 if t["file"] == "AuditedTheorems.lean" and t["kind"] == "theorem"]
+        source = "import MethodLoop\n" + "\n".join("#print axioms " + n for n in names)
+        report = subprocess.check_output(["lake", "env", "lean", "--stdin"], input=source,
+                                         cwd=ROOT/"lean", encoding="utf8", timeout=60)
+        for name in names:
+            self.assertIn("'" + name + "'", report)
+        for deps in re.findall(r"depends on axioms: \[(.*?)\]", report, re.S):
+            self.assertLessEqual(set(re.split(r",\s*", deps)), {"propext", "Classical.choice", "Quot.sound"})
+
 
     def test_registry_two_directions(self):
         index = {t["full_name"] for t in registry.index_lean_theorems()}
@@ -226,6 +237,33 @@ class PublicSnapshot(unittest.TestCase):
             base, opt = optimization.comparison(src)["real_audit"]
             self.assertEqual([base["n"], opt["n"], opt["coverage"]["steps"]], [1, 2, 1])
             self.assertEqual(opt["savings"], dict(steps=-50, tokens=-50, seconds=-50, usd=None))
+
+    def test_duration_filter_boundaries(self):
+        self.assertEqual(optimization.duration_fence([400]*8+[1200,13640]), 1200)
+        self.assertEqual(optimization.duration_fence([500]*8+[1400,13640]), 2000)
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp)
+            (src/"token_usage.json").write_text(json.dumps({"opencode":{"papers":{}}}))
+            for i, seconds in enumerate([400]*8+[1200,13640,0]):
+                path = src/"runs"/str(i)
+                path.mkdir(parents=True)
+                (path/"result.json").touch()
+                (path/"meta.json").write_text(json.dumps({"elapsed_sec": seconds}))
+            row = optimization.comparison(src)["real_audit"][0]
+            self.assertEqual(row["n"], 11)
+            self.assertEqual(row["coverage"]["seconds"], 9)
+            self.assertEqual(row["duration_outliers_excluded"], 1)
+            self.assertEqual(row["median_seconds"], 400)
+            self.assertAlmostEqual(row["values"]["seconds"], 4400/9)
+
+    def test_promoted_theorem_lookup(self):
+        entries = [t for t in registry.index_lean_theorems()
+                   if t["file"] == "AuditedTheorems.lean" and t["kind"] == "theorem"]
+        self.assertGreaterEqual(len(entries), 10)
+        for t in entries:
+            found = registry.retrieve_dual_entry(t["full_name"])
+            self.assertEqual(found["theorems"][0]["full_name"], t["full_name"])
+            self.assertTrue(any(t["full_name"] in m["lean_theorems"] for m in found["methods"]))
 
     def test_publication_requires_passing_gate(self):
         with self.assertRaises(ValueError):

@@ -76,7 +76,7 @@ def retrieve_theorems(
     for thm in all_thms:
         overlap = len(q_toks & thm["tokens"])
         track_bonus = 2.0 if (track and track.split("_")[-1] in thm["module"].lower()) else 0.0
-        score = overlap + track_bonus
+        score = overlap + track_bonus + (8 if thm["name"].lower() in q_toks else 0)
         if score >= 1.5:
             scored.append((score, thm))
     scored.sort(key=lambda x: (-x[0], x[1]["full_name"]))
@@ -113,7 +113,8 @@ def retrieve_dual_entry(
         )
         kw_hits = len(q_toks & m_toks)
         track_bonus = 2.0 if (track and m.get("track") == track) else 0.0
-        score = linked_hits * 2.5 + kw_hits * 1.0 + track_bonus
+        exact_link = any(ref.split(".")[-1].lower() in q_toks for ref in m.get("lean_theorems", []))
+        score = (8 if exact_link else 0) + linked_hits * 2.5 + kw_hits * 1.0 + track_bonus
         if score >= min_method_score:
             matched_methods.append((score, m))
 

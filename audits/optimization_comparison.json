@@ -106,28 +106,31 @@
       "values": {
         "steps": 23.21904761904762,
         "tokens": 1874918.3047619048,
-        "seconds": 313.0323238095238,
+        "seconds": 163.0909504950495,
         "usd": 0.04082203809523809
       },
       "displayed": {
         "steps": 23.2,
         "tokens": 1874918.0,
-        "seconds": 313.0,
+        "seconds": 163.1,
         "usd": 0.0408
       },
       "cells": {
         "steps": "23.2",
         "tokens": "1,874,918",
-        "seconds": "313.0s",
+        "seconds": "163.1s",
         "usd": "$0.0408"
       },
       "coverage": {
         "steps": 105,
         "tokens": 105,
-        "seconds": 105,
+        "seconds": 101,
         "usd": 105
       },
-      "ledger_time_count": 105,
+      "duration_outliers_excluded": 4,
+      "median_seconds": 130.743,
+      "duration_upper_fence": 546.88,
+      "ledger_time_count": 101,
       "savings": {}
     },
     {
@@ -157,6 +160,9 @@
         "seconds": 0,
         "usd": 0
       },
+      "duration_outliers_excluded": 0,
+      "median_seconds": null,
+      "duration_upper_fence": 546.88,
       "ledger_time_count": 0,
       "savings": {
         "steps": null,

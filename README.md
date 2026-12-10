@@ -5,6 +5,7 @@
 | 你想做什么 | 从这里开始 |
 |---|---|
 | 挑一个可复算的命题 | [通过项与验算脚本](audits/verified_pass_claims.json) · [语料口径与数据字典](docs/AUDIT_CORPUS_REPORT.md) |
+| 引用已编译的引理 | [AuditedTheorems](lean/MethodLoop/AuditedTheorems.lean)：有界见证、码重、自相关、匹配计数、测试族限制与有限和秩界。导入 `MethodLoop`，用 `MethodLoop.AuditedTheorems.<定理名>` 引用。 |
 | 给新任务选验算方法 | [六方向审计卡](methods/audit_patterns.json) · [Schema](methods/audit_patterns_schema.json) |
 | 检查双库是否值得用 | [消融协议与下一轮判据](docs/ABLATION_PROTOCOL.md) · [首轮逐题报告](experiments/round1_mvp/REPORT.md) |
 | 把检索接入 forge | [移植步骤与验收](docs/PORTING_TO_RSI_MATH.md) · [双向检索器](method_loop/registry.py) |
@@ -12,7 +13,7 @@
 ## 两条链路在哪里相接
 
 1. **审计 → 候选。** 首版快照中，106 篇的 223 条结论中，122 条标为 pass，79 条为待 Lean 核实线索，22 条不可测。通过项中 120 条有本地整次验证通过记录；80 条来自全部通过的论文，附实例和脚本。按 [manifest](audits/manifest.json) 的流水号关联结果。六张审计卡浓缩的是验算步骤与适用边界，不是论文问题列表。
-2. **候选 → 证明。** 核对版本与前提，写出明确的 Lean 命题。在 [Lean 库](lean/MethodLoop/) 查相近声明并反查方法，或从卡点查[证明方法卡](methods/library.json)，再取回支撑引理。图论、编码、数论三条赛道各有一张锚定卡。
+2. **候选 → 证明。** 核对版本与前提，写出明确的 Lean 命题。在 [Lean 库](lean/MethodLoop/) 查相近声明并反查方法，或从卡点查[证明方法卡](methods/library.json)，再取回支撑引理。三条赛道的锚定卡与专题方法卡均链接到具体声明。
 3. **证明 → 复用。** 新题先与直接 Agent 比较；小参数快筛帮助选择路径，最终由 Lean 判定。将通过复核的变体回流到原卡，保留逐题开销供下一轮决策。
 
 ## 首轮：六题都解出，G2 的总 Token 少了 17%
@@ -33,10 +34,10 @@
 
 | 配置 | 篇数 | 平均步数 | 篇均 Token | 篇均耗时（秒） | 篇均费用（USD） |
 |---|---:|---:|---:|---:|---:|
-| 基线组（未启用或无记录） | 106 篇 | 23.2 | 1,874,918 | 313.0s | $0.0408 |
+| 基线组（未启用或无记录） | 106 篇 | 23.2 | 1,874,918 | 163.1s | $0.0408 |
 | 方法库优化组（方法卡 + AST 防空跑） | 0 篇（待新版批次运行后自动填入） | — | — | — | — |
 
-按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。各列有效篇数见 JSON；两组差异不等于方法库的因果收益。
+按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。
 
 <!-- AUTO_METRICS_END -->
 

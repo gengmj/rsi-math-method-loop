@@ -38,10 +38,10 @@
 
 | 计量范围 | 步数 | Token | 可归因费用（USD） |
 |---|---:|---:|---:|
-| OpenCode，105 篇、109 个会话 | 2,437 | 196,866,422 | 4.286314 |
-| AGY，3 个会话，仅有会话级汇总 | 226 | 41,573,668 | 未提供 |
-| 双端合计 | 2,663 | 238,440,090 | 仅知 OpenCode 部分 |
+| OpenCode，105 篇、110 个会话 | 2,438 | 196,866,422 | 4.286314 |
+| AGY，3 个会话，仅有会话级汇总 | 268 | 56,950,919 | 未提供 |
+| 双端合计 | 2,706 | 253,817,341 | 仅知 OpenCode 部分 |
 
-OpenCode 约 **196.87M Token、$4.2863**；每篇 **$0.0408** 的分母是有账单的 105 篇。缺账的 1 篇不补零，AGY 费用不估填、不按篇摊销，也不将缓存读取当成新生成的输出。[JSON 总账](../audits/token_cost_summary.json)区分两端与缓存分项；[UTF-8 BOM 明细](../audits/token_cost_summary.csv)一行一篇，仅列可归因的 OpenCode 费用。
+OpenCode 约 **196.87M Token、$4.2863**；每篇 **$0.0408** 的分母是有账单的 105 篇。缺账的 1 篇不补零，AGY 费用不估填、不按篇摊销，也不将缓存读取当成新生成的输出。[JSON 总账](../audits/token_cost_summary.json)区分两端与缓存分项（双端合计不含控制台另计的 WorkBuddy、Codex）；[UTF-8 BOM 明细](../audits/token_cost_summary.csv)一行一篇，仅列可归因的 OpenCode 费用。
 
 公开边界以[审计台标准第 1、4、6 节](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)为准。机器人复跑、独立交叉一致、Lean 确认是不同事件。发现记录有异议，请走官方异议流程；不要把本仓库的候选条目当作对论文或作者的评价。
