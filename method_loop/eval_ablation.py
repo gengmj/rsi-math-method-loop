@@ -1,6 +1,6 @@
 """三组严格消融评测引擎：G0 (Direct) vs G1 (TheoremLib-only) vs G2 (TheoremLib + MethodLib + Pre-filter)。
 
-遵循科研 SOP 与 RSI-Math 原则 1 & 6：
+遵循 RSI-Math 原则 1 & 6：
 - 统一模型、统一超时与 Lean 4 内核校验口径；
 - 每题精确记录：通过状态、耗时、LLM 步数、总 Token、Output/Reasoning Token、估算费用 (USD)；
 - 自动生成 Markdown 消融对比报告，并将 G2 新证出的变体回流写入 methods/library.json。

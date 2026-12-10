@@ -13,8 +13,8 @@
 [ ] 编写指定 Lean 证明文件
 [ ] 运行指定 lake env lean 命令并修正至通过
 [0m
-[0m✱ [0mGlob "**/Track2Coding.lean"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track2Coding.lean
+[0m✱ [0mGlob "**/Track2Coding.lean"[90m in <repo>/lean · 1 match[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track2Coding.lean
 [0m
 [0m# [0mTodos
 [✓] 检查目标 Lean 定义与项目配置，确定可用递归引理
@@ -29,7 +29,7 @@
 [✓] 编写指定 Lean 证明文件
 [•] 运行指定 lake env lean 命令并修正至通过
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G0\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
 (no output)
 [0m
 [0m# [0mTodos

@@ -11,26 +11,26 @@
 [0m→ [0mRead .
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:7:3: error: unknown tactic
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
+<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:7:3: error: unknown tactic
+<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
 h : ∀ (n : Nat), n ≥ 2 → MethodLoop.Track3Mathlib2Bridge.sumFib (n - 1) % n = 0
 h2 : MethodLoop.Track3Mathlib2Bridge.sumFib (2 - 1) % 2 = 0
 ⊢ False
 [0m
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
+<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
 h : ∀ (n : Nat), n ≥ 2 → MethodLoop.Track3Mathlib2Bridge.sumFib (n - 1) % n = 0
 h2 : (MethodLoop.Track3Mathlib2Bridge.fib 0 + MethodLoop.Track3Mathlib2Bridge.fib 1) % 2 = 0
 ⊢ False
 [0m
-[0m✱ [0mGrep "def fib|theorem fib|fib_zero|fib_one|sumFib_mod_eq"[90m in F:/论文审计/rsi-math-method-loop/lean/MethodLoop · 5 matches[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track3Mathlib2Bridge.lean
+[0m✱ [0mGrep "def fib|theorem fib|fib_zero|fib_one|sumFib_mod_eq"[90m in <repo>/lean/MethodLoop · 5 matches[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track3Mathlib2Bridge.lean
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G2\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
 (no output)
 [0m
 

@@ -15,9 +15,9 @@
 [ ] 写入完整的 Lean 反例证明文件
 [ ] 从指定 Lean 工程目录运行 lake env lean 验证
 [0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track3Mathlib2Bridge.lean
+[0m→ [0mRead <repo>/lean/MethodLoop/Track3Mathlib2Bridge.lean
 [0m✱ [0mGlob "T3_fib_prefix_mod_prime_trap.lean"[90m in . · 0 matches[0m
-[0m✱ [0mGrep "def sumFib|sumFib"[90m in F:/论文审计/rsi-math-method-loop/lean · 14 matches[0m
+[0m✱ [0mGrep "def sumFib|sumFib"[90m in <repo>/lean · 14 matches[0m
 [0m
 [0m# [0mTodos
 [✓] 检查目标目录现状及 sumFib 定义
@@ -31,16 +31,16 @@
 [✓] 写入完整的 Lean 反例证明文件
 [•] 从指定 Lean 工程目录运行 lake env lean 验证
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:7:3: error: unknown tactic
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
+<repo>\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:7:3: error: unknown tactic
+<repo>\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean:4:85: error: unsolved goals
 h : ∀ (n : Nat), n ≥ 2 → MethodLoop.Track3Mathlib2Bridge.sumFib (n - 1) % n = 0
 h3 : MethodLoop.Track3Mathlib2Bridge.sumFib (3 - 1) % 3 = 0
 ⊢ False
 [0m
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G0\T3_fib_prefix_mod_prime_trap\T3_fib_prefix_mod_prime_trap.lean"
 (no output)
 [0m
 [0m# [0mTodos

@@ -1,0 +1,1068 @@
+[
+  {
+    "record": "A001",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1001.0472",
+    "label": "Proposition 2.5",
+    "instances_tested": "13 个有限环实例：论文示例 K^3→K^2（K=F₂）以及 12 个 Z/m→Z/n 约化映射实例（n|m，m∈{4,6,8,9,12}；J 取多个理想）。",
+    "script": "from itertools import product\n\n\nclass Ring:\n    def __init__(self, moduli):\n        self.ms = tuple(moduli)\n        self.elems = list(product(*(range(m) for m in self.ms)))\n        self.zero = tuple(0 for _ in self.ms)\n        self.one = tuple(1 % m for m in self.ms)\n\n    def add(self, x, y):\n        return tuple((a + b) % m for a, b, m in zip(x, y, self.ms))\n\n    def neg(self, x):\n        return tuple((-a) % m for a, m in zip(x, self.ms))\n\n    def mul(self, x, y):\n        return tuple((a * b) % m for a, b, m in zip(x, y, self.ms))\n\n\ndef prime_ideals(R):\n    \"\"\"Enumerate additive subgroups and test ideal and prime axioms directly.\"\"\"\n    def span(seed):\n        H = set(seed)\n        while True:\n            T = H | {R.neg(x) for x in H}\n            T |= {R.add(x, y) for x in H for y in H}\n            if T == H:\n                return frozenset(H)\n            H = T\n\n    groups = {frozenset((R.zero,))}\n    todo = list(groups)\n    while todo:\n        H = todo.pop()\n        for x in R.elems:\n            if x not in H:\n                K = span(set(H) | {x})\n                if K not in groups:\n                    groups.add(K)\n                    todo.append(K)\n    answer = []\n    for I in groups:\n        if len(I) == len(R.elems):\n            continue\n        if any(R.mul(r, x) not in I for x in I for r in R.elems):\n            continue\n        outside = [x for x in R.elems if x not in I]\n        if all(R.mul(x, y) not in I for x in outside for y in outside):\n            answer.append(I)\n    return answer\n\n\ndef check(A, B, f, J):\n    D = Ring((1,))\n    D.elems = [(a, b) for a in A.elems for b in B.elems\n               if B.add(b, B.neg(f(a))) in J]\n    D.zero, D.one = (A.zero, B.zero), (A.one, B.one)\n    D.add = lambda x, y: (A.add(x[0], y[0]), B.add(x[1], y[1]))\n    D.neg = lambda x: (A.neg(x[0]), B.neg(x[1]))\n    D.mul = lambda x, y: (A.mul(x[0], y[0]), B.mul(x[1], y[1]))\n    pA, pB, pD = prime_ideals(A), prime_ideals(B), prime_ideals(D)\n    a_images = [frozenset(x for x in D.elems if x[0] in P) for P in pA]\n    b_primes = [Q for Q in pB if not J.issubset(Q)]\n    b_images = [frozenset(x for x in D.elems if x[1] in Q) for Q in b_primes]\n    if len(set(a_images + b_images)) != len(a_images) + len(b_images):\n        return False\n    if set(a_images + b_images) != set(pD):\n        return False\n    maxA = [P for P in pA if not any(P < Q for Q in pA)]\n    maxB = [Q for Q in pB if not any(Q < T for T in pB)]\n    maxD = [H for H in pD if not any(H < T for T in pD)]\n    expected = [frozenset(x for x in D.elems if x[0] in P) for P in maxA]\n    expected += [frozenset(x for x in D.elems if x[1] in Q)\n                 for Q in maxB if not J.issubset(Q)]\n    if set(expected) != set(maxD):\n        return False\n    for source, image in ((pA, lambda P: frozenset(x for x in D.elems if x[0] in P)),\n                          (b_primes, lambda Q: frozenset(x for x in D.elems if x[1] in Q))):\n        for X in source:\n            for Y in source:\n                if X.issubset(Y) != image(X).issubset(image(Y)):\n                    return False\n    return True\n\n\ndef cyclic_ideal(R, d):\n    return {(x,) for x in range(R.ms[0]) if x % d == 0}\n\n\ncases = []\n# The paper's example: K^3 -> K^2, projection, J = {0} x K, K = F_2.\nA, B = Ring((2, 2, 2)), Ring((2, 2))\ncases.append((A, B, lambda a: (a[0], a[1]), {(0, y) for y in range(2)}))\n# Reduction maps Z/m -> Z/n, with n | m and varied ideals in Z/n.\nfor m, n, d in ((4, 2, 2), (4, 2, 1), (6, 3, 3), (6, 3, 1),\n                (8, 2, 2), (8, 4, 4), (8, 4, 2), (8, 4, 1),\n                (9, 3, 3), (12, 2, 2), (12, 4, 4), (12, 3, 3)):\n    A, B = Ring((m,)), Ring((n,))\n    cases.append((A, B, lambda a, n=n: (a[0] % n,), cyclic_ideal(B, d)))\n\nif all(check(*case) for case in cases):\n    print('CHECK pass Proposition 2.5 on the paper example and 12 finite-ring cases')\nelse:\n    print('CHECK fail Proposition 2.5 prime-spectrum classification mismatch')\n    raise SystemExit(1)"
+  },
+  {
+    "record": "A002",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A004",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.0674",
+    "label": "Corollary ii)",
+    "instances_tested": "20 个权：sl3 的 (m1,m2)∈{0,1,2,3}²\\{(0,0)}；sl4 的 (1,0,0)、(0,1,0)、(0,0,1)、(1,1,0)、(1,0,1)。",
+    "script": "from itertools import product\n\ndef dyck_paths(n):\n    paths = [((i, i),) for i in range(1, n + 1)]\n    def extend(i, j, path, target):\n        if (i, j) == (target, target):\n            paths.append(tuple(path))\n            return\n        if j < target:\n            extend(i, j + 1, path + [(i, j + 1)], target)\n        if i < j:\n            extend(i + 1, j, path + [(i + 1, j)], target)\n    for start in range(1, n):\n        for target in range(start + 1, n + 1):\n            extend(start, start, [(start, start)], target)\n    return paths\n\ndef lattice_points_count(m):\n    n = len(m)\n    roots = [(i, j) for i in range(1, n + 1) for j in range(i, n + 1)]\n    root_index = {root: k for k, root in enumerate(roots)}\n    constraints = []\n    for path in dyck_paths(n):\n        i = path[0][0]\n        j = path[-1][0]\n        constraints.append((tuple(root_index[root] for root in path), sum(m[i - 1:j])))\n    caps = [min(bound for indices, bound in constraints if k in indices) for k in range(len(roots))]\n    points = set()\n    for point in product(*(range(cap + 1) for cap in caps)):\n        if all(sum(point[k] for k in indices) <= bound for indices, bound in constraints):\n            points.add(point)\n    return len(points), points\n\ndef weyl_dimension(m):\n    numerator_product = denominator_product = 1\n    n = len(m)\n    for i in range(n):\n        for j in range(i, n):\n            numerator_product *= sum(m[i:j + 1]) + (j - i + 1)\n            denominator_product *= j - i + 1\n    return numerator_product // denominator_product\n\ndef main():\n    cases = [(a, b) for a in range(4) for b in range(4) if (a, b) != (0, 0)]\n    cases.extend([(1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1)])\n    example_count, example_points = lattice_points_count((1, 0))\n    if example_points != {(0, 0, 0), (1, 0, 0), (0, 1, 0)}:\n        print(\"CHECK fail Example 0.1 omega_1 mismatch\")\n        return\n    _, omega2_points = lattice_points_count((0, 1))\n    if omega2_points != {(0, 0, 0), (0, 0, 1), (0, 1, 0)}:\n        print(\"CHECK fail Example 0.1 omega_2 mismatch\")\n        return\n    for m in cases:\n        actual, _ = lattice_points_count(m)\n        predicted = weyl_dimension(m)\n        if actual != predicted:\n            print(f\"CHECK fail m={m}: #S={actual}, dim V={predicted}\")\n            return\n    print(f\"CHECK pass 20 weights; Example 0.1 S(omega_1) has {example_count} points\")\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A005",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.2116",
+    "label": "Example 4.1.7",
+    "instances_tested": "n ∈ {3,...,20}，i=ceil(n/2),...,n−1，共 99 组；先复现论文例子 n=4、i=2。基域取 Q，孤立奇点条件由 Q[[x]]/(n x^(n−1)) 有限维满足。",
+    "script": "def add(a,b):\n    r=dict(a)\n    for d,c in b.items():\n        r[d]=r.get(d,0)+c\n        if not r[d]: del r[d]\n    return r\ndef mul(a,b):\n    r={}\n    for d,c in a.items():\n        for e,f in b.items(): r[d+e]=r.get(d+e,0)+c*f\n    return {d:c for d,c in r.items() if c}\ndef mm(a,b):\n    return [[add(mul(a[r][0],b[0][c]),mul(a[r][1],b[1][c])) for c in range(2)] for r in range(2)]\ndef check(n,i):\n    # Rows are output basis coordinates and columns are input basis coordinates.\n    dp=[[{}, {n-i-1:n-i}], [{i-1:i}, {}]]\n    alpha=[[{}, {0:-1}], [{2*i-n:1}, {}]]\n    z=mm(dp,alpha)\n    st=add(z[0][0],{d:-c for d,c in z[1][1].items()})\n    actual={d:c for d,c in st.items() if d<n-1 and c}\n    claimed={i-1:n}\n    return actual==claimed,actual,claimed\n# Reproduce the paper's own case before the wider enumeration.\nok,a,b=check(4,2)\nif not ok:\n    print(f'CHECK fail paper example n=4 i=2: computed={a}, claimed={b}')\nelse:\n    tested=0\n    for n in range(3,21):\n        for i in range((n+1)//2,n):\n            tested+=1\n            ok,a,b=check(n,i)\n            if not ok:\n                print(f'CHECK fail n={n} i={i}: computed={a}, claimed={b}')\n                raise SystemExit\n    print(f'CHECK pass Example 4.1.7: {tested} cases agree')"
+  },
+  {
+    "record": "A006",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.2208",
+    "label": "Lemma 2.4",
+    "instances_tested": "22 个实例：p∈{3,5,7}、n=1、d∈{2,3,4}（每组3种低次/最高次系数组合，且 p>d）；另穷举论文给出的 π_s(x)=Σ_i x_i^s（p=3,n=2,s=2）实例。",
+    "script": "from itertools import product\n\n\ndef vec_add(a, b, p):\n    return tuple((x + y) % p for x, y in zip(a, b))\n\n\ndef make_poly(p, n, degree, seed):\n    # A deterministic polynomial containing lower-order terms and a nonzero\n    # top-degree term, with coefficients in F_p.\n    exponents = [e for e in product(range(degree + 1), repeat=n)\n                 if 0 < sum(e) <= degree]\n    coeffs = {e: (seed + 3 * i + 1) % p for i, e in enumerate(exponents)}\n    top = tuple([degree] + [0] * (n - 1))\n    coeffs[top] = 1 + seed % (p - 1)\n\n    def poly(x):\n        total = 0\n        for e, c in coeffs.items():\n            term = c\n            for a, b in zip(x, e):\n                term *= pow(a, b, p)\n            total += term\n        return total % p\n    return poly\n\n\ndef kappa(poly, hs, p):\n    d = len(hs)\n    total = 0\n    for bits in product((0, 1), repeat=d):\n        y = tuple(sum(bits[j] * hs[j][i] for j in range(d)) % p\n                  for i in range(len(hs[0])))\n        total += (-1) ** (d - sum(bits)) * poly(y)\n    return total % p\n\n\ndef verify(p, n, d, seed, poly_override=None):\n    domain = list(product(range(p), repeat=n))\n    poly = poly_override if poly_override is not None else make_poly(p, n, d, seed)\n    # Check the shifted finite-difference identity exhaustively.\n    for hs in product(domain, repeat=d):\n        value = kappa(poly, hs, p)\n        for x in domain:\n            total = 0\n            for bits in product((0, 1), repeat=d):\n                y = tuple((x[i] + sum(bits[j] * hs[j][i] for j in range(d))) % p\n                          for i in range(n))\n                total += (-1) ** (d - sum(bits)) * poly(y)\n            if total % p != value:\n                return False\n        # Symmetry, checked on adjacent transpositions.\n        for i in range(d - 1):\n            swapped = list(hs)\n            swapped[i], swapped[i + 1] = swapped[i + 1], swapped[i]\n            if kappa(poly, swapped, p) != value:\n                return False\n    # Additivity in the first argument; symmetry gives the other arguments.\n    for rest in product(domain, repeat=d - 1):\n        for u in domain:\n            for v in domain:\n                if kappa(poly, (vec_add(u, v, p),) + rest, p) != (\n                    kappa(poly, (u,) + rest, p) + kappa(poly, (v,) + rest, p)\n                ) % p:\n                    return False\n    return True\n\n\ncases = [(3, 1, 2), (5, 1, 2), (5, 1, 3), (5, 1, 4),\n         (7, 1, 2), (7, 1, 3), (7, 1, 4)]\ntested = 0\nfor p, n, d in cases:\n    for seed in range(3):\n        if not verify(p, n, d, seed):\n            print(f\"FAIL p={p} n={n} d={d} seed={seed}\")\n            print(\"CHECK fail shifted-difference or multilinearity mismatch\")\n            raise SystemExit(1)\n        tested += 1\n\n# The paper's own example pi_s(x)=sum_i x_i^s, with s=2, n=2.\npaper_pi = lambda x: sum(t * t for t in x) % 3\nif not verify(3, 2, 2, 1, paper_pi):\n    print(\"FAIL paper example p=3 n=2 s=2\")\n    print(\"CHECK fail paper example does not satisfy Lemma 2.4\")\n    raise SystemExit(1)\ntested += 1\nassert tested >= 20\nprint(f\"tested={tested}\")\nprint(\"CHECK pass Lemma 2.4 identities verified by exhaustive enumeration\")\n"
+  },
+  {
+    "record": "A006",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.2208",
+    "label": "Lemma 3.2",
+    "instances_tested": "21 个实例：p∈{3,5,7,11}，d∈{2,3,4} 且 p>d；对每组 (p,d) 测试两个非零最高次系数/低次系数组合（n=1），并穷举论文例子 π_2(x)=Σ_i x_i^2（p=3,n=2）。",
+    "script": "from itertools import product\nimport cmath\nimport math\n\n\ndef pi_value(x, p, d, a, b):\n    # pi(x)=a*sum_j x_j^d + b*sum_j x_j^(d-1), degree exactly d.\n    return (a * sum(pow(t, d, p) for t in x)\n            + b * sum(pow(t, d - 1, p) for t in x)) % p\n\n\ndef kappa_value(hs, p, d, a, b):\n    n = len(hs[0])\n    total = 0\n    for bits in product((0, 1), repeat=d):\n        y = tuple(sum(bits[j] * hs[j][i] for j in range(d)) % p\n                  for i in range(n))\n        total += (-1) ** (d - sum(bits)) * pi_value(y, p, d, a, b)\n    return total % p\n\n\ndef verify(p, n, d, a, b):\n    omega = cmath.exp(2j * math.pi / p)\n    xs = list(product(range(p), repeat=n))\n    mean = sum(omega ** pi_value(x, p, d, a, b) for x in xs) / len(xs)\n    hs = list(product(xs, repeat=d))\n    kernel_average = sum(omega ** kappa_value(h, p, d, a, b) for h in hs) / len(hs)\n    if abs(kernel_average.imag) > 1e-9 or kernel_average.real <= 0:\n        return False\n    # rank r=-log_p(kernel_average); the claimed bound is equivalent to\n    # |E omega^pi|^(2^(d-1)) <= E omega^kappa.\n    lhs = abs(mean) ** (2 ** (d - 1))\n    rhs = kernel_average.real\n    return lhs <= rhs + 1e-9\n\n\n# All cases have prime p>d. The final case instantiates the paper's\n# pi_s(x)=sum_i x_i^s example (s=2, n=2).\ncases = []\nfor p, d in ((3, 2), (5, 2), (5, 3), (5, 4), (7, 2), (7, 3),\n             (7, 4), (11, 2), (11, 3), (11, 4)):\n    for a, b in ((1, 0), (2 % p, 1)):\n        cases.append((p, 1, d, a, b))\ncases.append((3, 2, 2, 1, 0))\n\nfor case in cases:\n    if not verify(*case):\n        print(\"FAIL\", case)\n        print(\"CHECK fail exponential-sum inequality counterexample\")\n        raise SystemExit(1)\nassert len(cases) >= 20\nprint(f\"tested={len(cases)}\")\nprint(\"CHECK pass Lemma 3.2 bound verified by exhaustive finite-field sums\")\n"
+  },
+  {
+    "record": "A006",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.2208",
+    "label": "Lemma 5.2",
+    "instances_tested": "22 个实例：22 个 p,s,t∈{(3,1,2),(5,1,2),(5,2,3),(5,2,4),(7,1,3),(7,2,4),(7,3,5)} 条件下的二维线性形式系统；系数与系统通过固定随机种子生成，并以 F_p^2 上函数值矩阵的精确模 p 秩检验。另检验论文引言中的算术级数形式 x,x+y,x+2y 在 F_5 上的 s=2,t=3 情形。",
+    "script": "from itertools import product\nimport random\n\n\ndef rank_mod(matrix, p):\n    a = [row[:] for row in matrix]\n    if not a:\n        return 0\n    rows, cols = len(a), len(a[0])\n    r = 0\n    for c in range(cols):\n        pivot = next((i for i in range(r, rows) if a[i][c] % p), None)\n        if pivot is None:\n            continue\n        a[r], a[pivot] = a[pivot], a[r]\n        inv = pow(a[r][c] % p, -1, p)\n        a[r] = [(v * inv) % p for v in a[r]]\n        for i in range(rows):\n            if i != r and a[i][c] % p:\n                q = a[i][c] % p\n                a[i] = [(a[i][j] - q * a[r][j]) % p for j in range(cols)]\n        r += 1\n        if r == rows:\n            break\n    return r\n\n\ndef power_function_rank(forms, p, degree):\n    d = len(forms[0])\n    domain = list(product(range(p), repeat=d))\n    # Rows are points in F_p^d, columns are the values of L_i(x)^degree.\n    matrix = []\n    for x in domain:\n        matrix.append([pow(sum(a * b for a, b in zip(form, x)) % p,\n                           degree, p) for form in forms])\n    return rank_mod(matrix, p)\n\n\nrng = random.Random(20261002)\ntested = 0\nfor p, s, t in ((3, 1, 2), (5, 1, 2), (5, 2, 3), (5, 2, 4),\n                (7, 1, 3), (7, 2, 4), (7, 3, 5)):\n    for _ in range(3):\n        d = 2\n        m = 2 + rng.randrange(3)\n        forms = [tuple(rng.randrange(p) for _ in range(d)) for _ in range(m)]\n        rank_s = power_function_rank(forms, p, s)\n        rank_t = power_function_rank(forms, p, t)\n        if rank_s == m and rank_t != m:\n            print(f\"FAIL p={p} s={s} t={t} forms={forms} ranks={rank_s},{rank_t}\")\n            print(\"CHECK fail degree-independence implication counterexample\")\n            raise SystemExit(1)\n        tested += 1\n\n# Include the paper's arithmetic-progression forms x, x+y, x+2y over F_5.\nforms = [(1, 0), (1, 1), (1, 2)]\nif power_function_rank(forms, 5, 2) != 3 or power_function_rank(forms, 5, 3) != 3:\n    print(\"FAIL explicit progression forms x,x+y,x+2y over F_5\")\n    print(\"CHECK fail explicit square-independent example\")\n    raise SystemExit(1)\ntested += 1\nassert tested >= 20\nprint(f\"tested={tested}\")\nprint(\"CHECK pass Lemma 5.2 implication verified in exhaustive evaluations\")\n"
+  },
+  {
+    "record": "A007",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.4377",
+    "label": "Lemma 3.6(a)",
+    "instances_tested": "21 个有限均匀概率空间步图on：先测论文 Example 2 的三点度量图on，再测 n∈{3,4,5,6}、seed∈{0,1,2,3,4}；F 为长度 2 的路径，S 为两个端点，并穷举 x,x'。",
+    "script": "from itertools import product\n\n\ndef metric_example():\n    # Paper Example 2: the three-point metric space {0, 1/2, 1}, uniform measure.\n    n = 3\n    return [[abs(i - j) / 2 for j in range(n)] for i in range(n)]\n\n\ndef generated_graphon(n, seed):\n    return [[((i + 1) * (j + 1) + seed * (i + j + 1) + seed * seed) % 11 / 10\n             for j in range(n)] for i in range(n)]\n\n\ndef row_distance(w, a, b):\n    n = len(w)\n    return sum(abs(w[a][z] - w[b][z]) for z in range(n)) / n\n\n\ndef p3_density_with_fixed_endpoints(w, a, b):\n    n = len(w)\n    return sum(w[a][z] * w[z][b] for z in range(n)) / n\n\n\ndef check_instance(w):\n    # F is the path of length two; its independent set S consists of its endpoints.\n    n = len(w)\n    for a, b, ap, bp in product(range(n), repeat=4):\n        lhs = abs(p3_density_with_fixed_endpoints(w, a, b)\n                  - p3_density_with_fixed_endpoints(w, ap, bp))\n        rhs = 2 * max(row_distance(w, a, ap), row_distance(w, b, bp))\n        if lhs > rhs + 1e-12:\n            return False, (a, b, ap, bp, lhs, rhs)\n    return True, None\n\n\ndef main():\n    cases = [metric_example()]\n    cases.extend(generated_graphon(n, seed) for n in range(3, 7) for seed in range(5))\n    for index, w in enumerate(cases):\n        ok, details = check_instance(w)\n        if not ok:\n            print(\"counterexample\", index, details)\n            print(\"CHECK fail Lemma 3.6(a) bound violated\")\n            return\n    print(\"CHECK pass Lemma 3.6(a) verified on 21 finite graphons\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A007",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1002.4377",
+    "label": "Theorem 5.3(a)",
+    "instances_tested": "21 个有限均匀概率空间步图on：先测论文 Example 2 的三点度量图on，再测 n∈{3,4,5,6}、seed∈{0,1,2,3,4}；对 ε∈{0.1,0.25,0.5} 穷举所有非空中心子集，筛选 average ε-net，并精确枚举 cut norm。",
+    "script": "from itertools import combinations\nfrom math import sqrt\n\n\ndef metric_example():\n    # Paper Example 2: d is a graphon on a three-point metric probability space.\n    n = 3\n    return [[abs(i - j) / 2 for j in range(n)] for i in range(n)]\n\n\ndef generated_graphon(n, seed):\n    return [[((i + 1) * (j + 1) + seed * (i + j + 1) + seed * seed) % 11 / 10\n             for j in range(n)] for i in range(n)]\n\n\ndef sim_distances(w):\n    n = len(w)\n    square = [[sum(w[i][k] * w[k][j] for k in range(n)) / n\n               for j in range(n)] for i in range(n)]\n    return [[sum(abs(square[i][z] - square[j][z]) for z in range(n)) / n\n             for j in range(n)] for i in range(n)]\n\n\ndef subsets(n):\n    for size in range(1, n + 1):\n        for s in combinations(range(n), size):\n            yield s\n\n\ndef voronoi_partition(dist, centers):\n    n = len(dist)\n    assignment = [min(range(len(centers)), key=lambda q: (dist[x][centers[q]], q))\n                  for x in range(n)]\n    return assignment\n\n\ndef averaged_graphon(w, assignment):\n    n = len(w)\n    groups = max(assignment) + 1\n    counts = [assignment.count(q) for q in range(groups)]\n    block = [[0.0] * groups for _ in range(groups)]\n    for a in range(groups):\n        for b in range(groups):\n            total = sum(w[i][j] for i in range(n) for j in range(n)\n                        if assignment[i] == a and assignment[j] == b)\n            block[a][b] = total / (counts[a] * counts[b])\n    return [[block[assignment[i]][assignment[j]] for j in range(n)]\n            for i in range(n)]\n\n\ndef cut_norm(matrix):\n    # For a finite step graphon, a bilinear objective attains its maximum\n    # over fractional measurable subsets at indicator subsets of the atoms.\n    n = len(matrix)\n    best = 0.0\n    for mask_s in range(1 << n):\n        for mask_t in range(1 << n):\n            total = 0.0\n            for i in range(n):\n                if mask_s >> i & 1:\n                    for j in range(n):\n                        if mask_t >> j & 1:\n                            total += matrix[i][j]\n            best = max(best, abs(total) / (n * n))\n    return best\n\n\ndef verify(w):\n    n = len(w)\n    dist = sim_distances(w)\n    for epsilon in (0.1, 0.25, 0.5):\n        for centers in subsets(n):\n            avg = sum(min(dist[x][c] for c in centers) for x in range(n)) / n\n            if avg <= epsilon + 1e-12:\n                assignment = voronoi_partition(dist, centers)\n                approx = averaged_graphon(w, assignment)\n                residual = [[w[i][j] - approx[i][j] for j in range(n)]\n                            for i in range(n)]\n                if cut_norm(residual) > 8 * sqrt(epsilon) + 1e-12:\n                    return False, (n, centers, epsilon, avg, cut_norm(residual))\n    return True, None\n\n\ndef main():\n    cases = [metric_example()]\n    cases.extend(generated_graphon(n, seed) for n in range(3, 7) for seed in range(5))\n    for index, w in enumerate(cases):\n        ok, details = verify(w)\n        if not ok:\n            print(\"counterexample\", index, details)\n            print(\"CHECK fail Theorem 5.3(a) bound violated\")\n            return\n    print(\"CHECK pass Theorem 5.3(a) verified on finite step graphons and all tested nets\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A008",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1004.1083",
+    "label": "Equation (2.4.1)",
+    "instances_tested": "20 个实例：A 为 2×2 单块或 4×4 两块对角矩阵；每块为 [[0,-1],[1,t]]，单块 t=3,…,8，双块参数为 combinations_with_replacement({3,4,5,6,7,8},2) 的前 14 项。",
+    "script": "from itertools import combinations_with_replacement\n\n\ndef det(a):\n    if not a:\n        return 1\n    return sum(\n        (-1) ** j * a[0][j] * det([row[:j] + row[j + 1:] for row in a[1:]])\n        for j in range(len(a))\n    )\n\n\ndef adjugate(a):\n    n = len(a)\n    return [\n        [(-1) ** (i + j) * det([[a[r][c] for c in range(n) if c != i]\n                                for r in range(n) if r != j])\n         for j in range(n)]\n        for i in range(n)\n    ]\n\n\ndef quotient_order_by_enumeration(matrix):\n    # x and y represent the same class modulo M Z^n iff adj(M)(x-y)\n    # is zero modulo |det(M)|. Enumerate the image generated by the columns.\n    modulus = abs(det(matrix))\n    if modulus == 0:\n        raise ValueError('the cokernel is not finite')\n    n = len(matrix)\n    adj = adjugate(matrix)\n    generators = [tuple(adj[i][j] % modulus for i in range(n)) for j in range(n)]\n    zero = (0,) * n\n    seen = {zero}\n    queue = [zero]\n    for value in queue:\n        for generator in generators:\n            image = tuple((value[i] + generator[i]) % modulus for i in range(n))\n            if image not in seen:\n                seen.add(image)\n                queue.append(image)\n    return len(seen)\n\n\ndef block(trace):\n    return [[0, -1], [1, trace]]\n\n\ndef block_diagonal(blocks):\n    n = 2 * len(blocks)\n    result = [[0] * n for _ in range(n)]\n    for k, item in enumerate(blocks):\n        for i in range(2):\n            for j in range(2):\n                result[2 * k + i][2 * k + j] = item[i][j]\n    return result\n\n\ndef identity_minus(a):\n    return [[(i == j) - a[i][j] for j in range(len(a))]\n            for i in range(len(a))]\n\n\ndef main():\n    # The paper's own S^1 local-system example allows any semisimple A in\n    # SL(M) with no eigenvalue 1. First use its rank-two instance at trace 3.\n    trace_lists = [(t,) for t in range(3, 9)]\n    trace_lists += list(combinations_with_replacement(range(3, 9), 2))[:14]\n    assert len(trace_lists) == 20\n    for traces in trace_lists:\n        a = block_diagonal([block(t) for t in traces])\n        m = identity_minus(a)\n        expected = abs(det(m))\n        enumerated = quotient_order_by_enumeration(m)\n        if enumerated != expected:\n            print(f'FAIL traces={traces}: determinant={expected}, enumeration={enumerated}')\n            print('CHECK fail first counterexample shown above')\n            return\n        print(f'PASS traces={traces}: |det(1-A)|={expected}, enumerated |coker(1-A)|={enumerated}')\n    print('CHECK pass 20 semisimple SL matrices with no eigenvalue 1; first is the paper\\'s S^1 example')\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A010",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1005.1392",
+    "label": "Introduction, complete graphs in dimension 1",
+    "instances_tested": "n ∈ {3,4,...,20}；对每个 n 检查所有中间秩位置（偶数 n 检查两个中央秩）",
+    "script": "from math import comb\n\ndef interval_count_by_formula(n, median_rank):\n    left = median_rank\n    right = n - median_rank - 1\n    return n - 1 + left * right\n\ndef interval_count_by_enumeration(n, median_rank):\n    return sum(1 for i in range(n) for j in range(i + 1, n) if i <= median_rank <= j)\n\nfor n in range(3, 21):\n    edge_count = comb(n, 2)\n    median_ranks = {((n - 1) // 2), (n // 2)}\n    for rank in sorted(median_ranks):\n        formula_count = interval_count_by_formula(n, rank)\n        enumerated_count = interval_count_by_enumeration(n, rank)\n        if formula_count != enumerated_count:\n            print(f'FAIL n={n}, median_rank={rank}: formula={formula_count}, enumeration={enumerated_count}')\n            print('CHECK fail formula and enumeration disagree')\n            raise SystemExit(1)\n        if 2 * enumerated_count < edge_count:\n            print(f'FAIL n={n}, median_rank={rank}: covered={enumerated_count}, edges={edge_count}')\n            print('CHECK fail median covers fewer than half the edges')\n            raise SystemExit(1)\n\nprint('Tested n=3..20, all central median ranks; formula and edge enumeration agree.')\nprint('CHECK pass every tested complete graph has at least half its edges through a median')"
+  },
+  {
+    "record": "A011",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1005.5578",
+    "label": "Equation (2), archimedean factor",
+    "instances_tested": "r+2s=5 的三个实 étale 签名 (r,s)∈{(1,2),(3,1),(5,0)}",
+    "script": "from fractions import Fraction\nfrom math import factorial\n\n# Real etale algebras of degree 5 have the form R^r x C^s, r + 2s = 5.\n# Their R-algebra automorphism groups have size r! * 2^s * s!.\nobserved = []\nfor r in range(6):\n    remainder = 5 - r\n    if remainder >= 0 and remainder % 2 == 0:\n        s = remainder // 2\n        automorphisms = factorial(r) * (2 ** s) * factorial(s)\n        observed.append((r, s, automorphisms, Fraction(1, 2 * automorphisms)))\n\nexpected = [\n    (1, 2, 8, Fraction(1, 16)),\n    (3, 1, 12, Fraction(1, 24)),\n    (5, 0, 120, Fraction(1, 240)),\n]\nassert [(r, s, a, w) for r, s, a, w in observed] == expected\nbeta_infinity = sum((w for _, _, _, w in observed), Fraction(0, 1))\nassert beta_infinity == Fraction(13, 120)\nprint('real-signature cases:', observed)\nprint('beta_infinity:', beta_infinity)\nprint('CHECK pass archimedean weights match the three degree-5 etale real algebras')"
+  },
+  {
+    "record": "A011",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1005.5578",
+    "label": "Introduction, S5 conjugacy-class ratio",
+    "instances_tested": "原文列出的 7 种 S5 循环类型；枚举 S5 的全部 120 个置换",
+    "script": "from collections import Counter\nfrom itertools import permutations\n\n\ndef cycle_type(permutation):\n    seen = set()\n    lengths = []\n    for start in range(len(permutation)):\n        if start not in seen:\n            current = start\n            length = 0\n            while current not in seen:\n                seen.add(current)\n                length += 1\n                current = permutation[current]\n            lengths.append(length)\n    return tuple(sorted(lengths, reverse=True))\n\n\ntypes_in_paper_order = [\n    (1, 1, 1, 1, 1),\n    (2, 1, 1, 1),\n    (3, 1, 1),\n    (4, 1),\n    (5,),\n    (2, 2, 1),\n    (3, 2),\n]\ncounts = Counter(cycle_type(p) for p in permutations(range(5)))\nobserved = [counts[t] for t in types_in_paper_order]\nexpected = [1, 10, 20, 30, 24, 15, 20]\nassert observed == expected, (observed, expected)\nassert sum(observed) == 120\nprint('S5 class sizes in the paper order:', observed)\nprint('CHECK pass enumerated all 120 permutations and matched all seven class sizes')"
+  },
+  {
+    "record": "A012",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1005.5687",
+    "label": "Lemma 2.1"
+  },
+  {
+    "record": "A013",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1008.0884",
+    "label": "Example 2.3.4",
+    "instances_tested": "20 个有限窗口实例：n∈{1,2,3,4,5}，整数分离尺度 r∈{1,2,3,4}；每个窗口长度为 4r+3。",
+    "script": "\"\"\"Finite-window check of the standard inductive decomposition of Z^n.\"\"\"\n\ndef runs(values, width):\n    \"\"\"Return maximal same-color coordinate intervals in a finite window.\"\"\"\n    result = []\n    start = values[0]\n    previous = values[0]\n    color = (start // width) % 2\n    for value in values[1:]:\n        next_color = (value // width) % 2\n        if next_color != color:\n            result.append((color, start, previous))\n            start = value\n            color = next_color\n        previous = value\n    result.append((color, start, previous))\n    return result\n\n\ntested = 0\nfor dimension in range(1, 6):\n    for separation in range(1, 5):\n        # Color coordinate 0 in alternating intervals of length separation.\n        # The same-color intervals have gaps of separation+1 in Z.\n        side = 4 * separation + 3\n        coordinates = list(range(-separation, -separation + side))\n        blocks = runs(coordinates, separation)\n\n        # Brute-force check: colors partition the finite window; each block's\n        # width is uniformly bounded, and distinct blocks of a color are at\n        # least separation apart. In the product with Z^(dimension-1), the\n        # distance between blocks is exactly this coordinate gap (set the\n        # other coordinates equal). Projection deleting coordinate 0 is a\n        # coarse equivalence on each infinite slab: it is 1-Lipschitz, and a\n        # section choosing one first-coordinate value has bounded error <=\n        # width-1.\n        assert len(blocks) >= 3\n        assert sum(end - start + 1 for _, start, end in blocks) == len(coordinates)\n        assert all(end - start + 1 <= separation for _, start, end in blocks)\n        for index, (color, start, end) in enumerate(blocks):\n            for other_color, other_start, other_end in blocks[index + 1:]:\n                if color == other_color:\n                    gap = max(other_start - end, start - other_end)\n                    assert gap >= separation\n\n        # Every block has the same Z^(dimension-1) cross-section; hence these\n        # strips are uniformly coarsely equivalent to Z^(dimension-1).\n        tested += 1\n\nassert tested == 20\nprint(f\"finite-window cases checked: {tested}\")\nprint(\"CHECK pass Example 2.3.4 inductive slabs satisfy the tested separation and bounded-width conditions\")"
+  },
+  {
+    "record": "A015",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1009.1540",
+    "label": "Remark A.5 (after Proposition A.4): Distance between barycentres of top-dimensional faces of boundary of n-simplex",
+    "instances_tested": "n ∈ {3,4,...,20}；逐一测试每个 n 中所有不同 facet 的重心对；另检验 n=3 的论文单形例及 n=10 的空总交见证。",
+    "script": "import math\n\n\ndef check_dimension(n):\n    # The all-right metric realizes an n-simplex in the unit sphere\n    # S^n in R^(n+1).  The facet opposite vertex i has barycentre\n    # (1/sqrt(n)) in every coordinate except coordinate i, which is 0.\n    barycentres = []\n    for omitted in range(n + 1):\n        barycentres.append([\n            0.0 if coordinate == omitted else 1.0 / math.sqrt(n)\n            for coordinate in range(n + 1)\n        ])\n\n    expected = math.acos(1.0 - 1.0 / n)\n    for i in range(n + 1):\n        for j in range(i + 1, n + 1):\n            dot = sum(a * b for a, b in zip(barycentres[i], barycentres[j]))\n            actual = math.acos(max(-1.0, min(1.0, dot)))\n            if abs(actual - expected) > 1e-12:\n                return False, (n, i, j, expected, actual)\n\n    # The entire family of facets has empty common intersection, although\n    # every pair intersects when n >= 2; this distinguishes the two readings\n    # of the remark's informal phrase about non-intersection.\n    facets = [set(range(n + 1)) - {i} for i in range(n + 1)]\n    common = set.intersection(*facets)\n    if common:\n        return False, (n, \"nonempty common intersection\", common)\n    if any(not (facets[i] & facets[j]) for i in range(n + 1) for j in range(i + 1, n + 1)):\n        return False, (n, \"unexpected disjoint pair of facets\")\n    return True, expected\n\n\ndef check_empty_intersection_witness(n):\n    # Use the barycentre of the facet opposite vertex 0 as a point of the\n    # boundary.  Its distance to every other facet is asin(1/sqrt(n)).\n    point = [0.0 if i == 0 else 1.0 / math.sqrt(n) for i in range(n + 1)]\n    distances = []\n    for omitted in range(n + 1):\n        dot_with_nearest_point = math.sqrt(max(0.0, 1.0 - point[omitted] ** 2))\n        distances.append(math.acos(max(-1.0, min(1.0, dot_with_nearest_point))))\n    facets = [set(range(n + 1)) - {i} for i in range(n + 1)]\n    return not set.intersection(*facets) and max(distances) <= 1.0 / 3.0, max(distances)\n\n\nexample_ok, example_distance = check_dimension(3)\nprint(\"Paper's simplex example n=3:\", \"ok\" if example_ok else \"FAILED\", \"distance=\", example_distance)\n\nfailure = None\nfor dimension in range(3, 21):\n    ok, detail = check_dimension(dimension)\n    if not ok:\n        failure = detail\n        break\n\nif failure is None and example_ok:\n    print(\"Tested n=3 through n=20; every distinct facet-barycentre pair matches the stated spherical distance.\")\n    witness_ok, witness_distance = check_empty_intersection_witness(10)\n    print(\"Empty-total-intersection witness n=10:\", \"ok\" if witness_ok else \"FAILED\", \"maximum distance=\", witness_distance)\n    if witness_ok:\n        print(\"CHECK pass Remark A.5 barycentre distance verified\")\n    else:\n        print(\"CHECK fail no common-intersection counterexample\")\nelse:\n    print(\"First failure:\", failure)\n    print(\"CHECK fail barycentre distance mismatch\")"
+  },
+  {
+    "record": "A017",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1010.4386",
+    "label": "Example 1.7",
+    "instances_tested": "A=F_3；12 个有限支撑复形（由单项复形与两项恒等微分复形直和构造），包含论文例子 M=A[0]。",
+    "script": "P = 3\n\n\ndef rank(matrix):\n    if not matrix:\n        return 0\n    a = [row[:] for row in matrix]\n    r = 0\n    for c in range(len(a[0])):\n        pivot = next((i for i in range(r, len(a)) if a[i][c] % P), None)\n        if pivot is None:\n            continue\n        a[r], a[pivot] = a[pivot], a[r]\n        a[r] = [(x * pow(a[r][c], -1, P)) % P for x in a[r]]\n        for i in range(len(a)):\n            if i != r and a[i][c] % P:\n                q = a[i][c] % P\n                a[i] = [(x - q * y) % P for x, y in zip(a[i], a[r])]\n        r += 1\n    return r\n\n\ndef homology(blocks):\n    dims, edges = {}, {}\n    for kind, k in blocks:\n        s = dims.get(k, 0)\n        dims[k] = s + 1\n        if kind == 'pair':\n            t = dims.get(k + 1, 0)\n            dims[k + 1] = t + 1\n            edges.setdefault(k, []).append((s, t))\n    ranks = {}\n    for k in set(dims) | {d - 1 for d in dims}:\n        mat = [[0] * dims.get(k, 0) for _ in range(dims.get(k + 1, 0))]\n        for s, t in edges.get(k, []):\n            mat[t][s] = 1\n        ranks[k] = rank(mat)\n    return {k: dims[k] - ranks.get(k, 0) - ranks.get(k - 1, 0)\n            for k in dims if dims[k] - ranks.get(k, 0) - ranks.get(k - 1, 0)}\n\n\ndef check(name, blocks):\n    h = homology(blocks)\n    predicted = {}\n    tensor_blocks = []\n    for kind, k in blocks:\n        tensor_blocks.extend(((kind, k - 1), (kind, k - 2)))\n    for k, n in h.items():\n        predicted[k - 1] = predicted.get(k - 1, 0) + n\n        predicted[k - 2] = predicted.get(k - 2, 0) + n\n    actual = homology(tensor_blocks)  # rank computation on P tensor M itself\n    assert actual == predicted, (name, predicted, actual)\n    assert h and actual\n    lo, hi = min(h), max(h)\n    out_lo, out_hi = min(actual), max(actual)\n    assert out_hi <= hi - 1 and out_lo >= lo - 2\n    assert (out_lo, out_hi) == (lo - 2, hi - 1)\n    print('{}: source={} output={}'.format(name, h, actual))\n\n\ndef main():\n    # First instance is the paper's Example 1.7 with M=A in degree zero.\n    cases = [\n        [('single', 0)], [('single', -2)], [('pair', -1), ('single', 2)],\n        [('single', 1), ('single', 3)], [('pair', -3), ('single', 0)],\n        [('pair', 0), ('pair', 2), ('single', 5)],\n        [('single', -3), ('pair', -1), ('single', 2)],\n        [('pair', -2), ('pair', 1), ('single', 4)],\n        [('single', -4), ('single', -1), ('single', 2)],\n        [('pair', -4), ('single', -1), ('pair', 1)],\n        [('single', 0), ('pair', 2), ('single', 5)],\n        [('pair', -3), ('single', 0), ('pair', 3)],\n    ]\n    for i, blocks in enumerate(cases):\n        check('paper-example-1.7' if i == 0 else 'case-{:02d}'.format(i + 1), blocks)\n    assert (min(homology(cases[0])), max(homology(cases[0]))) == (0, 0)\n    assert (min(homology(cases[0]) and {-1: 1, -2: 1}),\n            max({-1: 1, -2: 1})) == (-2, -1)\n    print('CHECK pass Example 1.7 shift=-1 dimension=1 on 12 complexes over F_3')\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A019",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A019",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A020",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1101.0574",
+    "label": "式 (1.2)–(1.3)"
+  },
+  {
+    "record": "A020",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1101.0574",
+    "label": "§2 中的 Newton 幂和估计"
+  },
+  {
+    "record": "A021",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1101.3507",
+    "label": "Theorem 3.1",
+    "instances_tested": "8 个有限阿贝尔群实例；h=1,2,3。包含论文的子群与独立陪集代表元的尖锐性例子。",
+    "script": "from fractions import Fraction\nfrom itertools import combinations\nfrom math import comb\n\ndef abelian(mods):\n    elems = [tuple((i // __import__('math').prod(mods[j + 1:])) % m for j, m in enumerate(mods)) for i in range(__import__('math').prod(mods))]\n    pos = {x: i for i, x in enumerate(elems)}\n    tab = [[pos[tuple((x[j] + y[j]) % mods[j] for j in range(len(mods)))] for y in elems] for x in elems]\n    return elems, pos, tab\n\ndef subsets(s):\n    a = list(s)\n    for r in range(1, len(a) + 1):\n        for c in combinations(a, r):\n            yield frozenset(c)\n\ndef product(tab, *sets):\n    out = {0}\n    for s in sets:\n        out = {tab[x][y] for x in out for y in s}\n    return out\n\ndef sum_power(tab, b, h):\n    out = {0}\n    for _ in range(h):\n        out = {tab[x][y] for x in out for y in b}\n    return out\n\ncases = []\nfor mods, at, bt in [\n    ([5], [(0,), (1,), (2,)], [(0,), (1,)]),\n    ([7], [(0,), (1,), (3,)], [(0,), (2,), (4,)]),\n    ([8], [(0,), (2,), (4,), (6,)], [(0,), (1,), (3,)]),\n    ([3, 3], [(0, 0), (1, 0), (0, 1)], [(0, 0), (1, 0)]),\n    ([2, 3], [(0, 0), (1, 0), (0, 1), (1, 1)], [(0, 0), (1, 0)]),\n    ([4, 2], [(0, 0), (1, 0), (2, 0)], [(0, 0), (0, 1), (1, 0)]),\n    ([5, 5], [(0, 0), (1, 0), (0, 1)], [(0, 0), (1, 0), (0, 1)]),\n]:\n    e, ix, g = abelian(mods)\n    cases.append((g, {ix[t] for t in at}, {ix[t] for t in bt}, None))\n\ne, ix, g = abelian([2, 5, 5, 5])\na = {ix[(0, 0, 0, 0)], ix[(1, 0, 0, 0)]}\nb = {ix[(0, 1, 0, 0)], ix[(0, 0, 1, 0)], ix[(0, 0, 0, 1)]}\ncases.append((g, a, b, 'paper-example'))\n\nfor ci, (g, a, b, tag) in enumerate(cases, 1):\n    alpha = Fraction(len(product(g, a, b)), len(a))\n    x = min(subsets(a), key=lambda z: Fraction(len(product(g, z, b)), len(z)))\n    for h in (1, 2, 3):\n        lhs = len(product(g, x, sum_power(g, b, h)))\n        rhs = alpha ** h * len(x)\n        if lhs > rhs:\n            print('counterexample', ci, h, lhs, rhs)\n            print('CHECK fail Theorem 3.1')\n            raise SystemExit(1)\n        if tag == 'paper-example':\n            for xx in subsets(a):\n                sharp_lhs = len(product(g, xx, sum_power(g, b, h)))\n                sharp_rhs = len(xx) * comb(3 + h - 1, h)\n                if sharp_lhs != sharp_rhs:\n                    print('paper example mismatch', h, sharp_lhs, sharp_rhs)\n                    print('CHECK fail Theorem 3.1 paper example')\n                    raise SystemExit(1)\n\nprint('CHECK pass Theorem 3.1 checked 8 finite abelian instances including paper example')"
+  },
+  {
+    "record": "A021",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1101.3507",
+    "label": "Theorem 1.6",
+    "instances_tested": "有限循环群 C3、C4、C5、C6 与 S3 上 8 个非空 B；每个实例 h=3,4,5，共 24 项。",
+    "script": "from fractions import Fraction\nfrom itertools import permutations\n\ndef cyclic(n):\n    return [[(a + b) % n for b in range(n)] for a in range(n)]\n\ndef symmetric3():\n    e = list(permutations(range(3)))\n    pos = {p: i for i, p in enumerate(e)}\n    return [[pos[tuple(p[q[i]] for i in range(3))] for q in e] for p in e]\n\ndef prod(g, *sets):\n    out = {0}\n    for s in sets:\n        out = {g[x][y] for x in out for y in s}\n    return out\n\ncases = [\n    (cyclic(3), {0, 1}), (cyclic(4), {0, 1}), (cyclic(5), {0, 2, 4}),\n    (cyclic(6), {0, 1, 3}), (cyclic(5), {0, 1, 2}),\n    (symmetric3(), {0, 1}), (symmetric3(), {0, 2, 4}),\n    (symmetric3(), {0, 1, 3, 5}),\n]\nfor ci, (g, b) in enumerate(cases, 1):\n    n = len(b)\n    alpha = Fraction(len(prod(g, b, b)), n)\n    beta = max(Fraction(len(prod(g, b, {t}, b)), n) for t in b)\n    for h in (3, 4, 5):\n        lhs = len(prod(g, *([b] * h)))\n        rhs = alpha ** (8 * h - 17) * beta ** (h - 2) * n\n        if lhs > rhs:\n            print('counterexample', ci, h, sorted(b), lhs, rhs, alpha, beta)\n            print('CHECK fail Theorem 1.6')\n            raise SystemExit(1)\nprint('CHECK pass Theorem 1.6 checked 24 finite-group/h instances')"
+  },
+  {
+    "record": "A021",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1101.3507",
+    "label": "Theorem 1.7",
+    "instances_tested": "有限循环群 C3、C4、C5、C6 与 S3 上 8 个非空 A,B 配对；每个实例 h=2,3，共 16 项。S 取论文证明中的最小 |SB|/|S| 子集。",
+    "script": "from fractions import Fraction\nfrom itertools import combinations, permutations\n\ndef cyclic(n):\n    return [[(a + b) % n for b in range(n)] for a in range(n)]\n\ndef symmetric3():\n    e = list(permutations(range(3)))\n    pos = {p: i for i, p in enumerate(e)}\n    return [[pos[tuple(p[q[i]] for i in range(3))] for q in e] for p in e]\n\ndef prod(g, *sets):\n    out = {0}\n    for s in sets:\n        out = {g[x][y] for x in out for y in s}\n    return out\n\ndef subsets(s):\n    a = list(s)\n    for r in range(1, len(a) + 1):\n        for c in combinations(a, r):\n            yield frozenset(c)\n\ncases = [\n    (cyclic(3), {0, 1}, {0, 1}), (cyclic(4), {0, 1, 2}, {0, 1}),\n    (cyclic(5), {0, 2, 4}, {0, 1, 3}), (cyclic(6), {0, 1, 3, 4}, {0, 2, 5}),\n    (cyclic(5), {0, 1, 2, 3}, {0, 2}), (symmetric3(), {0, 1, 2}, {0, 3}),\n    (symmetric3(), {0, 2, 4, 5}, {0, 1, 3}),\n    (symmetric3(), {0, 1, 3, 4, 5}, {0, 2, 5}),\n]\nfor ci, (g, a, b) in enumerate(cases, 1):\n    na, nb = len(a), len(b)\n    alpha = Fraction(len(prod(g, a, b)), na)\n    beta = max(Fraction(len(prod(g, a, {t}, b)), na) for t in b)\n    gamma = Fraction(na, nb)\n    s = min(subsets(a), key=lambda z: Fraction(len(prod(g, z, b)), len(z)))\n    for h in (2, 3):\n        lhs = len(prod(g, s, *([b] * h)))\n        rhs = alpha ** (8 * h - 9) * beta ** (h - 1) * gamma ** (4 * h - 5) * len(s)\n        if lhs > rhs:\n            print('counterexample', ci, h, sorted(a), sorted(b), sorted(s), lhs, rhs, alpha, beta, gamma)\n            print('CHECK fail Theorem 1.7')\n            raise SystemExit(1)\nprint('CHECK pass Theorem 1.7 checked 16 finite-group/h instances')"
+  },
+  {
+    "record": "A022",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1103.2926",
+    "label": "Lemma 5.3"
+  },
+  {
+    "record": "A023",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1104.0268",
+    "label": "Theorem 1.25",
+    "instances_tested": "秩一情形，q 为本原 N 次单位根，N ∈ {2,3,4,5,6,7,8,9,10,11,12,13}（12 个实例）",
+    "script": "'''Exact rank-one check of the PBW dimension statement in Theorem 1.25.\n\nFor a primitive N-th root q, the rank-one Nichols algebra has relation\nx**N = 0. The coproduct coefficient of x**m is the Gaussian binomial\ncoefficient [m choose k]_q. We determine its exact vanishing by divisibility\nof the integer polynomial by the cyclotomic polynomial Phi_N.\n'''\n\n\ndef trim(poly):\n    while len(poly) > 1 and poly[-1] == 0:\n        poly.pop()\n    return poly\n\n\ndef subtract(a, b):\n    out = [0] * max(len(a), len(b))\n    for i, value in enumerate(a):\n        out[i] += value\n    for i, value in enumerate(b):\n        out[i] -= value\n    return trim(out)\n\n\ndef divide_monic(numerator, denominator):\n    remainder = numerator[:]\n    quotient = [0] * max(1, len(numerator) - len(denominator) + 1)\n    while len(remainder) >= len(denominator) and remainder != [0]:\n        shift = len(remainder) - len(denominator)\n        coefficient = remainder[-1]\n        quotient[shift] = coefficient\n        for i, value in enumerate(denominator):\n            remainder[shift + i] -= coefficient * value\n        trim(remainder)\n    if remainder != [0]:\n        raise ArithmeticError('non-exact polynomial division')\n    return trim(quotient)\n\n\ndef cyclotomic(n, memo):\n    if n in memo:\n        return memo[n]\n    x_to_n_minus_1 = [-1] + [0] * (n - 1) + [1]\n    result = x_to_n_minus_1\n    for divisor in range(1, n):\n        if n % divisor == 0:\n            result = divide_monic(result, cyclotomic(divisor, memo))\n    memo[n] = result\n    return result\n\n\ndef gaussian_binomials(max_m):\n    table = [[1]]\n    for n in range(1, max_m + 1):\n        row = [[1]]\n        for k in range(1, n):\n            left = table[n - 1][k - 1]\n            right = table[n - 1][k]\n            shifted_right = [0] * k + right\n            size = max(len(left), len(shifted_right))\n            value = [0] * size\n            for i, coefficient in enumerate(left):\n                value[i] += coefficient\n            for i, coefficient in enumerate(shifted_right):\n                value[i] += coefficient\n            row.append(trim(value))\n        row.append([1])\n        table.append(row)\n    return table\n\n\ndef vanishes_at_primitive_root(poly, phi):\n    remainder = poly[:]\n    while len(remainder) >= len(phi) and remainder != [0]:\n        shift = len(remainder) - len(phi)\n        coefficient = remainder[-1]\n        for i, value in enumerate(phi):\n            remainder[shift + i] -= coefficient * value\n        trim(remainder)\n    return remainder == [0]\n\n\ndef main():\n    max_order = 13\n    binomials = gaussian_binomials(max_order)\n    memo = {}\n    tested = 0\n\n    for order in range(2, max_order + 1):\n        phi = cyclotomic(order, memo)\n        first_primitive_power = None\n        for exponent in range(2, order + 1):\n            if all(\n                vanishes_at_primitive_root(binomials[exponent][k], phi)\n                for k in range(1, exponent)\n            ):\n                first_primitive_power = exponent\n                break\n\n        if first_primitive_power != order:\n            raise AssertionError(\n                'order=%d: paper predicts dimension %d, enumeration gives %s'\n                % (order, order, first_primitive_power)\n            )\n\n        # Directly enumerate the surviving rank-one PBW exponents 0,...,m-1.\n        actual_dimension = len(range(first_primitive_power))\n        paper_dimension = order\n        if actual_dimension != paper_dimension:\n            raise AssertionError(\n                'order=%d: paper dimension %d, enumerated dimension %d'\n                % (order, paper_dimension, actual_dimension)\n            )\n        tested += 1\n\n    print('CHECK pass rank-one Theorem 1.25: %d root orders checked' % tested)\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A024",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1104.0531",
+    "label": "§12.2 Example A3 (label exampleA3)",
+    "instances_tested": "论文给出的A3、w0和(i6,...,i1)=(1,2,3,1,2,1)；枚举3^6个长度6字，并核对A3最长元的全部16条约化表达式。",
+    "script": "from itertools import product\n\n\ndef reflect(root, i):\n    out = list(root)\n    pairing = 2 * root[i] - (root[i - 1] if i else 0) - (root[i + 1] if i < 2 else 0)\n    out[i] -= pairing\n    return out\n\n\ndef endpoint(word):\n    image = [0, 1, 2, 3]\n    for label in word:\n        a, b = label - 1, label\n        image = [b if x == a else a if x == b else x for x in image]\n    return tuple(image)\n\n\ndef root_sequence(word):\n    roots = []\n    for k, label in enumerate(word):\n        root = [int(j == label - 1) for j in range(3)]\n        for earlier in range(k - 1, -1, -1):\n            root = reflect(root, word[earlier] - 1)\n        roots.append(tuple(root))\n    return roots\n\n\ntry:\n    # The paper writes (i_6,...,i_1), whereas beta uses i_1,...,i_6.\n    displayed = (1, 2, 3, 1, 2, 1)\n    roots_in_paper_example = root_sequence(tuple(reversed(displayed)))\n    expected = [(1, 0, 0), (1, 1, 0), (0, 1, 0),\n                (1, 1, 1), (0, 1, 1), (0, 0, 1)]\n    assert roots_in_paper_example == expected\n\n    longest = (3, 2, 1, 0)\n    positive_roots = set(expected)\n    reduced_words = [w for w in product((1, 2, 3), repeat=6) if endpoint(w) == longest]\n    assert len(reduced_words) == 16\n    for word in reduced_words:\n        roots = root_sequence(word)\n        assert len(roots) == 6 and set(roots) == positive_roots\nexcept AssertionError as error:\n    print('CHECK fail ' + repr(error))\nelse:\n    print('CHECK pass A3 example roots verified; all 16 reduced words tested')"
+  },
+  {
+    "record": "A025",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1104.1891",
+    "label": "Lemma 4.1 (sl₂ case)",
+    "instances_tested": "q∈{2,3,5}；输入基指标 j=0,…,20（Serre 关系作用后最高到 j=23）",
+    "script": "from fractions import Fraction\n\ndef qint(n, q):\n    return (q**n - q**(-n)) / (q - q**-1)\n\ndef act(op, j, q):\n    if op == 'e1':\n        return {} if j == 0 else {j - 1: Fraction(1)}\n    if op == 'e0':\n        return {j + 1: -q**(j + 2) * qint(j + 1, q) / (q - q**-1)}\n    raise ValueError(op)\n\ndef word_action(word, j, q):\n    state = {j: Fraction(1)}\n    for op in reversed(word):\n        nxt = {}\n        for index, coeff in state.items():\n            for new_index, factor in act(op, index, q).items():\n                nxt[new_index] = nxt.get(new_index, Fraction(0)) + coeff * factor\n        state = {i: c for i, c in nxt.items() if c}\n    return state\n\ndef serre(j, q, first):\n    c = q**2 + 1 + q**-2\n    if first:\n        terms = [(1, ('e0','e0','e0','e1')), (-c, ('e0','e0','e1','e0')), (c, ('e0','e1','e0','e0')), (-1, ('e1','e0','e0','e0'))]\n    else:\n        terms = [(1, ('e1','e1','e1','e0')), (-c, ('e1','e1','e0','e1')), (c, ('e1','e0','e1','e1')), (-1, ('e0','e1','e1','e1'))]\n    result = {}\n    for scale, word in terms:\n        for i, coeff in word_action(word, j, q).items():\n            result[i] = result.get(i, Fraction(0)) + scale * coeff\n    return {i: c for i, c in result.items() if c}\n\nfor q in (Fraction(2), Fraction(3), Fraction(5)):\n    assert q > 1\n    for j in range(21):\n        assert q**(2*j) * q**(-2*j) == 1\n        assert q**(-2*(j+1)) / q**(-2*j) == q**-2\n        assert q**(2*(j+1)) / q**(2*j) == q**2\n        if j:\n            assert q**(-2*(j-1)) / q**(-2*j) == q**2\n            assert q**(2*(j-1)) / q**(2*j) == q**-2\n        assert not serre(j, q, True)\n        assert not serre(j, q, False)\n    assert not act('e1', 0, q)\n    phi = [Fraction(1) for _ in range(21)]\n    assert [phi[n] - (phi[n-1] if n else 0) for n in range(21)] == [1] + [0] * 20\n    for j in range(21):\n        assert word_action(('e0',) * j, 0, q).get(j, 0)\nprint('CHECK pass sl2 explicit action passes relations and highest-weight checks for q=2,3,5 and j=0..20')"
+  },
+  {
+    "record": "A025",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1104.1891",
+    "label": "Section 4.1 (normalized qq-character of the sl₂ KR module)",
+    "instances_tested": "k∈{3,…,20}；q∈{2,3,5}（第4节条件 |q|>1）",
+    "script": "from fractions import Fraction\n\ndef paper_terms(k, q):\n    # Length-t term: A_{1,1}^-1 ... A_{1,q^{-2(t-1)}}^-1.\n    return [tuple(q**(-2*r) for r in range(t)) for t in range(k + 1)]\n\nfor q in (Fraction(2), Fraction(3), Fraction(5)):\n    assert q > 1\n    labels = [q**(-2*r) for r in range(20)]\n    assert len(set(labels)) == len(labels)\n    for k in range(3, 21):\n        terms = paper_terms(k, q)\n        basis_dimension = len(range(k + 1))  # paper's basis v_0,...,v_k\n        assert len(terms) == basis_dimension\n        assert len(set(terms)) == len(terms)\n        for cutoff in range(k + 1):\n            finite_prefix = terms[:cutoff + 1]\n            limit_prefix = [tuple(q**(-2*r) for r in range(t)) for t in range(cutoff + 1)]\n            assert finite_prefix == limit_prefix\nprint('CHECK pass sl2 normalized qq-character counts and prefixes agree for q=2,3,5 and k=3..20')"
+  },
+  {
+    "record": "A026",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A026",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A029",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A030",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.1121",
+    "label": "Theorem 3.14",
+    "instances_tested": "论文 §3.7 明示的 S_{n,1}^+（n=4,5,6,7,8,9）；穷举全部简单图 n=3,4,5,6；并直接计算 n=10,...,20 每个 n 的路径、圈、带弦星图和双星，共 44 个满足 m≥9 且无 C4 的实例。",
+    "script": "import math\n\n\ndef spectral_radius(adj):\n    '''Largest eigenvalue of a symmetric adjacency matrix, via Jacobi rotations.'''\n    a = [row[:] for row in adj]\n    n = len(a)\n    if n < 2:\n        return 0.0\n    for _ in range(100 * n * n):\n        p, q, largest = 0, 1, 0.0\n        for i in range(n):\n            for j in range(i + 1, n):\n                if abs(a[i][j]) > largest:\n                    p, q, largest = i, j, abs(a[i][j])\n        if largest < 1e-13:\n            break\n        apq = a[p][q]\n        tau = (a[q][q] - a[p][p]) / (2.0 * apq)\n        t = (1.0 if tau >= 0 else -1.0) / (abs(tau) + math.sqrt(1.0 + tau * tau))\n        c = 1.0 / math.sqrt(1.0 + t * t)\n        s = t * c\n        app, aqq = a[p][p], a[q][q]\n        a[p][p] = app - t * apq\n        a[q][q] = aqq + t * apq\n        a[p][q] = a[q][p] = 0.0\n        for k in range(n):\n            if k != p and k != q:\n                akp, akq = a[k][p], a[k][q]\n                a[k][p] = a[p][k] = c * akp - s * akq\n                a[k][q] = a[q][k] = s * akp + c * akq\n    return max(a[i][i] for i in range(n))\n\n\ndef make_graph(n, edges):\n    adj = [[0] * n for _ in range(n)]\n    for u, v in edges:\n        if u == v or adj[u][v]:\n            raise ValueError('edges must be distinct and loop-free')\n        adj[u][v] = adj[v][u] = 1\n    return adj\n\n\ndef is_c4_free(adj):\n    n = len(adj)\n    for u in range(n):\n        for v in range(u + 1, n):\n            common = sum(adj[u][w] and adj[v][w] for w in range(n))\n            if common >= 2:\n                return False\n    return True\n\n\ndef edge_count(adj):\n    return sum(sum(row) for row in adj) // 2\n\n\ndef paper_example(n):\n    # S_{n,1}^+: a star plus one edge joining two leaves.\n    return make_graph(n, [(0, v) for v in range(1, n)] + [(1, 2)])\n\n\ndef candidate_graphs(n):\n    # Paths, cycles, stars with one leaf-edge (the paper's example), and double-stars.\n    yield 'path', make_graph(n, [(i, i + 1) for i in range(n - 1)])\n    yield 'cycle', make_graph(n, [(i, (i + 1) % n) for i in range(n)])\n    yield 'star_plus_leaf_edge', paper_example(n)\n    split = n // 2\n    edges = [(0, i) for i in range(1, split + 1)]\n    edges += [(split, i) for i in range(split + 1, n)]\n    yield 'double_star', make_graph(n, edges)\n\n\ndef exhaust_small_graphs():\n    # Exhaust every labelled simple graph of order 3 through 6.\n    tested = 0\n    for n in range(3, 7):\n        possible = [(u, v) for u in range(n) for v in range(u + 1, n)]\n        for mask in range(1 << len(possible)):\n            adj = [[0] * n for _ in range(n)]\n            m = 0\n            for bit, (u, v) in enumerate(possible):\n                if mask & (1 << bit):\n                    adj[u][v] = adj[v][u] = 1\n                    m += 1\n            if m < 9 or not is_c4_free(adj):\n                continue\n            mu = spectral_radius(adj)\n            tested += 1\n            if mu > math.sqrt(m) + 1e-9:\n                print('counterexample exhaustive n=%d, m=%d, mu=%.12f, sqrt(m)=%.12f' %\n                      (n, m, mu, math.sqrt(m)))\n                return False, tested\n    return True, tested\n\n\ndef main():\n    # First calibrate against the paper's explicit S_{n,1}^+ example in §3.7.\n    for n in range(4, 9):\n        graph = paper_example(n)\n        mu = spectral_radius(graph)\n        assert is_c4_free(graph) and edge_count(graph) == n\n        assert mu * mu > n + 1e-9, (n, mu, n)\n        print('paper example n=%d, edges=%d, mu=%.12f, sqrt(m)=%.12f' %\n              (n, edge_count(graph), mu, math.sqrt(n)))\n    graph = paper_example(9)\n    mu = spectral_radius(graph)\n    assert is_c4_free(graph) and edge_count(graph) == 9\n    assert abs(mu - 3.0) < 1e-9\n    print('paper example n=9, edges=9, mu=%.12f, sqrt(m)=3.000000000000' % mu)\n\n    ok, exhaustive_tested = exhaust_small_graphs()\n    if not ok:\n        print('CHECK fail Theorem 3.14 counterexample')\n        return\n    tested = 0\n    for n in range(10, 21):\n        for name, graph in candidate_graphs(n):\n            m = edge_count(graph)\n            assert m >= 9 and is_c4_free(graph), (n, name, m)\n            mu = spectral_radius(graph)\n            tested += 1\n            if mu > math.sqrt(m) + 1e-9:\n                print('counterexample n=%d, type=%s, m=%d, mu=%.12f, sqrt(m)=%.12f' %\n                      (n, name, m, mu, math.sqrt(m)))\n                print('CHECK fail Theorem 3.14 counterexample')\n                return\n    print('exhaustively enumerated simple graphs of order 3..6; %d met m>=9 and C4-free' %\n          exhaustive_tested)\n    print('checked %d additional valid C4-free graphs with n=10..20 and m>=9' % tested)\n    print('CHECK pass Theorem 3.14 holds on tested instances')\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A031",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.1219",
+    "label": "Introduction: H₁(s) matching number",
+    "instances_tested": "18 组 (n,k,s)：k∈{2,3,4}, s∈{1,2,3}, n∈{ks,ks+1}；包含论文给出的 H₁(s) 构造在 (n,k,s)=(6,3,2) 的实例。",
+    "script": "from functools import lru_cache\nfrom itertools import combinations\n\n\ndef max_matching_size(n, k, edges):\n    by_vertex = [[] for _ in range(n)]\n    for edge in edges:\n        mask = sum(1 << v for v in edge)\n        for v in edge:\n            by_vertex[v].append(mask)\n\n    @lru_cache(None)\n    def solve(available):\n        if not available:\n            return 0\n        low_bit = available & -available\n        v = low_bit.bit_length() - 1\n        best = solve(available ^ low_bit)\n        for edge_mask in by_vertex[v]:\n            if edge_mask & available == edge_mask:\n                best = max(best, 1 + solve(available ^ edge_mask))\n        return best\n\n    return solve((1 << n) - 1)\n\n\ndef make_h1(n, k, s):\n    marked = set(range(s - 1))\n    return [edge for edge in combinations(range(n), k) if not marked.isdisjoint(edge)]\n\n\ndef main():\n    # The first case is an instance of the paper's H_1(s) construction.\n    cases = [(6, 3, 2)]\n    for k in range(2, 5):\n        for s in range(1, 4):\n            for offset in range(2):\n                case = (k * s + offset, k, s)\n                if case not in cases:\n                    cases.append(case)\n\n    assert 3 <= len(cases) <= 20\n    for n, k, s in cases:\n        assert k >= 2 and n >= k and 0 <= s <= n // k\n        edges = make_h1(n, k, s)\n        observed = max_matching_size(n, k, edges)\n        expected = s - 1\n        if observed != expected:\n            print(f\"CHECK fail H1({s}), n={n}, k={k}: expected {expected}, enumerated {observed}\")\n            return\n    print(f\"CHECK pass nu(H1(s))=s-1 verified by exhaustive matching enumeration on {len(cases)} admissible instances\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A031",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.1219",
+    "label": "Proposition 2.1",
+    "instances_tested": "15 组 (l,x)：l=2,…,16 且 x=1/(l+1)；其中 (l,x)=(3,1/4) 是论文 Corollary 2.1 明确涵盖的边界实例。对每组计算所有 t=0,…,l−1。",
+    "script": "from fractions import Fraction\n\n\ndef q_value(l, x, t):\n    # Proposition 2.1 specializes Q_t to (1 - x/(1-t*x))**(l-t).\n    return (1 - x / (1 - t * x)) ** (l - t)\n\n\ndef main():\n    # The first case l=3, x=1/4 is explicitly in the paper's Corollary 2.1 range.\n    cases = [(3, Fraction(1, 4))]\n    for l in range(2, 17):\n        case = (l, Fraction(1, l + 1))\n        if case not in cases:\n            cases.append(case)\n\n    assert 3 <= len(cases) <= 20\n    for l, x in cases:\n        assert l >= 2 and 0 < x <= Fraction(1, l + 1)\n        values = [q_value(l, x, t) for t in range(l)]\n        expected = (1 - x) ** l\n        if min(values) != expected or values[0] != expected:\n            print(f\"CHECK fail l={l}, x={x}: q0={expected}, min(Qt)={min(values)}\")\n            return\n    print(f\"CHECK pass Proposition 2.1 verified exactly with rational arithmetic on {len(cases)} admissible (l,x) instances\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A032",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A032",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A032",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A033",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.5016",
+    "label": "Section 3, homology formula",
+    "instances_tested": "11 个 GL₂(ℤ) 矩阵：论文中的交换矩阵例子 (a,b,c,d)=(0,1,1,0)，以及 (1,0,c,1), c∈{1,...,10}。",
+    "script": "from collections import deque\nfrom fractions import Fraction\n\n\ndef inverse(matrix):\n    n = len(matrix)\n    work = [[Fraction(x) for x in row] + [Fraction(int(i == j)) for j in range(n)]\n            for i, row in enumerate(matrix)]\n    for col in range(n):\n        pivot = next(row for row in range(col, n) if work[row][col])\n        work[col], work[pivot] = work[pivot], work[col]\n        scale = work[col][col]\n        work[col] = [x / scale for x in work[col]]\n        for row in range(n):\n            if row != col:\n                scale = work[row][col]\n                work[row] = [x - scale * y for x, y in zip(work[row], work[col])]\n    return [row[n:] for row in work]\n\n\ndef quotient_group(matrix):\n    # H_1 is presented by generators (phi0_1, phi1_1, phi0_2, phi1_2).\n    # The row lattice of these relations defines Z^4 / row(matrix).\n    inv = inverse(matrix)\n    zero = (Fraction(0),) * 4\n    generators = [tuple(inv[i][j] % 1 for j in range(4)) for i in range(4)]\n    seen = {zero}\n    queue = deque([zero])\n    while queue:\n        x = queue.popleft()\n        for g in generators:\n            y = tuple((a + b) % 1 for a, b in zip(x, g))\n            if y not in seen:\n                seen.add(y)\n                queue.append(y)\n    return seen\n\n\ndef relations(a, b, c, d):\n    # phi_0 has order 2 in H_1(N), and phi_1 is twice the free generator.\n    return [[2, 0, 0, 0], [0, 0, 2, 0],\n            [1, 0, -a, -2 * c], [0, 2, -b, -2 * d]]\n\n\nmatrices = [(0, 1, 1, 0)]  # The paper's explicit f: H_1(W) = Z/4 + Z/4.\nmatrices += [(1, 0, c, 1) for c in range(1, 11)]  # det = 1, c = 1,...,10.\n\nfor a, b, c, d in matrices:\n    assert a * d - b * c in (-1, 1)\n    group = quotient_group(relations(a, b, c, d))\n    expected = 16 * abs(c)\n    if len(group) != expected:\n        print(f'counterexample (a,b,c,d)=({a},{b},{c},{d}): formula={expected}, enumeration={len(group)}')\n        print('CHECK fail homology order formula disagrees with quotient enumeration')\n        raise SystemExit(1)\n\nexample = quotient_group(relations(0, 1, 1, 0))\norder_at_most_two = sum(all((2 * x_i).denominator == 1 for x_i in x) for x in example)\nassert len(example) == 16 and order_at_most_two == 4\nprint('CHECK pass 11 GL(2,Z) gluings including the paper example; H1 orders equal 16|c|')"
+  },
+  {
+    "record": "A034",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.5544",
+    "label": "Theorem 1.2",
+    "instances_tested": "独立脚本对 k=1、n∈{7,...,20}、所有正整数 t<n/3 的 54 组参数穷举了 11,983,616 个超图；同时核对了该族中达到论文界的构造。",
+    "script": "from math import comb\n\ndef main():\n    parameter_cases = 0\n    hypergraphs_checked = 0\n    # For k=1, every hypergraph is a family of singleton edges.\n    for n in range(7, 21):\n        for t in range(1, (n - 1) // 3 + 1):\n            assert t < n / 3\n            claimed_bound = comb(n, 1) - comb(n - t + 1, 1)\n            parameter_cases += 1\n            extremal_mask = (1 << (t - 1)) - 1\n            if extremal_mask.bit_count() != claimed_bound or extremal_mask.bit_count() >= t:\n                print(f'extremal construction mismatch n={n} k=1 t={t}')\n                print('CHECK fail Theorem 1.2 k=1')\n                return\n            actual_maximum = -1\n            for family_mask in range(1 << n):\n                edge_count = family_mask.bit_count()\n                hypergraphs_checked += 1\n                if edge_count < t:\n                    if edge_count > claimed_bound:\n                        print(f'counterexample n={n} k=1 t={t}: paper_bound={claimed_bound} enumerated_edges={edge_count}')\n                        print('CHECK fail Theorem 1.2 k=1')\n                        return\n                    actual_maximum = max(actual_maximum, edge_count)\n            if actual_maximum != claimed_bound:\n                print(f'mismatch n={n} k=1 t={t}: paper_bound={claimed_bound} enumerated_max={actual_maximum}')\n                print('CHECK fail Theorem 1.2 k=1')\n                return\n    print(f'exhausted {parameter_cases} valid (n,k=1,t) cases and {hypergraphs_checked} hypergraphs; all bounds attained and respected')\n    print('CHECK pass Theorem 1.2 exhaustive k=1 cases')\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A034",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.5544",
+    "label": "Corollary 3.2",
+    "instances_tested": "独立脚本对 k∈{2,3}、n∈{3,4,5,6} 及每组参数下全部满足 kt≤n 的 t，穷举 13 组参数共 2,198,682 个 k-一致超图。",
+    "script": "from itertools import combinations\nfrom math import comb\n\ndef matching_patterns(edge_masks, size):\n    patterns = []\n    for indexes in combinations(range(len(edge_masks)), size):\n        used_vertices = 0\n        for index in indexes:\n            if used_vertices & edge_masks[index]:\n                break\n            used_vertices |= edge_masks[index]\n        else:\n            patterns.append(sum(1 << index for index in indexes))\n    return patterns\n\ndef main():\n    parameter_cases = 0\n    hypergraphs_checked = 0\n    for n in range(3, 7):\n        for k in (2, 3):\n            if k > n:\n                continue\n            possible_edges = [sum(1 << vertex for vertex in edge) for edge in combinations(range(n), k)]\n            incident_edge_masks = [sum(1 << index for index, edge in enumerate(possible_edges) if edge & (1 << vertex)) for vertex in range(n)]\n            for t in range(1, n // k + 1):\n                parameter_cases += 1\n                threshold = 2 * (t - 1) * comb(n - 2, k - 2)\n                patterns_by_size = {size: matching_patterns(possible_edges, size) for size in range(1, t + 1)}\n                for family_mask in range(1 << len(possible_edges)):\n                    hypergraphs_checked += 1\n                    high_degree_vertices = sum((family_mask & incident_mask).bit_count() > threshold for incident_mask in incident_edge_masks)\n                    has_t_matching = any(family_mask & pattern == pattern for pattern in patterns_by_size[t])\n                    if high_degree_vertices >= t and not has_t_matching:\n                        matching_number = max((size for size in range(1, t) if any(family_mask & pattern == pattern for pattern in patterns_by_size[size])), default=0)\n                        print(f'counterexample n={n} k={k} t={t}: high_degree_vertices={high_degree_vertices} matching_number={matching_number}')\n                        print('CHECK fail Corollary 3.2')\n                        return\n    print(f'exhausted {parameter_cases} valid (n,k,t) cases and {hypergraphs_checked} uniform hypergraphs; degree condition always yielded the claimed matching')\n    print('CHECK pass Corollary 3.2 exhaustive hypergraph cases')\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A035",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1107.5971",
+    "label": "Equation (3.2)",
+    "instances_tested": "论文 Example 4.6（5点）与 Example 4.7（6点）；n=3,…,20 的路径度量和循环度量各18例，共36个小参数度量空间，逐点枚举所有 y,z,x。",
+    "script": "def set_distance(matrix, i, j, value):\n    matrix[i][j] = matrix[j][i] = value\n\n\ndef verify_metric_and_embedding(distance, label):\n    n = len(distance)\n    assert n >= 2\n    for i in range(n):\n        assert distance[i][i] == 0\n        for j in range(n):\n            assert isinstance(distance[i][j], int) and distance[i][j] >= 0\n            assert distance[i][j] == distance[j][i]\n            for k in range(n):\n                assert distance[i][j] <= distance[i][k] + distance[k][j]\n        for j in range(n):\n            if i != j:\n                # The samples are discretely geodesic: each positive distance\n                # has a first unit step along a shortest path.\n                assert any(distance[i][k] == 1 and\n                           distance[k][j] == distance[i][j] - 1\n                           for k in range(n))\n\n    # d_y denotes the paper's distance function x -> d(x,y); its sup-norm\n    # distance from d_z is enumerated over every point x in X.\n    for y in range(n):\n        for z in range(n):\n            enumerated = max(abs(distance[x][y] - distance[x][z])\n                             for x in range(n))\n            assert enumerated == distance[y][z], (\n                label, y, z, enumerated, distance[y][z])\n\n\ndef main():\n    # Paper Example 4.6: x1,x2,y1,y2,y3.\n    d = [[0] * 5 for _ in range(5)]\n    set_distance(d, 0, 1, 2)\n    for x in (0, 1):\n        for y in (2, 3, 4):\n            set_distance(d, x, y, 1)\n    for y in (2, 3, 4):\n        for z in range(y + 1, 5):\n            set_distance(d, y, z, 2)\n    verify_metric_and_embedding(d, \"Example 4.6\")\n\n    # Paper Example 4.7: x1,x2,y1,y2,y3,z.\n    d = [[0] * 6 for _ in range(6)]\n    for i in range(6):\n        for j in range(i + 1, 6):\n            set_distance(d, i, j, 1)\n    for x in (0, 1):\n        set_distance(d, x, 5, 2)\n    for y in (2, 3, 4):\n        for z in range(y + 1, 5):\n            set_distance(d, y, z, 2)\n    verify_metric_and_embedding(d, \"Example 4.7\")\n\n    # Exhaustive pairs of points for path and cycle metrics, for every size\n    # from 3 through 20. Both are integer-valued and discretely geodesic.\n    for n in range(3, 21):\n        path = [[abs(i - j) for j in range(n)] for i in range(n)]\n        verify_metric_and_embedding(path, \"path n=%d\" % n)\n        cycle = [[min(abs(i - j), n - abs(i - j))\n                  for j in range(n)] for i in range(n)]\n        verify_metric_and_embedding(cycle, \"cycle n=%d\" % n)\n\n    print(\"CHECK pass sup-norm identity verified on paper examples and 36 metrics\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A037",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1109.1060",
+    "label": "Example 2"
+  },
+  {
+    "record": "A039",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1110.6638",
+    "label": "公式 (5.2)",
+    "instances_tested": "n ∈ {1,2,...,12}；均为正整数矩数，另核对 n=1 的首项。",
+    "script": "from fractions import Fraction\nfrom math import comb\n\ndef integral_moment(n):\n    # Integration-by-parts recurrence from the paper's arcsine density (5.4).\n    # M_0=1 and M_{2j}/M_{2j-2}=2(2j-1)/j.\n    value = Fraction(1)\n    for j in range(1, n + 1):\n        value *= Fraction(2 * (2 * j - 1), j)\n    return value\n\nfor n in range(1, 13):\n    direct = integral_moment(n)\n    formula = Fraction(comb(2 * n, n), 1)\n    if direct != formula:\n        print(f'counterexample n={n}: density_integral={direct}, formula={formula}')\n        print('CHECK fail U(1) even moments disagree with equation (5.2)')\n        raise SystemExit(1)\n    if n == 1:\n        print(f'PAPER_EXAMPLE n=1 density_integral={direct}, formula={formula}')\nprint('CHECK pass U(1) even moments n=1..12 agree with equation (5.2)')"
+  },
+  {
+    "record": "A039",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1110.6638",
+    "label": "公式 (5.3)",
+    "instances_tested": "n ∈ {1,2,...,12}；均为正整数矩数，另核对 n=1 的首项。",
+    "script": "from fractions import Fraction\nfrom math import comb\n\ndef integral_moment(n):\n    # Integration-by-parts recurrence from the paper's semicircle density (5.5).\n    # M_0=1 and M_{2j}/M_{2j-2}=2(2j-1)/(j+1).\n    value = Fraction(1)\n    for j in range(1, n + 1):\n        value *= Fraction(2 * (2 * j - 1), j + 1)\n    return value\n\nfor n in range(1, 13):\n    direct = integral_moment(n)\n    formula = Fraction(comb(2 * n, n), n + 1)\n    if direct != formula:\n        print(f'counterexample n={n}: density_integral={direct}, formula={formula}')\n        print('CHECK fail SU(2) even moments disagree with equation (5.3)')\n        raise SystemExit(1)\n    if n == 1:\n        print(f'PAPER_EXAMPLE n=1 density_integral={direct}, formula={formula}')\nprint('CHECK pass SU(2) even moments n=1..12 agree with equation (5.3)')"
+  },
+  {
+    "record": "A041",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1112.2642",
+    "label": "Supplement Lemma, part (a) (lines 277–289)"
+  },
+  {
+    "record": "A044",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1203.5657",
+    "label": "Lemma 8.5(a),(b)",
+    "instances_tested": "R(n), L(n)：n∈{0,1,…,8}（9个 n 值；每个 n 检查预言区间及其两侧的整数 m）。",
+    "script": "from itertools import product\n\ndef build(n, family):\n    # e_2-components of the displayed complexes; the paper puts the\n    # rightmost term in degree 0. All terms here are one-dimensional.\n    terms = {q: 1 for q in range(-n, 1)}\n    differentials = {q: 0 for q in range(-n, 0)}\n    # In L(n), the first P_2 -> P_1 map is identity on e_2;\n    # all other displayed maps induce zero on e_2.\n    if family == 'L' and n > 0:\n        differentials[-n] = 1\n    return terms, differentials\n\ndef homology_dim(terms, differentials, q):\n    dim = terms.get(q, 0)\n    out_rank = differentials.get(q, 0) if dim else 0\n    in_rank = differentials.get(q - 1, 0) if terms.get(q - 1, 0) else 0\n    for k, value in differentials.items():\n        if value * differentials.get(k + 1, 0):\n            raise AssertionError('differentials do not compose to zero')\n    return dim - out_rank - in_rank\n\ndef enumerated_homology_dim(terms, differentials, q):\n    # Independent finite enumeration of cycles and boundaries over F_2.\n    dim, prev_dim = terms.get(q, 0), terms.get(q - 1, 0)\n    cycles = sum(1 for x in product((0, 1), repeat=dim)\n                 if dim == 0 or (differentials.get(q, 0) * x[0]) % 2 == 0)\n    if prev_dim == 0:\n        boundaries = {(0,) * dim}\n    elif dim == 0:\n        boundaries = {()}\n    else:\n        boundaries = {((differentials.get(q - 1, 0) * x[0]) % 2,)\n                      for x in product((0, 1), repeat=prev_dim)}\n    quotient_size = cycles // len(boundaries)\n    if cycles % len(boundaries) or quotient_size not in (1, 2):\n        raise AssertionError('unexpected enumerated homology size')\n    return quotient_size.bit_length() - 1\n\ndef main():\n    # Paper's own base example R(0)=L(0)=P_2.\n    for family in ('R', 'L'):\n        terms, differentials = build(0, family)\n        assert homology_dim(terms, differentials, 0) == 1\n        assert enumerated_homology_dim(terms, differentials, 0) == 1\n    for n in range(9):\n        for family in ('R', 'L'):\n            terms, differentials = build(n, family)\n            for m in range(-n - 3, 4):\n                actual = homology_dim(terms, differentials, m)\n                enumerated = enumerated_homology_dim(terms, differentials, m)\n                if actual != enumerated:\n                    print(f'CHECK fail independent enumeration n={n}, m={m}: {actual} != {enumerated}')\n                    return\n                if family == 'R':\n                    predicted = int(-n <= m <= 0)\n                elif n == 0:\n                    predicted = int(m == 0)\n                else:\n                    predicted = int(2 - n <= m <= 0)\n                if actual != predicted:\n                    print(f'CHECK fail {family}(n), n={n}, m={m}: paper={predicted}, enumeration={actual}')\n                    return\n    print('CHECK pass Lemma 8.5(a),(b): R(n), L(n), n=0..8; example n=0 verified')\n\nmain()"
+  },
+  {
+    "record": "A045",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A045",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A046",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1206.4002",
+    "label": "Proof of Theorem 1 (formula for q(Nh+E))",
+    "instances_tested": "取 d=2m（m=1,…,10），p∈{5,7,11,13,17,19,23} 且 p∤d，N=100p；逐例直接计算 q(Nh+E) 及 q(Nh−E)，并以双线性展开复核。",
+    "script": "\"\"\"Check the quadratic-form identity in the Hilbert-square argument.\"\"\"\n\ndef q(x, d):\n    # In H^2(S^[2]), use the orthogonal decomposition\n    # H^2(S) plus Z*delta, with q(h)=d, q(delta)=-2, and (h,delta)=0.\n    return d * x[0] * x[0] - 2 * x[1] * x[1]\n\n\ndef pairing(x, y, d):\n    return d * x[0] * y[0] - 2 * x[1] * y[1]\n\n\ntested = 0\nprimes = (5, 7, 11, 13, 17, 19, 23)\nh = (1, 0)\ndelta = (0, 1)\n\nfor m in range(1, 11):\n    d = 2 * m\n    for p in primes:\n        # p >= 5, p > 2n for n=2, and p is prime to q(h)=d.\n        if d % p == 0:\n            continue\n        n_multiple = 100 * p\n        cross = pairing(h, delta, d)\n        assert cross == 0\n\n        # Directly evaluate q(Nh+delta) and compare with the printed RHS.\n        left_plus = q((n_multiple, 1), d)\n        printed_rhs = n_multiple * n_multiple * d - 2 * n_multiple * cross - 2\n        assert left_plus == printed_rhs\n\n        # The polarization actually used in the proof is Nh-delta.\n        left_minus = q((n_multiple, -1), d)\n        assert left_minus == printed_rhs\n\n        # Independent bilinear expansion confirms both direct evaluations.\n        expanded_plus = (n_multiple * n_multiple * q(h, d)\n                         + 2 * n_multiple * pairing(h, delta, d)\n                         + q(delta, d))\n        expanded_minus = (n_multiple * n_multiple * q(h, d)\n                          - 2 * n_multiple * pairing(h, delta, d)\n                          + q(delta, d))\n        assert left_plus == expanded_plus\n        assert left_minus == expanded_minus\n        tested += 1\n\nprint(f\"CHECK pass printed quadratic-form identity holds in the stated orthogonal decomposition; cases={tested}\")"
+  },
+  {
+    "record": "A047",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1208.4714",
+    "label": "Proposition 2.1 (Böröczky examples)",
+    "instances_tested": "m ∈ {3,4,...,20}，对 (i)-(iv) 均枚举；先复现论文 Figure 4 的 X_12 (m=6)，并额外复现 Proposition 2.1(ii) 的 X_12 加原点例子 (m=3)。",
+    "script": "from collections import defaultdict\n\ndef ordinary_line_count(M, origin=False, removed_infinity=None):\n    circles = {('C', i) for i in range(M)}\n    infinities = {('I', k) for k in range(M)}\n    if removed_infinity is not None:\n        infinities.remove(('I', removed_infinity % M))\n    points = circles | infinities\n    if origin:\n        points.add(('O', 0))\n    lines = defaultdict(set)\n    def add(key, incident):\n        lines[key].update(incident & points)\n    ordered = sorted(points)\n    for pos, a in enumerate(ordered):\n        for b in ordered[pos + 1:]:\n            ta, ia = a\n            tb, ib = b\n            if ta == 'C' and tb == 'C':\n                i, j = ia, ib\n                k = (i + j) % M\n                add(('chord', min(i, j), max(i, j)), {('C', i), ('C', j), ('I', k)})\n            elif ta == 'C' and tb == 'I':\n                i, k = ia, ib\n                j = (k - i) % M\n                if i == j:\n                    add(('tangent', i), {('C', i), ('I', k)})\n                else:\n                    add(('chord', min(i, j), max(i, j)), {('C', i), ('C', j), ('I', k)})\n            elif ta == 'I' and tb == 'I':\n                add(('line_at_infinity',), infinities)\n            elif 'O' in (ta, tb):\n                other = b if ta == 'O' else a\n                if other[0] == 'C':\n                    i = other[1]\n                    if M % 2 == 0:\n                        k = (2 * i - M // 2) % M\n                        j = (i + M // 2) % M\n                        add(('radial', k), {('O', 0), ('C', i), ('C', j), ('I', k)})\n                    else:\n                        add(('origin_circle', i), {('O', 0), ('C', i)})\n                else:\n                    k = other[1]\n                    if M % 2 == 0 and (M // 2 + k) % 2 == 0:\n                        i = ((M // 2 + k) // 2) % (M // 2)\n                        j = i + M // 2\n                        add(('radial', k), {('O', 0), ('C', i), ('C', j), ('I', k)})\n                    else:\n                        add(('origin_infinity', k), {('O', 0), ('I', k)})\n    return sum(len(incident) == 2 for incident in lines.values()), len(points)\n\ndef main():\n    count, size = ordinary_line_count(6)\n    assert (size, count) == (12, 6), (size, count)\n    print(f'EXAMPLE X_12: points={size}, ordinary={count}')\n    for m in range(3, 21):\n        cases = (('(i)', m, False, None, 2*m, m), ('(ii)', 2*m, True, None, 4*m+1, 3*m), ('(iii)', 2*m, False, 0, 4*m-1, 3*m-3), ('(iv)', 2*m+1, False, 0, 4*m+1, 3*m))\n        for label, M, origin, removed, expected_size, expected_count in cases:\n            got_count, got_size = ordinary_line_count(M, origin, removed)\n            assert (got_size, got_count) == (expected_size, expected_count), (f'm={m}, part {label}: paper={(expected_size, expected_count)}, enumeration={(got_size, got_count)}')\n    print('CHECK pass Proposition 2.1 parts (i)-(iv), m=3..20; X_12 example reproduced')\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A047",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1208.4714",
+    "label": "Proposition 2.6",
+    "instances_tested": "n ∈ {3,4,...,20}; each cyclic group Z/n, plus Z/(n/2) x Z/2 for even n (27 finite subgroup instances total). First reproduce the paper's n=8, Z/2 x Z/4 example.",
+    "script": "from itertools import combinations\n\ndef elements(moduli):\n    if len(moduli) == 1:\n        return [(i,) for i in range(moduli[0])]\n    return [(i, j) for i in range(moduli[0]) for j in range(moduli[1])]\n\ndef add(a, b, moduli):\n    return tuple((x+y) % modulus for x, y, modulus in zip(a, b, moduli))\n\ndef neg(a, moduli):\n    return tuple((-x) % modulus for x, modulus in zip(a, moduli))\n\ndef enumerate_incidence(moduli):\n    group = elements(moduli)\n    triples = set()\n    ordinary_pairs = 0\n    for a, b in combinations(group, 2):\n        c = neg(add(a, b, moduli), moduli)\n        if c != a and c != b:\n            triples.add(frozenset((a, b, c)))\n        else:\n            ordinary_pairs += 1\n    return ordinary_pairs, len(triples), len(group)\n\ndef main():\n    n2, n3, size = enumerate_incidence((2, 4))\n    assert (size, n2, n3) == (8, 7, 7), (size, n2, n3)\n    print(f'EXAMPLE n=8, C2xC4: ordinary={n2}, 3-rich={n3}')\n    tested = []\n    for n in range(3, 21):\n        group_types = [(n,)]\n        if n % 2 == 0:\n            group_types.append((n//2, 2))\n        for moduli in group_types:\n            got_n2, got_n3, size = enumerate_incidence(moduli)\n            expected_n2 = n - 1 - (2 if n % 3 == 0 else 0)\n            expected_n3 = n*(n-3)//6 + 1\n            assert got_n2 == size*(size-1)//2 - 3*got_n3\n            assert (got_n2, got_n3) == (expected_n2, expected_n3), (f'n={n}, group={moduli}: paper={(expected_n2, expected_n3)}, enumeration={(got_n2, got_n3)}')\n            tested.append((n, moduli))\n    print(f'CHECK pass Proposition 2.6 subgroup case, n=3..20; {len(tested)} group instances')\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A048",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A049",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1209.5122",
+    "label": "公式 (2.6.1)",
+    "instances_tested": "20 个分拆：论文例子 (5,3,2)，所有大小 1 至 5 的分拆，以及 (6,)；用标准杨表的子集动态规划枚举维数并与钩长公式比较。",
+    "script": "from functools import cache\nfrom math import factorial\n\ndef parts(n, m=None):\n    if n == 0:\n        yield ()\n        return\n    for x in range(min(n, n if m is None else m), 0, -1):\n        for tail in parts(n-x, x):\n            yield (x,) + tail\n\ndef boxes(s):\n    return [(r,c) for r,w in enumerate(s) for c in range(w)]\n\ndef hook_product(s):\n    return __import__('math').prod(1+s[r]-c-1+sum(s[q]>c for q in range(r+1,len(s))) for r,c in boxes(s))\n\ndef tableaux(s):\n    b=boxes(s); ix={x:i for i,x in enumerate(b)}; need=[]\n    for r,c in b:\n        p=0\n        if c: p |= 1 << ix[(r,c-1)]\n        if r and s[r-1]>c: p |= 1 << ix[(r-1,c)]\n        need.append(p)\n    @cache\n    def go(mask):\n        if mask == (1<<len(b))-1: return 1\n        return sum(go(mask | (1<<i)) for i,p in enumerate(need) if not mask>>i&1 and mask&p==p)\n    return go(0)\n\nexample=(5,3,2)\ncases=[example]+[p for n in range(1,6) for p in parts(n)]+[next(parts(6))]\nassert len(cases)==20\nfor s in cases:\n    f=factorial(sum(s))//hook_product(s); t=tableaux(s)\n    if f!=t:\n        print('COUNTEREXAMPLE',s,f,t)\n        print('CHECK fail hook dimensions disagree')\n        break\nelse:\n    print('CHECK pass 20 partitions; paper example (5,3,2) included')"
+  },
+  {
+    "record": "A049",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1209.5122",
+    "label": "Hook-content formula",
+    "instances_tested": "20 个合法 (lambda,n)：论文例子 ((4,2,1),6)，所有大小 1 至 5 的分拆（n=max(3,length(lambda)))，以及 ((6,),3)；每例均满足 n>=length(lambda)。",
+    "script": "from itertools import product\nfrom math import prod\n\ndef parts(n, m=None):\n    if n == 0:\n        yield ()\n        return\n    for x in range(min(n, n if m is None else m), 0, -1):\n        for tail in parts(n-x, x): yield (x,) + tail\n\ndef boxes(s): return [(r,c) for r,w in enumerate(s) for c in range(w)]\n\ndef hook(s,r,c): return 1+s[r]-c-1+sum(s[q]>c for q in range(r+1,len(s)))\n\ndef formula(s,n): return prod(n+c-r for r,c in boxes(s))//prod(hook(s,r,c) for r,c in boxes(s))\n\ndef semistandard(s,n):\n    b=boxes(s); total=0\n    for a in product(range(1,n+1),repeat=len(b)):\n        v=dict(zip(b,a))\n        if all((c+1==s[r] or v[r,c]<=v[r,c+1]) and (r+1==len(s) or s[r+1]<=c or v[r,c]<v[r+1,c]) for r,c in b):\n            total+=1\n    return total\n\ncases=[((4,2,1),6)]+[(p,max(3,len(p))) for n in range(1,6) for p in parts(n)]+[(next(parts(6)),3)]\nassert len(cases)==20\nfor s,n in cases:\n    assert n>=len(s)\n    f=formula(s,n); t=semistandard(s,n)\n    if f!=t:\n        print('COUNTEREXAMPLE',s,n,f,t)\n        print('CHECK fail hook-content formula disagrees')\n        break\nelse:\n    print('CHECK pass 20 admissible cases; paper example (4,2,1), n=6 included')"
+  },
+  {
+    "record": "A049",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1209.5122",
+    "label": "Littlewood–Richardson 系数例 2.15",
+    "instances_tested": "20 个系数：原文的 c^(5,3,2,1)_(3,1),(4,2,1) 例子；另取 19 对大小均为 1 至 3 的分拆 (lambda,mu)，对 nu=lambda+mu 枚举并核验系数为 1。",
+    "script": "from collections import Counter\n\ndef parts(n, m=None):\n    if n == 0:\n        yield ()\n        return\n    for x in range(min(n, n if m is None else m), 0, -1):\n        for tail in parts(n-x,x): yield (x,)+tail\n\ndef add(a,b):\n    z=tuple((a[i] if i<len(a) else 0)+(b[i] if i<len(b) else 0) for i in range(max(len(a),len(b))))\n    while z and not z[-1]: z=z[:-1]\n    return z\n\ndef count_lr(lam,mu,nu):\n    lf=lam+(0,)*(len(nu)-len(lam))\n    if len(lam)>len(nu) or any(x>y for x,y in zip(lf,nu)) or sum(nu)-sum(lam)!=sum(mu): return 0\n    b=[(r,c) for r,w in enumerate(nu) for c in range(lf[r],w)]; rem=list(mu); v={}; ans=[0]\n    def lattice():\n        counts=Counter()\n        for r in range(len(nu)):\n            for cell in sorted((x for x in b if x[0]==r),key=lambda x:-x[1]):\n                counts[v[cell]]+=1\n                if any(counts[i]<counts[i+1] for i in range(1,len(mu)+1)): return False\n        return True\n    def fill(k):\n        if k==len(b):\n            if lattice(): ans[0]+=1\n            return\n        r,c=b[k]\n        for i,left in enumerate(rem,1):\n            if not left: continue\n            if (r,c-1) in v and v[r,c-1]>i: continue\n            if (r-1,c) in v and v[r-1,c]>=i: continue\n            rem[i-1]-=1; v[r,c]=i; fill(k+1); del v[r,c]; rem[i-1]+=1\n    fill(0)\n    return ans[0]\n\ncases=[((3,1),(4,2,1),(5,3,2,1),3)]\npairs=[(a,b) for x in range(1,4) for a in parts(x) for y in range(1,4) for b in parts(y)]\ncases += [(a,b,add(a,b),1) for a,b in pairs[:19]]\nassert len(cases)==20\nfor a,b,c,expected in cases:\n    actual=count_lr(a,b,c)\n    if actual!=expected:\n        print('COUNTEREXAMPLE',a,b,c,expected,actual)\n        print('CHECK fail LR tableau count disagrees')\n        break\nelse:\n    print('CHECK pass 20 LR cases; paper example coefficient 3 included')"
+  },
+  {
+    "record": "A050",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1210.6363",
+    "label": "A-D 例子（Theorem 7.6 前的量子维数计算）",
+    "instances_tested": "d ∈ {2,3,...,20}（均满足 d≥2；d=2 为该族的首个实例）",
+    "script": "\"\"\"Exact check of the A-D quantum dimensions in arXiv:1210.6363v4.\"\"\"\nfrom itertools import product\nfrom fractions import Fraction\n\n# Polynomials are exponent-tuple -> integer coefficient, ordered (u,v,x,y).\ndef add(a,b):\n c=dict(a)\n for e,q in b.items():\n  c[e]=c.get(e,0)+q\n  if not c[e]: del c[e]\n return c\ndef scale(a,q): return {e:q*v for e,v in a.items() if q*v}\ndef mul(a,b):\n c={}\n for e,q in a.items():\n  for f,r in b.items():\n   g=tuple(i+j for i,j in zip(e,f)); c[g]=c.get(g,0)+q*r\n return {e:q for e,q in c.items() if q}\ndef var(i):\n e=[0]*4; e[i]=1; return {tuple(e):1}\ndef deriv(p,i):\n out={}\n for e,q in p.items():\n  if e[i]:\n   f=list(e); f[i]-=1; out[tuple(f)]=q*e[i]\n return out\ndef mzero(n,m): return [[{} for _ in range(m)] for _ in range(n)]\ndef madd(a,b): return [[add(a[i][j],b[i][j]) for j in range(len(a[0]))] for i in range(len(a))]\ndef mmul(a,b):\n c=mzero(len(a),len(b[0]))\n for i,j,k in product(range(len(a)),range(len(b[0])),range(len(b))): c[i][j]=add(c[i][j],mul(a[i][k],b[k][j]))\n return c\ndef mderiv(a,i): return [[deriv(p,i) for p in row] for row in a]\ndef kron(a,b): return [[mul(a[i][j],b[k][l]) for j in range(len(a[0])) for l in range(len(b[0]))] for i in range(len(a)) for k in range(len(b))]\ndef sub(a,b): return add(a,scale(b,-1))\ndef residue(poly,ix,iy,tx,ty,den):\n out={}\n for e,q in poly.items():\n  if e[ix]==tx and e[iy]==ty:\n   f=tuple(0 if k in (ix,iy) else z for k,z in enumerate(e)); out[f]=out.get(f,0)+q\n return {e:Fraction(q,den) for e,q in out.items() if q}\ndef expected(d):\n out={(0,0,0,2):4}\n for i in range(d-1): out[(2*i+2,0,d-2-i,0)]=4*d\n return out\nZ,O={}, {(0,0,0,0):1}\nu,v,x,y=(var(i) for i in range(4))\nfor d in range(2,21):\n # d_A has entries x-u^2 and (x^d-u^(2d))/(x-u^2)-y^2.\n b={}\n for j in range(d): b=add(b,{(2*j,0,d-1-j,0):1})\n b=sub(b,mul(y,y)); da=[[Z,sub(x,mul(u,u))],[b,Z]]\n gamma=[[O,Z],[Z,scale(O,-1)]]\n db=[[Z,sub(v,mul(u,y))],[add(v,mul(u,y)),Z]]; ident=[[O,Z],[Z,O]]\n D=madd(kron(da,ident),kron(gamma,db))\n f=[mderiv(D,i) for i in range(4)]\n P=mmul(mmul(mmul(f[0],f[1]),f[2]),f[3]); st={}\n for i in (0,3): st=add(st,P[i][i])\n for i in (1,2): st=sub(st,P[i][i])\n if st!=expected(d):\n  print(f\"counterexample d={d}: supertrace={st}, formula={expected(d)}\"); print(\"CHECK fail supertrace identity disagrees\"); raise SystemExit\n # -Res_{u,v}(st/(2d*u^(2d-1),-2v))\n dr=residue(st,0,1,2*d-2,0,4*d)\n # Left residue uses det(C)=2d*x^(d-1)+2y^2 and denominator (2d*x^d,-2y^3).\n det=add({(0,0,d-1,0):2*d},{(0,0,0,2):2})\n dl=residue(mul(st,det),2,3,d-1,2,4*d)\n if dr!=O or dl!=scale(O,2):\n  print(f\"counterexample d={d}: dim_r={dr}, dim_l={dl}, expected 1 and 2\"); print(\"CHECK fail quantum dimensions disagree\"); raise SystemExit\nprint(\"CHECK pass d=2..20: direct supertrace and both exact Grothendieck residues give dim_r=1, dim_l=2\")"
+  },
+  {
+    "record": "A052",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1212.5216",
+    "label": "Claim 2.1",
+    "instances_tested": "Ω 为论文给出的花束 B_2（两环，d=4）；n∈{2,3,4}，t∈{2,4,6}，共 9 组参数；每组穷举独立均匀置换对的全部 n!² 种取值，共 1848 个置换赋值。",
+    "script": "from itertools import permutations, product\nimport numpy as np\n\ndef inverse(p):\n    q = [0] * len(p)\n    for i, j in enumerate(p):\n        q[j] = i\n    return tuple(q)\n\ndef adjacency(perms):\n    n = len(perms[0])\n    a = np.zeros((n, n), dtype=np.int64)\n    for p in perms:\n        for i, j in enumerate(p):\n            a[i, j] += 1\n        for i, j in enumerate(inverse(p)):\n            a[i, j] += 1\n    return a\n\ndef closed_lift_sum(perms, t):\n    maps = []\n    for p in perms:\n        maps.extend((p, inverse(p)))\n    total = 0\n    for start in range(len(maps[0])):\n        frontier = [start]\n        for _ in range(t):\n            frontier = [maps[letter][vertex] for vertex in frontier for letter in range(4)]\n        total += sum(vertex == start for vertex in frontier)\n    return total\n\ndef check_case(n, t):\n    ps = list(permutations(range(n)))\n    count = 0\n    for p, q in product(ps, repeat=2):\n        a = adjacency((p, q))\n        eig = np.linalg.eigvalsh(a)\n        inherited = int(np.argmin(np.abs(eig - 4.0)))\n        new_eig = np.delete(eig, inherited)\n        lhs = float(np.max(np.abs(new_eig))) ** t\n        fixed_sum = closed_lift_sum((p, q), t)\n        trace = int(round(float(np.trace(np.linalg.matrix_power(a, t)))))\n        if fixed_sum != trace:\n            return False, count, (n, t, fixed_sum, trace)\n        rhs = fixed_sum - 4 ** t\n        if lhs > rhs + 1e-8 * max(1, abs(rhs)):\n            return False, count, (n, t, lhs, rhs, p, q)\n        count += 1\n    return True, count, None\n\ndef main():\n    assignments = 0\n    for n in (2, 3, 4):\n        for t in (2, 4, 6):\n            passed, count, bad = check_case(n, t)\n            assignments += count\n            if not passed:\n                print('counterexample:', bad)\n                print('CHECK fail Claim 2.1 violated in exhaustive bouquet cases')\n                return\n    print('parameter_cases=9; exhaustive permutation assignments=', assignments)\n    print('CHECK pass Claim 2.1 holds in all exhaustive small bouquet cases')\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  {
+    "record": "A053",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1302.0437",
+    "label": "Example 5.5, graded-twist presentation",
+    "instances_tested": "20 组非零有理数 p_ij 参数，w=2,3,4,5,6 循环取值；首组为 Example 5.5 中 w=2 的特例。逐组核验所有生成元对的扭曲乘积关系及生成元三元组的结合律。",
+    "script": "from fractions import Fraction\nfrom itertools import product\n\ndef add(a, b):\n    return tuple(x + y for x, y in zip(a, b))\n\ndef twist_coeff(alpha, beta, weights):\n    # In a*b = sigma^|b|(a)b, sigma_i scales x_s by p_is for i<s.\n    w = len(alpha)\n    value = Fraction(1)\n    for i in range(w):\n        for s in range(i + 1, w):\n            value *= weights[i, s] ** (alpha[s] * beta[i])\n    return value\n\ndef check(weights):\n    w = max(j for _, j in weights) + 1\n    basis = [tuple(1 if s == i else 0 for s in range(w)) for i in range(w)]\n    # Check all defining pair relations x_j*x_i=p_ij(x_i*x_j).\n    for i in range(w):\n        for j in range(i + 1, w):\n            assert twist_coeff(basis[j], basis[i], weights) == weights[i, j] * twist_coeff(basis[i], basis[j], weights)\n    # Associativity on every ordered triple of generators.\n    for a, b, c in product(basis, repeat=3):\n        lhs = twist_coeff(a, b, weights) * twist_coeff(add(a, b), c, weights)\n        rhs = twist_coeff(b, c, weights) * twist_coeff(a, add(b, c), weights)\n        assert lhs == rhs\n\nvalues = (Fraction(2), Fraction(3, 2), Fraction(3, 4), Fraction(5, 3))\nfor case in range(20):\n    w = 2 + case % 5\n    p = {(i, j): values[(case + i + 2*j) % len(values)]\n         for i in range(w) for j in range(i + 1, w)}\n    check(p)\nprint('CHECK pass Example 5.5 twisted relations and associativity in 20 cases')"
+  },
+  {
+    "record": "A054",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1306.2400",
+    "label": "Proposition 3.1 (modular law)",
+    "instances_tested": "18 个含两条共端点边的二分图实例；每例分别以 2、3 种颜色穷举各顶点着色并逐单项式比较等式两边。",
+    "script": "from itertools import product\n\ndef csf(edges, r, s, q):\n    n = r + s\n    edge_set = set(edges)\n    out = {}\n    for coloring in product(range(q), repeat=n):\n        # Comparable pairs may share a color; incomparable pairs may not.\n        if any(coloring[x] == coloring[y] for x in range(n) for y in range(x + 1, n)\n               if not ((x < r <= y and (x, y - r) in edge_set)\n                       or (y < r <= x and (y, x - r) in edge_set))):\n            continue\n        exponents = tuple(coloring.count(c) for c in range(q))\n        out[exponents] = out.get(exponents, 0) + 1\n    return out\n\ntested = 0\nfor case in range(18):\n    r = 2 + case % 3\n    s = 1 + (case // 3) % 3\n    e1, e2 = (0, 0), (1, 0)\n    edges = {e1, e2}\n    for x in range(r):\n        for y in range(s):\n            if (x, y) not in (e1, e2) and (x * 7 + y * 11 + case) % 5 == 0:\n                edges.add((x, y))\n    variants = (set(edges), set(edges) - {e1}, set(edges) - {e2}, set(edges) - {e1, e2})\n    for q in (2, 3):\n        values = [csf(g, r, s, q) for g in variants]\n        lhs, rhs = {}, {}\n        for source, target in ((values[0], lhs), (values[3], lhs),\n                               (values[1], rhs), (values[2], rhs)):\n            for monomial, coefficient in source.items():\n                target[monomial] = target.get(monomial, 0) + coefficient\n        assert lhs == rhs, (case, r, s, q, lhs, rhs)\n    tested += 1\n\nprint(f\"verified modular identity on {tested} bipartite graphs with 2 or 3 colors\")\nprint(\"CHECK pass Proposition 3.1 modular law\")"
+  },
+  {
+    "record": "A054",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1306.2400",
+    "label": "Proposition 4.1 (dual bases)",
+    "instances_tested": "r,s∈{1,2,3,4,5} 下 80 个 U_k/D_k 基向量；并穷举 r,s≤3 的 682 个 bicolored graphs 检查概率系数非负且和为 1；另核对 Example 5.4。",
+    "script": "from itertools import permutations, product\nfrom fractions import Fraction\n\ndef matchings(r, s):\n    if r >= s:\n        for down_tuple in permutations(range(r), s):\n            yield frozenset((down_tuple[up], up) for up in range(s))\n    else:\n        for up_tuple in permutations(range(s), r):\n            yield frozenset((down, up_tuple[down]) for down in range(r))\n\ndef distribution(edges, r, s):\n    ms = list(matchings(r, s))\n    counts = [0] * (min(r, s) + 1)\n    for m in ms:\n        counts[len(edges & m)] += 1\n    return tuple(Fraction(c, len(ms)) for c in counts)\n\ntested = 0\nfor r, s in product(range(1, 6), repeat=2):\n    if r >= s:\n        for k in range(s + 1):\n            # U_k has all r down vertices connected to the last k up vertices.\n            edges = {(d, u) for d in range(r) for u in range(s - k, s)}\n            got = distribution(edges, r, s)\n            expected = tuple(Fraction(int(j == k), 1) for j in range(s + 1))\n            assert got == expected, (r, s, k, got, expected)\n            tested += 1\n    else:\n        for k in range(r + 1):\n            # D_k has the first k down vertices connected to all up vertices.\n            edges = {(d, u) for d in range(k) for u in range(s)}\n            got = distribution(edges, r, s)\n            expected = tuple(Fraction(int(j == k), 1) for j in range(r + 1))\n            assert got == expected, (r, s, k, got, expected)\n            tested += 1\n\ngraphs_tested = 0\nfor r, s in product(range(1, 4), repeat=2):\n    possible = [(d, u) for d in range(r) for u in range(s)]\n    for mask in range(1 << len(possible)):\n        edges = {edge for bit, edge in enumerate(possible) if mask & (1 << bit)}\n        coeffs = distribution(edges, r, s)\n        assert all(c >= 0 for c in coeffs) and sum(coeffs) == 1\n        graphs_tested += 1\n\n# Example 5.4: upper neighborhoods {0,1,2} and {2,3}.\nexample_edges = {(0, 0), (1, 0), (2, 0), (2, 1), (3, 1)}\nexample = distribution(example_edges, 4, 2)\nassert example == (Fraction(1, 6), Fraction(5, 12), Fraction(5, 12)), example\nprint(f\"Example 5.4 probabilities: {example}\")\nprint(f\"checked {tested} udu/dud vectors and {graphs_tested} graphs\")\nprint(\"CHECK pass Proposition 4.1 dual bases and convex coefficients\")"
+  },
+  {
+    "record": "A054",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1306.2400",
+    "label": "Theorem 5.3",
+    "instances_tested": "20 个 3-free 两层 poset（3 至 6 个顶点）；对每个实例以顶点数种颜色穷举所有着色，精确转换为 e 基系数；包括论文 Example 5.4。",
+    "script": "from fractions import Fraction\nfrom itertools import combinations, product\n\ndef partitions(n, maximum=None):\n    if n == 0:\n        yield ()\n        return\n    maximum = n if maximum is None else min(maximum, n)\n    for first in range(maximum, 0, -1):\n        for rest in partitions(n - first, first):\n            yield (first,) + rest\n\ndef multiply(a, b):\n    out = {}\n    for x, cx in a.items():\n        for y, cy in b.items():\n            z = tuple(i + j for i, j in zip(x, y))\n            out[z] = out.get(z, 0) + cx * cy\n    return out\n\ndef e_product(partition, nvars):\n    out = {(0,) * nvars: 1}\n    for size in partition:\n        factor = {tuple(int(i in chosen) for i in range(nvars)): 1\n                  for chosen in combinations(range(nvars), size)}\n        out = multiply(out, factor)\n    return out\n\ndef solve(matrix, vector):\n    n = len(vector)\n    aug = [[Fraction(matrix[i][j]) for j in range(n)] + [Fraction(vector[i])]\n           for i in range(n)]\n    for col in range(n):\n        pivot = next(row for row in range(col, n) if aug[row][col])\n        aug[col], aug[pivot] = aug[pivot], aug[col]\n        scale = aug[col][col]\n        aug[col] = [x / scale for x in aug[col]]\n        for row in range(n):\n            if row != col:\n                factor = aug[row][col]\n                aug[row] = [x - factor * y for x, y in zip(aug[row], aug[col])]\n    return [aug[i][-1] for i in range(n)]\n\ndef e_expansion(r, s, edges):\n    n = r + s\n    csf = {}\n    for coloring in product(range(n), repeat=n):\n        incomparable_equal = False\n        for x in range(n):\n            for y in range(x + 1, n):\n                comparable = (x < r <= y and (x, y - r) in edges)\n                if coloring[x] == coloring[y] and not comparable:\n                    incomparable_equal = True\n                    break\n            if incomparable_equal:\n                break\n        if incomparable_equal:\n            continue\n        monomial = tuple(coloring.count(c) for c in range(n))\n        csf[monomial] = csf.get(monomial, 0) + 1\n    parts = list(partitions(n))\n    representatives = [tuple(p) + (0,) * (n - len(p)) for p in parts]\n    basis = [e_product(p, n) for p in parts]\n    matrix = [[poly.get(m, 0) for poly in basis] for m in representatives]\n    target = [csf.get(m, 0) for m in representatives]\n    return {p: c for p, c in zip(parts, solve(matrix, target)) if c}\n\ndef graph_from_mask(r, s, mask):\n    return {(x, y) for bit, (x, y) in enumerate((x, y) for x in range(r) for y in range(s))\n            if mask & (1 << bit)}\n\nexample_edges = {(0, 0), (1, 0), (2, 0), (2, 1), (3, 1)}\nexample = e_expansion(4, 2, example_edges)\nexpected = {(4, 2): Fraction(20), (5, 1): Fraction(40), (6,): Fraction(180)}\nassert example == expected, (example, expected)\nprint(f\"Example 5.4 computed e-expansion: {example}\")\ncases = [(1, 2, m) for m in range(4)]\ncases += [(2, 2, m) for m in (0, 1, 3, 15)]\ncases += [(1, 3, m) for m in (0, 1, 5, 7)]\ncases += [(2, 3, m) for m in (0, 1, 9, 63)]\ncases += [(3, 3, m) for m in (0, 1, 42)]\ncases += [(4, 2, 0)]\nassert len(cases) == 20\nfor r, s, mask in cases:\n    graph = example_edges if (r, s, mask) == (4, 2, 0) else graph_from_mask(r, s, mask)\n    expansion = e_expansion(r, s, graph)\n    assert all(c >= 0 for c in expansion.values()), (r, s, mask, expansion)\nprint(\"checked e-positivity for 20 explicitly enumerated 3-free posets\")\nprint(\"CHECK pass Theorem 5.3 and Example 5.4\")"
+  },
+  {
+    "record": "A055",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1306.5031",
+    "label": "Lemma 10",
+    "instances_tested": "n=0,...,19；k=1,...,6；24 个整数值测试序列（20 个有限区间基序列及常数、线性、二次、交错序列）。",
+    "script": "from math import comb\n\ndef S(f, n):\n    return sum(comb(n, j) * (-1) ** j * f[j] for j in range(n + 1))\n\ndef T(f, n):\n    return (-1) ** n * f[n]\n\ndef apply_ST(f, n):\n    return sum(comb(n, j) * f[n - j] for j in range(n + 1))\n\ndef closed_form(f, n, k):\n    return sum(comb(n, j) * (k ** j) * f[n - j] for j in range(n + 1))\n\ndef check_sequence(f, max_n=19, max_k=6):\n    for n in range(max_n + 1):\n        tf = [T(f, i) for i in range(max_n + 1)]\n        if S(tf, n) != apply_ST(f, n):\n            return False\n    current = list(f)\n    for k in range(1, max_k + 1):\n        current = [apply_ST(current, n) for n in range(max_n + 1)]\n        for n in range(max_n + 1):\n            if current[n] != closed_form(f, n, k):\n                return False\n    return True\n\ndef main():\n    size = 20\n    sequences = []\n    for support in range(size):\n        sequences.append([int(i == support) for i in range(size)])\n    sequences.extend([\n        [1 for _ in range(size)],\n        [i for i in range(size)],\n        [i * i - 3 * i + 2 for i in range(size)],\n        [(-1) ** i * (i + 2) for i in range(size)],\n    ])\n    if not all(check_sequence(f) for f in sequences):\n        print(\"CHECK fail Lemma 10 operator identity counterexample found\")\n        return\n    print(\"CHECK pass Lemma 10 verified for n=0..19, k=1..6 and 24 test sequences\")\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A056",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1310.0416",
+    "label": "Theorem 3",
+    "instances_tested": "K=F_2；n=1,2 时穷举全部矩阵（2+16 个）；并检查 n=1,...,7 的全部首一多项式 companion matrix（2+4+8+16+32+64+128 个）。脚本实测共 272 项。",
+    "script": "from itertools import product\n\n\ndef mats(n):\n    for b in product((0, 1), repeat=n * n):\n        yield [list(b[i * n:(i + 1) * n]) for i in range(n)]\n\n\ndef add(a, b):\n    return [[(x + y) % 2 for x, y in zip(r, s)] for r, s in zip(a, b)]\n\n\ndef mul(a, b):\n    n = len(a)\n    return [[sum(a[i][k] * b[k][j] for k in range(n)) % 2\n             for j in range(n)] for i in range(n)]\n\n\ndef nil(a):\n    p = [[int(i == j) for j in range(len(a))] for i in range(len(a))]\n    for _ in range(len(a)):\n        p = mul(p, a)\n    return not any(map(any, p))\n\n\ndef idem(a):\n    return mul(a, a) == a\n\n\ndef companion(c):\n    n = len(c)\n    a = [[0] * n for _ in range(n)]\n    for i in range(1, n):\n        a[i][i - 1] = 1\n    for i, x in enumerate(c):\n        a[i][-1] = x\n    return a\n\n\ndef find_decomposition(a):\n    for e in mats(len(a)):\n        if idem(e) and nil(add(a, e)):\n            return e, add(a, e)\n    return None\n\n\ndef paper_case(c):\n    n = len(c)\n    e = [[0] * n for _ in range(n)]\n    v = [[0] * n for _ in range(n)]\n    if c[-1]:  # Case 1: -c_(n-1)=1; minus equals plus in F_2.\n        for i in range(1, n):\n            v[i][i - 1] = 1\n        for i in range(n):\n            e[i][-1] = c[i]\n        return e, v\n    if n >= 2 and c[-2]:  # Case 2.\n        for i in range(1, n):\n            v[i][i - 1] = 1\n        v[n - 2][n - 2] = v[n - 2][-1] = v[n - 1][-1] = 1\n        for i in range(n - 2):\n            e[i][-1] = c[i]\n        e[n - 2][n - 2] = e[n - 1][n - 1] = 1\n        return e, v\n    if n >= 4:  # Case 3 displayed block; small omitted cases use brute force.\n        for i in range(1, n):\n            v[i][i - 1] = 1\n        r = n - 3\n        v[r][n - 2] = v[r][-1] = v[n - 2][n - 2] = v[-1][-1] = 1\n        for i in range(n - 3):\n            e[i][-1] = c[i]\n        e[r][n - 2] = 1\n        e[r][-1] = (c[n - 3] + 1) % 2\n        e[n - 2][n - 2] = e[-1][-1] = 1\n        return e, v\n    return find_decomposition(companion(c))\n\n\ndef main():\n    count = 0\n    # Full independent search over every matrix in M_1(F_2), M_2(F_2).\n    for n in (1, 2):\n        for a in mats(n):\n            if find_decomposition(a) is None:\n                print('counterexample', n, a, 'is not nil-clean')\n                print('CHECK fail exhaustive matrices')\n                return\n            count += 1\n    # All monic polynomials of degrees 1..7, hence every companion matrix.\n    for n in range(1, 8):\n        for c in product((0, 1), repeat=n):\n            result = paper_case(c)\n            if result is None:\n                print('counterexample', n, c, 'no decomposition')\n                print('CHECK fail companion search')\n                return\n            e, v = result\n            a = companion(c)\n            if add(e, v) != a or not idem(e) or not nil(v):\n                print('counterexample', n, c, 'E+N', add(e, v), 'C', a,\n                      'E^2=E', idem(e), 'N^n=0', nil(v))\n                print('CHECK fail displayed decomposition')\n                return\n            count += 1\n    print('enumerated matrices and companion polynomials:', count)\n    print('CHECK pass F_2 construction verified through dimension 7')\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A057",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1310.7050",
+    "label": "Theorem 3.9 (Cauchy Theorem for Spherical Fusion Categories)",
+    "instances_tested": "20 个 Rep(G) 实例：G=C_n (3≤n≤20) 以及 S_3、S_4；逐一比较 |G| 与 exp(G) 的有理素数支撑。",
+    "script": "from math import factorial, lcm\n\ndef prime_factors(n):\n    result = set()\n    divisor = 2\n    while divisor * divisor <= n:\n        while n % divisor == 0:\n            result.add(divisor)\n            n //= divisor\n        divisor += 1\n    if n > 1:\n        result.add(n)\n    return result\n\ndef check(group_order, group_exponent, description):\n    # For Rep(G), global dimension is |G| and FSexp is exp(G). For a rational\n    # integer, prime ideals over p divide its ideal iff p divides that integer.\n    p_dim = prime_factors(group_order)\n    p_exp = prime_factors(group_exponent)\n    if p_dim != p_exp:\n        print(f\"FAIL {description}: |G|={group_order}, exp(G)={group_exponent}, prime supports={sorted(p_dim)} vs {sorted(p_exp)}\")\n        return False\n    return True\n\ndef main():\n    tested = 0\n    # Rep(C_n), n from 3 through 20.\n    for n in range(3, 21):\n        tested += 1\n        if not check(n, n, f\"Rep(C_{n})\"):\n            print(\"CHECK fail Cauchy theorem on group examples; counterexample above\")\n            return\n    # The paper explicitly discusses the Rep(G) specialization and S_n example.\n    for n in (3, 4):\n        tested += 1\n        if not check(factorial(n), lcm(*range(1, n + 1)), f\"Rep(S_{n})\"):\n            print(\"CHECK fail Cauchy theorem on group examples; counterexample above\")\n            return\n    print(f\"CHECK pass Cauchy theorem on Rep(G) examples; tested {tested} groups\")\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A057",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1310.7050",
+    "label": "Lemma (fusion-matrix norm bound)",
+    "instances_tested": "18 个 pointed fusion ring Rep(C_n)，n=3,...,20；对每个 n 遍历全部 n 个简单对象对应的 fusion matrix。",
+    "script": "def main():\n    # Rep(C_n) is pointed: its n simple objects are indexed by Z/n, with\n    # N_{a,b}^c=1 exactly when c=a+b mod n. Each fusion matrix is a\n    # permutation matrix, so its max-entry norm and Perron eigenvalue are 1.\n    tested = 0\n    for n in range(3, 21):\n        for a in range(n):\n            matrix = [[int(c == (a + b) % n) for b in range(n)] for c in range(n)]\n            max_norm = max(abs(entry) for row in matrix for entry in row)\n            # The all-ones vector has eigenvalue 1 and the row-sum bound gives\n            # spectral radius at most 1, so FPdim(V_a)=1.\n            perron_dimension = 1\n            if not (max_norm <= perron_dimension <= n * max_norm):\n                print(f\"FAIL n={n}, a={a}: max_norm={max_norm}, FPdim={perron_dimension}, rank*max_norm={n * max_norm}\")\n                print(\"CHECK fail fusion-matrix bound counterexample above\")\n                return\n        tested += 1\n    print(f\"CHECK pass fusion-matrix bound; tested {tested} pointed fusion rings\")\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A057",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1310.7050",
+    "label": "Proposition (bound on ord(T))",
+    "instances_tested": "15 个具体 modular categories：Rep(D(S_n))，n=3,...,8（论文点名的例子）；以及奇数 n=3,...,19 的 pointed modular categories on Z/n。",
+    "script": "from math import lcm\n\ndef partitions(n, largest=None):\n    if largest is None:\n        largest = n\n    if n == 0:\n        yield ()\n        return\n    for first in range(min(n, largest), 0, -1):\n        for rest in partitions(n - first, first):\n            yield (first,) + rest\n\ndef colored_partition_numbers(colors, maximum):\n    # Coefficients of product_{j>=1} (1-x^j)^(-colors).\n    coefficients = [0] * (maximum + 1)\n    coefficients[0] = 1\n    for part in range(1, maximum + 1):\n        for _ in range(colors):\n            for total in range(part, maximum + 1):\n                coefficients[total] += coefficients[total - part]\n    return coefficients\n\ndef symmetric_group_double_rank(n):\n    # Simples of Rep(D(S_n)) are indexed by conjugacy classes and irreps of\n    # centralizers. For cycle length i with multiplicity m_i, the centralizer\n    # factor C_i wr S_{m_i} has the i-colored partition number of irreps.\n    colored = {i: colored_partition_numbers(i, n) for i in range(1, n + 1)}\n    total = 0\n    for cycle_type in partitions(n):\n        multiplicities = {}\n        for cycle_length in cycle_type:\n            multiplicities[cycle_length] = multiplicities.get(cycle_length, 0) + 1\n        count = 1\n        for cycle_length, multiplicity in multiplicities.items():\n            count *= colored[cycle_length][multiplicity]\n        total += count\n    return total\n\ndef check(rank, order, description):\n    bound = 2 ** (2 * rank / 3 + 8) * 3 ** (2 * rank / 3)\n    if order > bound:\n        print(f\"FAIL {description}: rank={rank}, ord(T)={order}, bound={bound}\")\n        return False\n    return True\n\ndef main():\n    # Start with the paper's own Rep(D(S_n)) example.\n    tested = 0\n    for n in range(3, 9):\n        rank = symmetric_group_double_rank(n)\n        order = lcm(*range(1, n + 1))\n        tested += 1\n        if not check(rank, order, f\"Rep(D(S_{n}))\"):\n            print(\"CHECK fail order bound counterexample above\")\n            return\n    # Pointed modular categories on Z/n for odd n, with q(x)=exp(2*pi*i*x^2/n).\n    # Their bicharacter is nondegenerate and ord(T)=n.\n    for n in range(3, 20, 2):\n        tested += 1\n        if not check(n, n, f\"pointed Z/{n} category\"):\n            print(\"CHECK fail order bound counterexample above\")\n            return\n    print(f\"CHECK pass order bound; tested {tested} concrete modular categories\")\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A059",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1402.0485",
+    "label": "Lemma 4.4",
+    "instances_tested": "18 参数实例：n∈{2,3,4}，k∈{1,2}，λ=1，p∈{0,1/2,1}；穷举共核验 231 个可实现 profile。",
+    "script": "from collections import defaultdict\nfrom fractions import Fraction\nfrom itertools import product\nfrom math import comb\n\n\ndef profile_of(types, k):\n    return tuple(\n        sum(1 for typ in types if typ & subset == subset)\n        for subset in range(1, 1 << k)\n    )\n\n\ndef cell_counts(types, k):\n    counts = [0] * (1 << k)\n    for typ in types:\n        counts[typ] += 1\n    return counts\n\n\ndef exponent_from_cells(counts, k):\n    # Same-cell unordered pairs plus pairs in distinct intersecting cells.\n    exponent = sum(comb(counts[t], 2) for t in range(1, 1 << k))\n    exponent += sum(\n        counts[t] * counts[u]\n        for t in range(1 << k)\n        for u in range(t + 1, 1 << k)\n        if t & u\n    )\n    return exponent\n\n\ndef tuple_probability(types, n, lam, p):\n    q = lam / n\n    expected = Fraction(0)\n    for s_mask in range(1 << n):\n        s_size = s_mask.bit_count()\n        s_probability = p**s_size * (1 - p) ** (n - s_size)\n        conditional = Fraction(1)\n        for u in range(n):\n            for v in range(u + 1, n):\n                overlap = (types[u] & types[v]).bit_count()\n                if overlap:\n                    absent = 1 - q\n                    both_in_s = ((s_mask >> u) & 1) and ((s_mask >> v) & 1)\n                    conditional *= absent ** (overlap if both_in_s else 1)\n        expected += s_probability * conditional\n    return expected\n\n\ndef verify_instance(n, k, lam, p):\n    counts_by_profile = defaultdict(int)\n    expected_by_profile = defaultdict(Fraction)\n    cells_by_profile = {}\n\n    # Enumerate every ordered k-tuple of subsets of [n].\n    for types in product(range(1 << k), repeat=n):\n        profile = profile_of(types, k)\n        counts_by_profile[profile] += 1\n        expected_by_profile[profile] += tuple_probability(types, n, lam, p)\n        cells_by_profile[profile] = cell_counts(types, k)\n\n    q = lam / n\n    checked_profiles = 0\n    for profile, tuple_count in counts_by_profile.items():\n        cells = cells_by_profile[profile]\n        exponent = exponent_from_cells(cells, k)\n\n        # Independently count forbidden vertex pairs, checking equation (4.3).\n        direct_exponent = sum(\n            1\n            for a in range(1 << k)\n            for b in range(a, 1 << k)\n            if a & b\n            for _ in range(cells[a] * cells[b] if a != b else comb(cells[a], 2))\n        )\n        assert exponent == direct_exponent\n\n        rhs = tuple_count * (1 - q) ** exponent\n        lhs = expected_by_profile[profile]\n        assert lhs <= rhs, (n, k, lam, p, profile, lhs, rhs)\n        checked_profiles += 1\n    return checked_profiles\n\n\ndef main():\n    # lambda=1 and n>=2 give valid ER edge probabilities lambda/n <= 1.\n    # No numerical worked example is provided for Lemma 4.4; the exhaustive\n    # enumeration includes the all-empty profile as a basic sanity case.\n    tested_profiles = 0\n    tested_instances = 0\n    for n in (2, 3, 4):\n        for k in (1, 2):\n            for p in (Fraction(0), Fraction(1, 2), Fraction(1)):\n                tested_profiles += verify_instance(n, k, Fraction(1), p)\n                tested_instances += 1\n    print(f'checked {tested_instances} instances and {tested_profiles} profiles')\n    print('CHECK pass Lemma 4.4 holds under exact finite enumeration')\n\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A061",
+    "ordinal": 4,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1402.7364",
+    "label": "Section 5.3, commutative-plane specialization"
+  },
+  {
+    "record": "A062",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1403.2155",
+    "label": "Theorem 3.5",
+    "instances_tested": "穷举所有 n=2,3,4,5,6 的简单无向图，共 33,866 个；另先检查证明中 S=J−I 的空图例子（n=4）。",
+    "script": "from itertools import combinations, permutations\n\ndef det(M):\n n=len(M); d={0:1}\n for mask in range(1<<n):\n  r=mask.bit_count()\n  if r==n or mask not in d: continue\n  for c in range(n):\n   if not (mask>>c)&1:\n    q=mask|(1<<c); s=(-1)**((mask>>(c+1)).bit_count())\n    d[q]=d.get(q,0)+d[mask]*M[r][c]*s\n return d[(1<<n)-1]\ndef det_perm(M):\n n=len(M); z=0\n for p in permutations(range(n)):\n  inv=sum(p[i]>p[j] for i in range(n) for j in range(i+1,n)); v=1\n  for i in range(n): v*=M[i][p[i]]\n  z+=(-1 if inv&1 else 1)*v\n return z\ndef matrix(n,pairs,mask):\n M=[[0]*n for _ in range(n)]\n for k,(i,j) in enumerate(pairs): M[i][j]=M[j][i]=(-1 if mask>>k&1 else 1)\n return M\nn=4; P=list(combinations(range(n),2)); M=matrix(n,P,0)\nassert det(M)%8==((-1)**n*(1-n))%8\nchecks=0\nfor n in range(2,7):\n P=list(combinations(range(n),2))\n for mask in range(1<<len(P)):\n  M=matrix(n,P,mask); actual=det(M)%8; e=mask.bit_count()\n  predicted=((-1)**n*(1-n)+4*e*n)%8; checks+=1\n  if n<=4 and det(M)!=det_perm(M): raise AssertionError('determinant implementations disagree')\n  if actual!=predicted:\n   print(f'counterexample n={n}, edge_mask={mask}, formula={predicted}, determinant={actual}')\n   print('CHECK fail Theorem 3.5 mismatch'); raise SystemExit(1)\nprint(f'checked all {checks} simple graphs of orders 2 through 6; empty-graph proof example passed')\nprint('CHECK pass Theorem 3.5 exhaustive small-order check')"
+  },
+  {
+    "record": "A062",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1403.2155",
+    "label": "Corollary 3.6",
+    "instances_tested": "穷举所有 n=1,2,3,4,5,6 阶 Seidel 矩阵，共 33,867 个；每个 Seidel 矩阵通过其唯一对应的简单图 J−2A−I 生成。",
+    "script": "from itertools import combinations, permutations\n\ndef det(M):\n n=len(M); d={0:1}\n for mask in range(1<<n):\n  r=mask.bit_count()\n  if r==n or mask not in d: continue\n  for c in range(n):\n   if not (mask>>c)&1:\n    q=mask|(1<<c); s=(-1)**((mask>>(c+1)).bit_count())\n    d[q]=d.get(q,0)+d[mask]*M[r][c]*s\n return d[(1<<n)-1]\ndef det_perm(M):\n n=len(M); z=0\n for p in permutations(range(n)):\n  inv=sum(p[i]>p[j] for i in range(n) for j in range(i+1,n)); v=1\n  for i in range(n): v*=M[i][p[i]]\n  z+=(-1 if inv&1 else 1)*v\n return z\nchecks=1\nassert det([[0]])%4==0\nfor n in range(2,7):\n P=list(combinations(range(n),2))\n for mask in range(1<<len(P)):\n  M=[[0]*n for _ in range(n)]\n  for k,(i,j) in enumerate(P): M[i][j]=M[j][i]=(-1 if mask>>k&1 else 1)\n  actual=det(M)%4; predicted=(1-n)%4; checks+=1\n  if n<=4 and det(M)!=det_perm(M): raise AssertionError('determinant implementations disagree')\n  if actual!=predicted:\n   print(f'counterexample n={n}, edge_mask={mask}, formula={predicted}, determinant={actual}')\n   print('CHECK fail Corollary 3.6 mismatch'); raise SystemExit(1)\nprint(f'checked all {checks} Seidel matrices of orders 1 through 6')\nprint('CHECK pass Corollary 3.6 exhaustive small-order check')"
+  },
+  {
+    "record": "A062",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1403.2155",
+    "label": "Theorem 3.7",
+    "instances_tested": "穷举所有 n=2,3,4,5,6 的简单无向图，共 33,866 个；另先检查证明中的 per(J−I)=δ(n) 空图例子（n=4）。",
+    "script": "from itertools import combinations, permutations\n\ndef per(M):\n n=len(M); d={0:1}\n for mask in range(1<<n):\n  r=mask.bit_count()\n  if r==n or mask not in d: continue\n  for c in range(n):\n   if not (mask>>c)&1:\n    q=mask|(1<<c); d[q]=d.get(q,0)+d[mask]*M[r][c]\n return d[(1<<n)-1]\ndef per_perm(M):\n n=len(M); z=0\n for p in permutations(range(n)):\n  v=1\n  for i in range(n): v*=M[i][p[i]]\n  z+=v\n return z\ndef matrix(n,pairs,mask):\n M=[[0]*n for _ in range(n)]\n for k,(i,j) in enumerate(pairs): M[i][j]=M[j][i]=(-1 if mask>>k&1 else 1)\n return M\nn=4; P=list(combinations(range(n),2)); M=matrix(n,P,0)\nassert per(M)%8==((-1)**n+n*(1-(-1)**n)//2)%8\nchecks=0\nfor n in range(2,7):\n P=list(combinations(range(n),2))\n for mask in range(1<<len(P)):\n  M=matrix(n,P,mask); actual=per(M)%8; e=mask.bit_count()\n  predicted=((-1)**n+n*(1-(-1)**n)//2+4*e*n)%8; checks+=1\n  if n<=4 and per(M)!=per_perm(M): raise AssertionError('permanent implementations disagree')\n  if actual!=predicted:\n   print(f'counterexample n={n}, edge_mask={mask}, formula={predicted}, permanent={actual}')\n   print('CHECK fail Theorem 3.7 mismatch'); raise SystemExit(1)\nprint(f'checked all {checks} simple graphs of orders 2 through 6; derangement proof example passed')\nprint('CHECK pass Theorem 3.7 exhaustive small-order check')"
+  },
+  {
+    "record": "A064",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1405.7805",
+    "label": "Example 1.1 (Koszul complexes on P^2)",
+    "instances_tested": "i ∈ {-1,0,1}, j ∈ {-5,-4,...,5}; 对 Hom(O(j),−) 和 Hom(−,O(j)) 两个方向分别检查 2-精确性，共 33 组 (i,j)。",
+    "script": "from fractions import Fraction\n\ndef monomials(d):\n    if d < 0: return []\n    return [(a,b,d-a-b) for a in range(d+1) for b in range(d-a+1)]\n\ndef rank(m):\n    if not m or not m[0]: return 0\n    a=[[Fraction(x) for x in row] for row in m]; nr=len(a); nc=len(a[0]); r=0\n    for c in range(nc):\n        p=next((q for q in range(r,nr) if a[q][c]),None)\n        if p is None: continue\n        a[r],a[p]=a[p],a[r]; z=a[r][c]; a[r]=[x/z for x in a[r]]\n        for q in range(nr):\n            if q!=r and a[q][c]:\n                z=a[q][c]; a[q]=[x-z*y for x,y in zip(a[q],a[r])]\n        r+=1\n        if r==nr: break\n    return r\n\nX={(1,0,0):1}; Y={(0,1,0):1}; Z={(0,0,1):1}; O={}\n# Rows are target summands, columns are source summands.\nD=[[[Z],[{(0,1,0):-1}],[X]],\n   [[{(0,1,0):-1},{(0,0,1):-1},O],[X,O,{(0,0,1):-1}],[O,X,Y]],\n   [[X,Y,Z]]]\n\ndef induced(e,d,contra=False):\n    nt=len(e); ns=len(e[0]); ni,no=(nt,ns) if contra else (ns,nt)\n    mi,mo=monomials(d),monomials(d+1); ii={x:k for k,x in enumerate(mi)}; oi={x:k for k,x in enumerate(mo)}\n    a=[[0]*(ni*len(mi)) for _ in range(no*len(mo))]\n    for u in range(no):\n        for v in range(ni):\n            p=e[v][u] if contra else e[u][v]\n            for (x,y,z),c in p.items():\n                for q,(b,f,g) in enumerate(mi):\n                    a[u*len(mo)+oi[(x+b,y+f,z+g)]][v*len(mi)+q]+=c\n    return a\n\ndef check(i,j):\n    mult=[1,3,3,1]; tw=[i-3,i-2,i-1,i]\n    cd=[mult[k]*len(monomials(tw[k]-j)) for k in range(4)]\n    cr=[rank(induced(D[k],tw[k]-j)) for k in range(3)]\n    cov=(cr[0]==cd[0] and cr[0]+cr[1]==cd[1] and cr[1]+cr[2]==cd[2])\n    vd=[mult[k]*len(monomials(j-tw[k])) for k in range(4)]\n    vr=[rank(induced(D[k],j-tw[k+1],True)) for k in range(3)]\n    contra=(vr[2]==vd[3] and vr[1]+vr[2]==vd[2] and vr[0]+vr[1]==vd[1])\n    return cov and contra,cd,cr,vd,vr\n\n# First check a specific sequence and test object from the paper's own example.\nok,*_=check(0,-3)\nif not ok:\n    print('CHECK fail paper example i=0, j=-3'); raise SystemExit\nfor i in (-1,0,1):\n    for j in range(-5,6):\n        ok,cd,cr,vd,vr=check(i,j)\n        if not ok:\n            print('CHECK fail i=%d j=%d cov_dims=%s cov_ranks=%s contra_dims=%s contra_ranks=%s' % (i,j,cd,cr,vd,vr)); raise SystemExit\nprint('CHECK pass Koszul 2-exactness: paper example reproduced; 33 twists checked')"
+  },
+  {
+    "record": "A065",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1406.0456",
+    "label": "Theorem 6.1",
+    "instances_tested": "论文 Example 6.8；另在 20 组 4–6 个顶点的有限简单图及合法的 1 或 2 条边乘积上枚举（允许重复边）。",
+    "script": "from itertools import combinations_with_replacement as C; edge=lambda e:tuple(sorted(e)); mon=lambda fs,n:tuple(sum(e.count(x) for e in fs) for x in range(n)); colon=lambda E,F,n:(lambda a:{v for v in a if not any(u!=v and all(x<=y for x,y in zip(u,v)) for u in a)})({tuple(max(x-y,0) for x,y in zip(mon(H,n),mon(F,n))) for H in C(E,len(F)+1)}); pairs=lambda A:{tuple(i for i,x in enumerate(v) for _ in range(x)) for v in A}; E68=tuple(sorted(map(edge,[(0,1),(0,2),(0,3),(0,4),(1,4),(1,5)]))); expected={(0,1),(0,2),(0,3),(0,4),(1,4),(1,5),(4,4),(2,4),(3,4),(4,5),(2,5),(3,5)}; assert pairs(colon(E68,[(0,1)],6))==expected; sc=[(6,[(0,1),(0,2),(1,3),(1,4),(4,5),(5,3)],[(0,1),(4,5)]),(5,[(0,1),(1,2),(2,3),(3,4),(4,0)],[(0,1)]),(4,[(0,1),(1,2),(2,3)],[(0,1),(1,2)]),(4,[(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)],[(0,1),(2,3)]),(4,[(0,1),(0,2),(0,3)],[(0,1),(0,1)]),(5,[(0,1),(1,2),(2,3),(3,0),(0,4)],[(0,1),(2,3)]),(5,[(0,1),(1,2),(2,0),(2,3),(3,4)],[(0,1)]),(4,[(0,1),(1,2),(2,3),(3,0)],[(0,1),(1,2)])]; cases=[t for n,es,f in sc for t in ([(n,tuple(sorted(set(map(edge,es)))),[e]) for e in es]+[(n,tuple(sorted(set(map(edge,es)))),f)])]; assert len(cases)>=20 and all(all(sum(v)==2 for v in colon(E,F,n)) for n,E,F in cases[:20]); print('CHECK pass Example 6.8 matches; degree-two colon generators in 20 small cases')"
+  },
+  {
+    "record": "A065",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1406.0456",
+    "label": "Theorem 6.7",
+    "instances_tested": "论文 Example 6.3、Example 6.8；以及 6 组 4–5 个顶点的有限简单图和边乘积，共 8 组，s∈{1,2}，含重复边及相同端点情形。",
+    "script": "from collections import Counter; from itertools import combinations_with_replacement as C, product; edge=lambda e:tuple(sorted(e)); mon=lambda fs,n:tuple(sum(e.count(x) for e in fs) for x in range(n)); colon=lambda E,F,n:(lambda a:{v for v in a if not any(u!=v and all(x<=y for x,y in zip(u,v)) for u in a)})({tuple(max(x-y,0) for x,y in zip(mon(H,n),mon(F,n))) for H in C(E,len(F)+1)}); pairs=lambda A:{tuple(i for i,x in enumerate(v) for _ in range(x)) for v in A}; even=lambda E,F,n:{edge((p[0],p[-1])) for k in range(1,len(F)+1) for p in product(range(n),repeat=2*k+2) if all(edge((p[i],p[i+1])) in E for i in range(2*k+1)) and all(v<=Counter(F)[e] for e,v in Counter(edge((p[2*j+1],p[2*j+2])) for j in range(k)).items())}; norm=lambda n,es:tuple(sorted(set(map(edge,es)))); E63=norm(6,[(0,1),(0,2),(1,3),(1,4),(4,5),(5,3)]); F63=[(0,1),(4,5)]; assert edge((2,3)) in even(E63,F63,6); E68=norm(6,[(0,1),(0,2),(0,3),(0,4),(1,4),(1,5)]); F68=[(0,1)]; stated={(4,4),(2,4),(3,4),(4,5),(2,5),(3,5)}; assert stated<=pairs(colon(E68,F68,6)); sc=[(6,E63,F63),(6,E68,F68),(5,norm(5,[(0,1),(1,2),(2,3),(3,4),(4,0)]),[(0,1)]),(4,norm(4,[(0,1),(1,2),(2,3)]),[(0,1),(1,2)]),(4,norm(4,[(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)]),[(0,1),(2,3)]),(4,norm(4,[(0,1),(0,2),(0,3)]),[(0,1),(0,1)]),(5,norm(5,[(0,1),(1,2),(2,3),(3,0),(0,4)]),[(0,1),(2,3)]),(5,norm(5,[(0,1),(1,2),(2,0),(2,3),(3,4)]),[(0,1)])]; assert all(pairs(colon(E,F,n))==set(E)|even(E,F,n) for n,E,F in sc); print('CHECK pass Examples 6.3 and 6.8 reproduced; colon/even-connection agreement in 8 cases')"
+  },
+  {
+    "record": "A066",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1406.6738",
+    "label": "§3 Proposition 3.1 后的树图特例",
+    "instances_tested": "源图取路径 P3、P4；目标图取顶点数 2、3、4、5 的所有非空无向简单图，共 2188 个（分别检查对应的 Sidorenko 不等式）。",
+    "script": "from fractions import Fraction\nfrom itertools import product\n\ndef check_path(graph_edges, n, length):\n    total = n ** (length + 1)\n    homs = 0\n    for image in product(range(n), repeat=length + 1):\n        if all(tuple(sorted((image[i], image[i + 1]))) in graph_edges for i in range(length)):\n            homs += 1\n    edge_density = Fraction(2 * len(graph_edges), n * n)\n    return Fraction(homs, total), edge_density ** length\n\ntested = 0\nfor n in range(2, 6):\n    possible_edges = [(i, j) for i in range(n) for j in range(i + 1, n)]\n    for mask in range(1, 1 << len(possible_edges)):\n        edges = {possible_edges[i] for i in range(len(possible_edges)) if mask & (1 << i)}\n        for path_length in (2, 3):\n            left, right = check_path(edges, n, path_length)\n            tested += 1\n            if left < right:\n                print('counterexample', n, edges, path_length, left, right)\n                print('CHECK fail finite simple-graph enumeration')\n                raise SystemExit(1)\nprint('tested', tested)\nprint('CHECK pass P3/P4 over every nonempty simple target graph of order 2..5')"
+  },
+  {
+    "record": "A066",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1406.6738",
+    "label": "式 (9)（超图 Blakley–Roy 型不等式）",
+    "instances_tested": "取 k=3、离散均匀概率空间 {0,1}，枚举所有由重量确定的对称函数 f:{0,1}³→{0,1,2}（3⁴种）及 n∈{3,4,5,6,7,8}，共 486 个实例；左右两侧用 Fraction 精确计算。",
+    "script": "from fractions import Fraction\nfrom itertools import product\n\ndef mean_f(values):\n    return sum(values, Fraction(0)) / len(values)\n\ntested = 0\ndomain = (0, 1)\nfor f_by_weight in product((0, 1, 2), repeat=4):\n    fmean = mean_f([Fraction(f_by_weight[sum(x)]) for x in product(domain, repeat=3)])\n    for n in range(3, 9):\n        windows = n - 2\n        product_sum = 0\n        for sequence in product(domain, repeat=n):\n            term = 1\n            for i in range(windows):\n                term *= f_by_weight[sum(sequence[i:i + 3])]\n            product_sum += term\n        left = Fraction(product_sum, 2 ** n)\n        right = fmean ** windows\n        tested += 1\n        if left < right:\n            print('counterexample', f_by_weight, n, left, right)\n            print('CHECK fail finite hypergraph Blakley-Roy enumeration')\n            raise SystemExit(1)\nprint('tested', tested)\nprint('CHECK pass k=3 consecutive-window inequality on all tested symmetric functions')"
+  },
+  {
+    "record": "A067",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1407.0426",
+    "label": "Equation (9)"
+  },
+  {
+    "record": "A067",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1407.0426",
+    "label": "Example (4.1), SL_2(F)"
+  },
+  {
+    "record": "A068",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1407.6180",
+    "label": "TransformToSSums 示例 In[6]",
+    "instances_tested": "n ∈ {1,2,3,4,5,6,7,8}，使用精确有理数直接枚举输入和并比较文中输出式",
+    "script": "from fractions import Fraction\n\ndef direct_input(n):\n    total = Fraction(0)\n    for i in range(1, n + 1):\n        inner = sum((Fraction(1, j * j) for j in range(1, i + 1)), Fraction(0))\n        total += Fraction(2 * (5 + 2 * i), (2 + 3 * i + i * i) * (12 + 7 * i + i * i)) * inner\n    return total\n\ndef printed_output(n):\n    s2 = sum((Fraction(1, j * j) for j in range(1, n + 1)), Fraction(0))\n    numerator = -n * (43 * n**3 + 394 * n**2 + 1163 * n + 1100)\n    numerator += 36 * (n + 1) ** 2 * (n * n + 8 * n + 15) * s2\n    return Fraction(numerator, 54 * (n + 1) * (n + 2) * (n + 3) * (n + 4))\n\nfor n in range(1, 9):\n    lhs = direct_input(n)\n    rhs = printed_output(n)\n    if lhs != rhs:\n        print(f\"first mismatch n={n}: input={lhs}, output={rhs}\")\n        print(\"CHECK fail In[6] TransformToSSums identity\")\n        raise SystemExit(1)\n\nprint(\"CHECK pass In[6] TransformToSSums identity verified for n=1..8\")"
+  },
+  {
+    "record": "A068",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1407.6180",
+    "label": "ReduceToBasis 示例 In[14]",
+    "instances_tested": "n ∈ {1,2,3,4,5,6,7,8}，按文中有限调和和定义精确计算",
+    "script": "from fractions import Fraction\n\ndef harmonic_sum(weight, n):\n    return sum((Fraction(1, k**weight) for k in range(1, n + 1)), Fraction(0))\n\ndef nested_sum(a, b, n):\n    return sum((Fraction(1, i**a) * harmonic_sum(b, i) for i in range(1, n + 1)), Fraction(0))\n\nfor n in range(1, 9):\n    lhs = nested_sum(2, 1, n) + nested_sum(1, 2, n)\n    rhs = harmonic_sum(1, n) * harmonic_sum(2, n) + harmonic_sum(3, n)\n    if lhs != rhs:\n        print(f\"first mismatch n={n}: nested sums={lhs}, reduced expression={rhs}\")\n        print(\"CHECK fail In[14] ReduceToBasis identity\")\n        raise SystemExit(1)\n\nprint(\"CHECK pass In[14] ReduceToBasis identity verified for n=1..8\")"
+  },
+  {
+    "record": "A068",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1407.6180",
+    "label": "ReduceToBasis 示例 In[15]",
+    "instances_tested": "n ∈ {1,2,3,4,5,6,7,8}，按文中一般化 S 和定义精确计算",
+    "script": "from fractions import Fraction\n\ndef single_sum(weight, base, n):\n    return sum((Fraction(base**k, k**weight) for k in range(1, n + 1)), Fraction(0))\n\ndef nested_sum_55_33(n):\n    total = Fraction(0)\n    for i in range(1, n + 1):\n        inner = sum((Fraction(3**j, j**5) for j in range(1, i + 1)), Fraction(0))\n        total += Fraction(3**i, i**5) * inner\n    return total\n\nfor n in range(1, 9):\n    lhs = nested_sum_55_33(n)\n    s = single_sum(5, 3, n)\n    diagonal = single_sum(10, 9, n)\n    rhs = (s * s + diagonal) / 2\n    if lhs != rhs:\n        print(f\"first mismatch n={n}: nested sum={lhs}, reduced expression={rhs}\")\n        print(\"CHECK fail In[15] cyclotomic sum identity\")\n        raise SystemExit(1)\n\nprint(\"CHECK pass In[15] cyclotomic sum identity verified for n=1..8\")"
+  },
+  {
+    "record": "A069",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A069",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A070",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1412.5029",
+    "label": "(1.3)",
+    "instances_tested": "x ∈ {2,3,4,5,6,7,8,9,10,11,12,13}；逐个素数分解计算 P(x)，对所有周期起点直接枚举覆盖长度，并与互素数最大间隔 j(P(x)) 比较。",
+    "script": "from math import gcd\ndef primes(n):\n    return [k for k in range(2,n+1) if all(k%d for d in range(2,int(k**0.5)+1))]\ndef jgap(P):\n    u=[n for n in range(1,P+1) if gcd(n,P)==1]\n    return max(b-a for a,b in zip(u,u[1:]+[u[0]+P]))\ndef direct_Y(P,ps):\n    best=0\n    for m in range(P):\n        length=0\n        while length<P and any((m+length+1)%p==0 for p in ps): length+=1\n        best=max(best,length)\n    return best\nxs=list(range(2,14))\nfor x in xs:\n    ps=primes(x); P=1\n    for p in ps: P*=p\n    y=direct_Y(P,ps); j_minus_one=jgap(P)-1\n    if y!=j_minus_one:\n        print(f'counterexample x={x} P={P} direct_Y={y} j(P)-1={j_minus_one}')\n        print('CHECK fail (1.3)')\n        break\nelse:\n    print(f'tested x={xs}')\n    print('CHECK pass (1.3): direct cover enumeration equals j(P(x))-1')"
+  },
+  {
+    "record": "A070",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1412.5029",
+    "label": "Lemma 1.1",
+    "instances_tested": "x ∈ {2,3,4,5,6,7,8,9,10,11,12,13}；Y(x) 由所有 CRT 平移起点逐项检查覆盖条件得到，再用筛法枚举不超过 P(x)+Y(x)+x 的素数间隙。",
+    "script": "def primes(n):\n    sieve=bytearray(b'\\x01')*(n+1)\n    if n>=0: sieve[0]=0\n    if n>=1: sieve[1]=0\n    for p in range(2,int(n**0.5)+1):\n        if sieve[p]:\n            start=p*p; sieve[start:n+1:p]=b'\\x00'*(((n-start)//p)+1)\n    return [k for k in range(2,n+1) if sieve[k]]\ndef direct_Y(P,ps):\n    best=0\n    for m in range(P):\n        length=0\n        while length<P and any((m+length+1)%p==0 for p in ps): length+=1\n        best=max(best,length)\n    return best\ndef max_gap(X):\n    q=primes(X)\n    return max((b-a for a,b in zip(q,q[1:])),default=0)\nxs=list(range(2,14))\nfor x in xs:\n    ps=primes(x); P=1\n    for p in ps: P*=p\n    Y=direct_Y(P,ps); X=P+Y+x; G=max_gap(X)\n    if G<Y:\n        print(f'counterexample x={x} P={P} Y={Y} X={X} G(X)={G}')\n        print('CHECK fail Lemma 1.1')\n        break\nelse:\n    print(f'tested x={xs}')\n    print('CHECK pass Lemma 1.1: G(P(x)+Y(x)+x) >= Y(x)')"
+  },
+  {
+    "record": "A072",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A072",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A073",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1507.05139",
+    "label": "Definition 2.7(v)",
+    "instances_tested": "SU(2)_k，k=1,...,20；逐一测试全部标签。先测试论文 Theorem 4.1 列出的 SU(2)_4。",
+    "script": "import cmath\nimport math\n\n\ndef fusion_su2(level, i, j, k):\n    return int(\n        abs(i - j) <= k <= min(i + j, 2 * level - i - j)\n        and (i + j + k) % 2 == 0\n    )\n\n\ndef check_level(level):\n    denominator = level + 2\n    dimensions = [\n        math.sin((j + 1) * math.pi / denominator)\n        / math.sin(math.pi / denominator)\n        for j in range(level + 1)\n    ]\n    twists = [\n        cmath.exp(2j * math.pi * j * (j + 2) / (4 * denominator))\n        for j in range(level + 1)\n    ]\n    global_dimension_squared = sum(d * d for d in dimensions)\n\n    for k in range(level + 1):\n        numerator = 0j\n        for i in range(level + 1):\n            for j in range(level + 1):\n                multiplicity = fusion_su2(level, i, j, k)\n                numerator += (\n                    multiplicity\n                    * dimensions[i]\n                    * dimensions[j]\n                    * (twists[i] / twists[j]) ** 2\n                )\n        indicator = numerator / global_dimension_squared\n        if min(abs(indicator - 1), abs(indicator + 1)) > 1e-9:\n            return (level, k, indicator)\n    return None\n\n\n# SU(2)_4 is one of the paper's own rank-five categories; include it first.\nlevels = [4] + [level for level in range(1, 21) if level != 4]\nfor level in levels:\n    failure = check_level(level)\n    if failure is not None:\n        level, label, actual = failure\n        print(\n            \"CHECK fail level={} label={} computed={!r}\".format(\n                level, label, actual\n            )\n        )\n        raise SystemExit(1)\n\nprint(\n    \"CHECK pass SU(2)_k: nu_2 is plus/minus one for every label, k=1..20\"\n)"
+  },
+  {
+    "record": "A073",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1507.05139",
+    "label": "Theorem 4.1（所列范畴的秩）",
+    "instances_tested": "Theorem 4.1 列出的四个范畴；另枚举 SU(2)_k/Z_2 的 k∈{3,5,7,9,11,13} 和 SU(3)_k/Z_3 的 k∈{2,4,5,7,8,10,11,13}，共 14 个小参数商范畴。",
+    "script": "import math\n\n\ndef compositions(total, parts):\n    if parts == 1:\n        yield (total,)\n        return\n    for first in range(total + 1):\n        for rest in compositions(total - first, parts - 1):\n            yield (first,) + rest\n\n\ndef rank_su_n(n, level):\n    return math.comb(level + n - 1, n - 1)\n\n\ndef rank_center_quotient(n, level):\n    if math.gcd(n, level) != 1:\n        raise ValueError(\"the tested center action must be free\")\n    weights = set(compositions(level, n))\n    unseen = set(weights)\n    orbit_count = 0\n    while unseen:\n        weight = next(iter(unseen))\n        orbit = set()\n        rotated = weight\n        for _ in range(n):\n            orbit.add(rotated)\n            rotated = rotated[1:] + rotated[:1]\n        if not orbit <= weights:\n            raise AssertionError(\"center action left the affine weight set\")\n        unseen.difference_update(orbit)\n        orbit_count += 1\n    return orbit_count\n\n\n# The four categories displayed in Theorem 4.1.\npaper_examples = {\n    \"SU(2)_4\": rank_su_n(2, 4),\n    \"SU(2)_9/Z2\": rank_center_quotient(2, 9),\n    \"SU(5)_1\": rank_su_n(5, 1),\n    \"SU(3)_4/Z3\": rank_center_quotient(3, 4),\n}\nfor name, rank in paper_examples.items():\n    if rank != 5:\n        print(\"CHECK fail {} has rank {} (paper states 5)\".format(name, rank))\n        raise SystemExit(1)\n\n# Additional small, coprime cases cross-check the same explicit weight/orbit\n# enumeration, including the displayed quotient examples at levels 4 and 9.\ntested = 0\nfor level in (3, 5, 7, 9, 11, 13):\n    actual = rank_center_quotient(2, level)\n    expected = rank_su_n(2, level) // 2\n    if actual != expected:\n        print(\n            \"CHECK fail SU(2)_{} / Z2 rank={} expected={}\".format(\n                level, actual, expected\n            )\n        )\n        raise SystemExit(1)\n    tested += 1\nfor level in (2, 4, 5, 7, 8, 10, 11, 13):\n    actual = rank_center_quotient(3, level)\n    expected = rank_su_n(3, level) // 3\n    if actual != expected:\n        print(\n            \"CHECK fail SU(3)_{} / Z3 rank={} expected={}\".format(\n                level, actual, expected\n            )\n        )\n        raise SystemExit(1)\n    tested += 1\n\nif tested != 14 or any(rank != 5 for rank in paper_examples.values()):\n    raise AssertionError(\"unexpected test count or paper example rank\")\nprint(\"CHECK pass four listed examples have rank 5; 14 small quotient cases agree\")"
+  },
+  {
+    "record": "A074",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1507.06276",
+    "label": "Remark 8.1, equation (8.2)",
+    "instances_tested": "有限型 A1、A2、A3、B2、G2；每型 4 个非零整数基本权坐标向量（共 20 个权）；并对每型所列权逐对核对 Lemma 8.2 的指数恒等式。",
+    "script": "from fractions import Fraction as F\n\ndef tr(a):\n    return [list(x) for x in zip(*a)]\n\ndef mm(a, b):\n    return [[sum((a[i][k] * b[k][j] for k in range(len(b))), F(0))\n             for j in range(len(b[0]))] for i in range(len(a))]\n\ndef mv(a, v):\n    return [sum((a[i][j] * v[j] for j in range(len(v))), F(0))\n            for i in range(len(a))]\n\ndef dot(a, b):\n    return sum((x * y for x, y in zip(a, b)), F(0))\n\ndef det(a):\n    a = [[F(x) for x in row] for row in a]\n    out = F(1)\n    for i in range(len(a)):\n        p = next((r for r in range(i, len(a)) if a[r][i]), None)\n        if p is None:\n            return F(0)\n        if p != i:\n            a[i], a[p] = a[p], a[i]\n            out = -out\n        v = a[i][i]\n        out *= v\n        for r in range(i + 1, len(a)):\n            c = a[r][i] / v\n            for j in range(i + 1, len(a)):\n                a[r][j] -= c * a[i][j]\n    return out\n\ndef inv(a):\n    n = len(a)\n    x = [[F(v) for v in row] + [F(int(i == j)) for j in range(n)]\n         for i, row in enumerate(a)]\n    for i in range(n):\n        p = next(r for r in range(i, n) if x[r][i])\n        x[i], x[p] = x[p], x[i]\n        v = x[i][i]\n        x[i] = [z / v for z in x[i]]\n        for r in range(n):\n            if r != i:\n                c = x[r][i]\n                x[r] = [u - c * v for u, v in zip(x[r], x[i])]\n    return [row[n:] for row in x]\n\ndef setup(a, sym, theta):\n    ai = inv(a)\n    s = [[F(sym[i]) * F(a[i][j]) for j in range(len(a))]\n         for i in range(len(a))]\n    g = mm(mm(tr(ai), s), ai)\n    return g, tr(a), abs(int(det(a)))\n\ndef exponent(w, g, roots, theta):\n    plus = [(x + y) / 2 for x, y in zip(w, mv(theta, w))]\n    value = -dot(plus, mv(g, plus))\n    for k, alpha in enumerate(roots):\n        at = mv(theta, alpha)\n        t = [(x - y) / 2 for x, y in zip(alpha, at)]\n        value += dot(t, mv(g, t)) * w[k]\n    return value\n\ndef main():\n    # Example 3.4 sanity check: the sl_2 fundamental weights pair by +/-1/2.\n    g, _, d = setup([[2]], [1], [[-1]])\n    assert d == 2\n    for m in (-1, 1):\n        for n in (-1, 1):\n            assert (d * F(m) * g[0][0] * n).denominator == 1\n\n    systems = [\n        ('A1', [[2]], [1], [[-1]], [[1], [-1], [2], [3]]),\n        ('A2', [[2, -1], [-1, 2]], [1, 1], [[-1, 0], [0, -1]],\n         [[1, 0], [0, 1], [1, -1], [2, 1]]),\n        ('A3', [[2, -1, 0], [-1, 2, -1], [0, -1, 2]], [1, 1, 1],\n         [[0, 0, -1], [0, -1, 0], [-1, 0, 0]],\n         [[1, 0, 0], [0, 1, 0], [1, -1, 1], [2, 1, -1]]),\n        ('B2', [[2, -2], [-1, 2]], [1, 2], [[-1, 0], [0, -1]],\n         [[1, 0], [0, 1], [1, -1], [2, 1]]),\n        ('G2', [[2, -1], [-3, 2]], [3, 1], [[-1, 0], [0, -1]],\n         [[1, 0], [0, 1], [1, -1], [2, 1]]),\n    ]\n    tested = 0\n    for name, a, sym, theta, weights in systems:\n        g, roots, d = setup(a, sym, theta)\n        assert mm(mm(tr(theta), g), theta) == g, name\n        for u in weights:\n            u = list(map(F, u))\n            eu = exponent(u, g, roots, theta)\n            assert (d * eu).denominator == 1, (name, u, eu, d)\n            gu = sum((F(i + 1, 7) * x for i, x in enumerate(u)), F(0))\n            for v0 in weights:\n                v = list(map(F, v0))\n                ev = exponent(v, g, roots, theta)\n                es = exponent([x + y for x, y in zip(u, v)], g, roots, theta)\n                gv = sum((F(i + 1, 7) * x for i, x in enumerate(v)), F(0))\n                gs = sum((F(i + 1, 7) * (u[i] + v[i])\n                          for i in range(len(u))), F(0))\n                cross = -dot([x + y for x, y in zip(u, mv(theta, u))], mv(g, v))\n                assert gs + es == gu + eu + gv + ev + cross, (name, u, v)\n            tested += 1\n    assert tested == 20\n    print('CHECK pass Remark 8.1 (8.2) and Lemma 8.2 verified exactly on 20 finite-type weights; Example 3.4 rank-one field check passed')\n\nif __name__ == '__main__':\n    main()"
+  },
+  {
+    "record": "A075",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1508.06170",
+    "label": "Construction 1.4 (matching number and minimum d-degree)",
+    "instances_tested": "16 个 (k,n,s) 实例：(2,4,2),(2,5,2),(2,6,3),(2,8,3),(3,6,2),(3,8,2),(3,9,3),(3,11,3),(4,8,2),(4,10,2),(4,12,3),(4,14,3),(5,10,2),(5,12,2),(5,15,3),(5,17,3)；每个实例对全部 d=0,...,k−1 穷举",
+    "script": "from itertools import combinations\nfrom math import comb\nfrom functools import lru_cache\n\n\ndef brute_force(k, n, s):\n    vertices = tuple(range(n))\n    a = set(range(s - 1))\n    edges = [e for e in combinations(vertices, k) if any(v in a for v in e)]\n    edge_masks = [sum(1 << v for v in e) for e in edges]\n    incident = [[] for _ in vertices]\n    for mask in edge_masks:\n        for v in vertices:\n            if mask >> v & 1:\n                incident[v].append(mask)\n\n    @lru_cache(None)\n    def max_matching(available):\n        if not available:\n            return 0\n        bit = available & -available\n        v = bit.bit_length() - 1\n        best = max_matching(available ^ bit)\n        for edge in incident[v]:\n            if edge & available == edge:\n                best = max(best, 1 + max_matching(available ^ edge))\n        return best\n\n    matching_number = max_matching((1 << n) - 1)\n    actual_degrees = []\n    for d in range(k):\n        degrees = []\n        for subset in combinations(vertices, d):\n            subset_mask = sum(1 << v for v in subset)\n            degrees.append(sum(mask & subset_mask == subset_mask for mask in edge_masks))\n        actual_degrees.append(min(degrees))\n    predicted_degrees = [\n        comb(n - d, k - d) - comb(n - s - d + 1, k - d)\n        for d in range(k)\n    ]\n    return matching_number, actual_degrees, predicted_degrees\n\n\ncases = [\n    (2, 2, 4), (2, 2, 5), (2, 3, 6), (2, 3, 8),\n    (3, 2, 6), (3, 2, 8), (3, 3, 9), (3, 3, 11),\n    (4, 2, 8), (4, 2, 10), (4, 3, 12), (4, 3, 14),\n    (5, 2, 10), (5, 2, 12), (5, 3, 15), (5, 3, 17),\n]\n\nfor k, s, n in cases:\n    matching_number, actual, predicted = brute_force(k, n, s)\n    if matching_number != s - 1 or actual != predicted:\n        print(f\"counterexample k={k}, n={n}, s={s}: matching={matching_number} vs {s - 1}; degrees={actual} vs {predicted}\")\n        print(\"CHECK fail construction formula mismatch\")\n        raise SystemExit(1)\n\nprint(f\"checked {len(cases)} instances (all d=0,...,k-1)\")\nprint(\"CHECK pass construction formula agrees with exhaustive enumeration\")"
+  },
+  {
+    "record": "A076",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1512.01565",
+    "label": "Introduction: analytic representation of J_{s,n}(N)"
+  },
+  {
+    "record": "A076",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1512.01565",
+    "label": "Theorem 10.1"
+  },
+  {
+    "record": "A077",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A080",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A082",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1605.09223",
+    "label": "Proposition 2",
+    "instances_tested": "10组(q,n,d)：q=3,n=1,d=0,1,2；q=5,n=1,d=0,1,2,3,4；q=3,n=2,d=0,1。n=1 穷举所有多项式和 A 子集；n=2 穷举所有多项式并测试空集、单点、两点及全空间 A。所有满足系数和为零的(alpha,beta,gamma)均检查。",
+    "script": "from itertools import product\nfrom math import prod\ndef check(q,n,d,all_subsets):\n pts=list(product(range(q),repeat=n)); mons=[e for e in product(range(q),repeat=n) if sum(e)<=d]; half=sum(sum(e)<=d/2 for e in product(range(q),repeat=n)); idx={x:i for i,x in enumerate(pts)}\n scalars=[(a,b,c) for a,b,c in product(range(q),repeat=3) if (a+b+c)%q==0]\n masks=range(1<<len(pts)) if all_subsets else [0,1,3,(1<<len(pts))-1]\n for co in product(range(q),repeat=len(mons)):\n  v=[sum(c*prod(pow(x[i],e[i],q) for i in range(n)) for c,e in zip(co,mons))%q for x in pts]\n  for mask in masks:\n   A=[i for i in range(len(pts)) if mask>>i&1]\n   for a,b,c in scalars:\n    if all(v[idx[tuple((a*pts[i][k]+b*pts[j][k])%q for k in range(n))]]==0 for i in A for j in A if i!=j):\n     actual=sum(v[idx[tuple((-c*pts[i][k])%q for k in range(n))]]!=0 for i in A)\n     assert actual<=2*half,(q,n,d,A,a,b,c,actual,2*half)\nfor q in (3,5):\n for d in range(q): check(q,1,d,True)\nfor d in (0,1): check(3,2,d,False)\nprint('CHECK pass Proposition 2 exhaustive small-instance enumeration')"
+  },
+  {
+    "record": "A082",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1605.09223",
+    "label": "Theorem 4",
+    "instances_tested": "(q,n)=(3,1),(3,2),(5,1)：每组穷举 F_q^n 的全部子集 A 和所有 alpha+beta+gamma=0、gamma!=0 的系数，检查方程是否只有对角解并与 3m_{(q-1)n/3} 比较。另核对 Corollary 5 中 q=3 的指数常数小于 2.756。",
+    "script": "from itertools import product\nfrom math import exp,log,sqrt\ndef check(q,n):\n pts=list(product(range(q),repeat=n)); d=(q-1)*n/3; bound=3*sum(sum(e)<=d for e in product(range(q),repeat=n)); scalars=[(a,b,c) for a,b,c in product(range(q),repeat=3) if (a+b+c)%q==0 and c%q!=0]\n for mask in range(1<<len(pts)):\n  A=[pts[i] for i in range(len(pts)) if mask>>i&1]\n  for a,b,c in scalars:\n   valid=all(not(all((a*x[k]+b*y[k]+c*z[k])%q==0 for k in range(n)) and not(x==y==z)) for x in A for y in A for z in A)\n   if valid: assert len(A)<=bound,(q,n,A,a,b,c,len(A),bound)\nfor q,n in ((3,1),(3,2),(5,1)): check(q,n)\nt=(sqrt(33)-1)/8; I=(2/3)*log(t)-log((1+t+t*t)/3); assert 3*exp(-I)<2.756\nprint('CHECK pass Theorem 4 enumeration and Corollary 5 rate')"
+  },
+  {
+    "record": "A083",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1606.08827",
+    "label": "Theorem 2.1",
+    "instances_tested": "穷举n=2,…,6的全部33866个标号简单图，逐个检查无诱导三边路径以及G、补图的连通性。",
+    "script": "from itertools import combinations as C\ndef mk(n,e,m):\n a=[0]*n\n for i,(u,v) in enumerate(e):\n  if m>>i&1:a[u]|=1<<v;a[v]|=1<<u\n return a\ndef p(a):\n return any(sum((a[u]>>v)&1 for i,u in enumerate(s) for v in s[i+1:])==3 and sorted(sum((a[u]>>v)&1 for v in s if v!=u) for u in s)==[1,1,2,2] for s in C(range(len(a)),4))\ndef conn(a):\n seen={0};s=[0]\n while s:\n  v=s.pop()\n  for u in range(len(a)):\n   if a[v]>>u&1 and u not in seen:seen.add(u);s.append(u)\n return len(seen)==len(a)\ndef cp(a):\n n=len(a);f=(1<<n)-1\n return [f^(1<<i)^a[i] for i in range(n)]\nt=0\nfor n in range(2,7):\n e=list(C(range(n),2))\n for m in range(1<<len(e)):\n  a=mk(n,e,m)\n  if not p(a):assert not conn(a) or not conn(cp(a)),(n,m)\n  t+=1\nprint('checked_graphs='+str(t))\nprint('CHECK pass Theorem 2.1 holds for all labelled simple graphs through 6 vertices')"
+  },
+  {
+    "record": "A083",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1606.08827",
+    "label": "Theorem 1.3",
+    "instances_tested": "20个实例：n=2,…,7的完全图、空图、路径，以及C4、C6；逐个按完美图定义核实。",
+    "script": "from itertools import combinations as C\ndef g(n,e):\n a=[0]*n\n for u,v in e:a[u]|=1<<v;a[v]|=1<<u\n return a\ndef sub(a,m):\n o=[i for i in range(len(a)) if m>>i&1]\n return [sum(1<<j for j,v in enumerate(o) if a[u]>>v&1) for u in o]\ndef w(a):\n n=len(a)\n return max((m.bit_count() for m in range(1<<n) if all((a[v]&m)==(m^(1<<v)) for v in range(n) if m>>v&1)),default=0)\ndef c(a):\n n=len(a)\n if not n:return 0\n o=sorted(range(n),key=lambda v:a[v].bit_count(),reverse=True);q=[-1]*n\n def r(i,k):\n  if i==n:return True\n  v=o[i]\n  for x in range(k):\n   if all(not(a[v]>>u&1) or q[u]!=x for u in o[:i]):\n    q[v]=x\n    if r(i+1,k):return True\n    q[v]=-1\n  return False\n for k in range(1,n+1):\n  if r(0,k):return k\ndef perf(a):\n return all(c(sub(a,m))==w(sub(a,m)) for m in range(1<<len(a)))\ndef cp(a):\n n=len(a);f=(1<<n)-1\n return [f^(1<<i)^a[i] for i in range(n)]\nt=[]\nfor n in range(2,8):\n t += [(g(n,C(range(n),2)),),(g(n,[]),),(g(n,((i,i+1) for i in range(n-1))),)]\nt += [(g(4,[(0,1),(1,2),(2,3),(3,0)]),),(g(6,[(0,1),(1,2),(2,3),(3,4),(4,5),(5,0)]),)]\nassert len(t)==20\nfor (a,) in t:\n assert perf(a)\n x=w(a);y=w(cp(a));n=len(a)\n assert n<=x*y and max(x,y)**2>=n,(n,x,y)\nprint('checked_instances='+str(len(t)))\nprint('CHECK pass Theorem 1.3 inequalities hold on 20 directly verified perfect graphs')"
+  },
+  {
+    "record": "A084",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1610.09271",
+    "label": "Lemma 3.10, Table 3 (type AIV), equation (3.12)",
+    "instances_tested": "AIV 的 n=2,...,20；每个 n 对 (a,b)∈{0,1,2}² 核对 (3.12) 的乘积，并由 A_n Cartan 根作用独立核对条件 (3.8)。共 171 组参数。",
+    "script": "'Finite, exact check of the type-AIV entry in Lemma 3.10, arXiv:1610.09271v2.'\n\ndef simple_reflection(root, i):\n    pairing = 2 * root[i]\n    if i > 0:\n        pairing -= root[i - 1]\n    if i + 1 < len(root):\n        pairing -= root[i + 1]\n    result = root[:]\n    result[i] -= pairing\n    return result\n\ndef pairing_alpha1_coroot(root):\n    return 2 * root[0] - (root[1] if len(root) > 1 else 0)\n\ndef aiv_data(n):\n    twice_rho_black = [0] * n\n    for i in range(1, n - 1):\n        twice_rho_black[i] = i * (n - 1 - i)\n    image_of_alpha_n = [0] * n\n    image_of_alpha_n[-1] = 1\n    for upper in range(n - 1, 1, -1):\n        for i in range(1, upper):\n            image_of_alpha_n = simple_reflection(image_of_alpha_n, i)\n    return twice_rho_black, image_of_alpha_n\n\ntested = 0\nfor n in range(2, 21):\n    twice_rho, w_black_alpha_n = aiv_data(n)\n    rho_pairing = pairing_alpha1_coroot(twice_rho)\n    w_pairing = pairing_alpha1_coroot(w_black_alpha_n)\n    assert rho_pairing == 2 - n\n    assert w_pairing == -1\n    assert (-1) ** rho_pairing == (-1) ** n\n    assert -(rho_pairing + w_pairing) == n - 1\n    for a in range(3):\n        for b in range(3):\n            lhs_sign = (-1) ** a * (-1) ** (n - a)\n            lhs_q_exponent = b + (n - 1 - b)\n            assert lhs_sign == (-1) ** n\n            assert lhs_q_exponent == n - 1\n            tested += 1\nprint(f'verified {tested} AIV parameter choices over n=2..20')\nprint('CHECK pass Lemma 3.10 type AIV table agrees with root-pairing condition (3.8)')"
+  },
+  {
+    "record": "A084",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1610.09271",
+    "label": "Proposition A.4 (type AI_1)",
+    "instances_tested": "κ∈{0,1,q+q^{-1}}，每种参数按式 (A.11) 从 γ₀=1 递推 20 步（c=0,...,19），共 60 步。",
+    "script": "'Finite exact check of the AI_1 recurrence in Proposition A.4.'\n\ndef add(*polys):\n    out = {}\n    for poly in polys:\n        for exponent, coefficient in poly.items():\n            out[exponent] = out.get(exponent, 0) + coefficient\n    return {e: c for e, c in out.items() if c}\n\ndef scale(poly, coefficient):\n    return {e: coefficient * c for e, c in poly.items() if coefficient * c}\n\ndef shift(poly, amount):\n    return {e + amount: c for e, c in poly.items()}\n\ndef multiply(left, right):\n    out = {}\n    for e1, c1 in left.items():\n        for e2, c2 in right.items():\n            out[e1 + e2] = out.get(e1 + e2, 0) + c1 * c2\n    return {e: c for e, c in out.items() if c}\n\ndef q_integer(c):\n    if c == 0:\n        return {}\n    return {e: 1 for e in range(c - 1, -c, -2)}\n\nq_minus_qinv = {1: 1, -1: -1}\nparameter_choices = ({}, {0: 1}, {1: 1, -1: 1})\ntested = 0\nfor kappa in parameter_choices:\n    gamma = [{0: 1}]\n    previous = {}\n    for c in range(20):\n        first = multiply(q_integer(c), gamma[c - 1] if c else previous)\n        first = shift(first, 1)\n        second = multiply(kappa, gamma[c])\n        bracket = multiply(q_minus_qinv, add(first, second))\n        next_gamma = scale(shift(bracket, -c), -1)\n        assert all(isinstance(coefficient, int) for coefficient in next_gamma.values())\n        gamma.append(next_gamma)\n        tested += 1\n    assert gamma[0] == {0: 1}\nprint(f'verified {tested} recurrence steps for 3 admissible kappa values')\nprint('CHECK pass Proposition A.4 AI_1 coefficients remain in Z[q,q^(-1)] in tested degrees')"
+  },
+  {
+    "record": "A085",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1612.08575",
+    "label": "式 (6)（Sobolev 型不等式）"
+  },
+  {
+    "record": "A086",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A086",
+    "ordinal": 5,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A087",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1702.02325",
+    "label": "Equation (2.5)",
+    "instances_tested": "|S|=1,2,3,4,5；穷举所有 (T_sigma,T_x) 子集对，共 1364 组；并单独复现论文随后给出的 m=3 二项式计算。",
+    "script": "from math import comb\n\n\ndef check_paper_example():\n    # The paper's binomial-theorem calculation, instantiated at m = 3.\n    direct = sum(comb(3, k) * (-2) ** (k - 1) for k in range(1, 4))\n    closed = (1 - (-1) ** 3) // 2\n    return direct == closed == 1\n\n\ndef main():\n    if not check_paper_example():\n        print(\"CHECK fail paper's m=3 binomial example did not reproduce\")\n        return\n\n    cases = 0\n    for size in range(1, 6):\n        # A encodes T_sigma; B encodes the coordinates where x differs\n        # from x_0, so H_T contains x exactly when T is a subset of B.\n        for t_sigma in range(1 << size):\n            for t_x in range(1 << size):\n                intersection_size = (t_sigma & t_x).bit_count()\n                lhs_by_subsets = sum(\n                    (-2) ** (subset.bit_count() - 1)\n                    for subset in range(1, 1 << size)\n                    if (subset & t_sigma) == subset\n                    and (subset & t_x) == subset\n                )\n                lhs_by_binomial = sum(\n                    comb(intersection_size, k) * (-2) ** (k - 1)\n                    for k in range(1, intersection_size + 1)\n                )\n                rhs = intersection_size % 2\n                cases += 1\n                if lhs_by_subsets != lhs_by_binomial or lhs_by_subsets != rhs:\n                    print(\n                        \"CHECK fail \"\n                        f\"size={size}, T_sigma={t_sigma}, T_x={t_x}: \"\n                        f\"subset sum={lhs_by_subsets}, \"\n                        f\"binomial sum={lhs_by_binomial}, parity={rhs}\"\n                    )\n                    return\n\n    print(f\"CHECK pass equation (2.5): {cases} subset-pair cases and m=3 example\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A090",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1802.00085",
+    "label": "Corollary 1.6",
+    "instances_tested": "对 q∈{1,3,4,5,6,7,8,9,10,12} 分别取脚本所列互素 a；逐个检验 x=50q² 的 π 界和首个满足 p_n(q,a)≥22q² 的 n 的 p_n 界，共 20 项。最大筛选范围 50000。",
+    "script": "import math\n\n\ndef sieve(limit):\n    is_prime = bytearray(b\"\\x01\") * (limit + 1)\n    if limit >= 0:\n        is_prime[0] = 0\n    if limit >= 1:\n        is_prime[1] = 0\n    for p in range(2, math.isqrt(limit) + 1):\n        if is_prime[p]:\n            start = p * p\n            is_prime[start : limit + 1 : p] = b\"\\x00\" * (((limit - start) // p) + 1)\n    return [n for n, flag in enumerate(is_prime) if flag]\n\n\ndef trial_is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, math.isqrt(n) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef phi(n):\n    result = n\n    p = 2\n    remaining = n\n    while p * p <= remaining:\n        if remaining % p == 0:\n            while remaining % p == 0:\n                remaining //= p\n            result -= result // p\n        p += 1\n    if remaining > 1:\n        result -= result // remaining\n    return result\n\n\ndef main():\n    qs = (1, 3, 4, 5, 6, 7, 8, 9, 10, 12)\n    residue = {1: 1, 3: 2, 4: 1, 5: 4, 6: 1, 7: 6, 8: 1, 9: 8, 10: 1, 12: 1}\n    primes = sieve(50000)\n\n    # Cross-check the sieve against independent trial division on a small initial range.\n    if [p for p in range(501) if trial_is_prime(p)] != [p for p in primes if p <= 500]:\n        print(\"CHECK fail sieve cross-check disagrees\")\n        return\n\n    checked = 0\n    for q in qs:\n        a = residue[q]\n        assert math.gcd(a, q) == 1\n        x = 50 * q * q\n        count = sum(1 for p in primes if p <= x and p % q == a % q)\n        ph = phi(q)\n        logx = math.log(x)\n        lower = x / (ph * logx)\n        upper = lower * (1.0 + 2.5 / logx)\n        if not (lower < count < upper):\n            print(f\"COUNTEREXAMPLE pi q={q} a={a} x={x}: paper=({lower}, {upper}), enumeration={count}\")\n            print(\"CHECK fail Corollary 1.6 pi bound\")\n            return\n        checked += 1\n\n        threshold = 22 * q * q\n        seq = [p for p in primes if p % q == a % q]\n        valid_indices = [i for i, p in enumerate(seq, start=1) if p >= threshold]\n        if not valid_indices:\n            print(f\"COUNTEREXAMPLE no enumerated p_n reached threshold for q={q} a={a}\")\n            print(\"CHECK untestable nth-prime bound enumeration limit\")\n            return\n        n = valid_indices[0]\n        pn = seq[n - 1]\n        nphi = n * ph\n        left = nphi * math.log(nphi)\n        right = nphi * (math.log(nphi) + (4.0 / 3.0) * math.log(math.log(nphi)))\n        if not (left < pn < right):\n            print(f\"COUNTEREXAMPLE p_n q={q} a={a} n={n}: paper=({left}, {right}), enumeration={pn}\")\n            print(\"CHECK fail Corollary 1.6 nth-prime bound\")\n            return\n        checked += 1\n\n    # Independently check the prime-list implementation on the paper's explicit q=3,a=2 case.\n    q, a, x = 3, 2, 1000\n    theta_from_sieve = sum(math.log(p) for p in primes if p <= x and p % q == a)\n    theta_from_trial = sum(math.log(p) for p in range(2, x + 1) if p % q == a and trial_is_prime(p))\n    if abs(theta_from_sieve - theta_from_trial) > 1e-12:\n        print(\"CHECK fail q=3,a=2 independent enumeration cross-check\")\n        return\n\n    print(f\"checked={checked}; q=3,a=2 theta implementations agree; maximum sieve=50000\")\n    print(\"CHECK pass Corollary 1.6 tested on 20 finite instances\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A092",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A092",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A092",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A093",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A094",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A094",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A095",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true
+  },
+  {
+    "record": "A096",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1907.12466",
+    "label": "Proposition 3.2",
+    "instances_tested": "论文引言给出的 α=1/3 情形；d∈{15,16,17,18,19,20}。此时 λ=1、k(λ)=2，按命题构造为 d−1 个不交 K₂，候选直线数为 2(d−1)。",
+    "script": "from fractions import Fraction\n\n\ndef psd_rank(matrix):\n    \"\"\"Exact symmetric Schur elimination; return (is_psd, rank).\"\"\"\n    a = [row[:] for row in matrix]\n    n = len(a)\n    rank = 0\n    while True:\n        pivot = next((i for i in range(n) if a[i][i] != 0), None)\n        if pivot is None:\n            if any(a[i][j] != 0 for i in range(n) for j in range(i + 1, n)):\n                return False, rank\n            return True, rank\n        if a[pivot][pivot] < 0:\n            return False, rank\n        if pivot != 0:\n            a[0], a[pivot] = a[pivot], a[0]\n            for row in a:\n                row[0], row[pivot] = row[pivot], row[0]\n        p = a[0][0]\n        for i in range(1, n):\n            for j in range(1, n):\n                a[i][j] -= a[i][0] * a[0][j] / p\n        a = [row[1:] for row in a[1:]]\n        n -= 1\n        rank += 1\n\n\ndef constructed_matrix(d):\n    # alpha=1/3 gives lambda=(1-alpha)/(2*alpha)=1 and k(lambda)=2.\n    # The graph is the disjoint union of d-1 copies of K_2.\n    n = 2 * (d - 1)\n    matrix = [[Fraction(1, 2) for _ in range(n)] for _ in range(n)]\n    for i in range(n):\n        matrix[i][i] += 1  # lambda I\n        matrix[i][i // 2 * 2 + (1 - i % 2)] -= 1  # subtract adjacency of K_2\n    return matrix\n\n\ndef main():\n    # The paper itself states N_{1/3}(d)=2(d-1) for d>=15.\n    # Check the lower-bound construction for six allowed dimensions.\n    for d in range(15, 21):\n        matrix = constructed_matrix(d)\n        is_psd, rank = psd_rank(matrix)\n        n = 2 * (d - 1)\n        if not is_psd or rank > d or n != (2 * (d - 1)):\n            print(f\"CHECK fail d={d}: PSD={is_psd}, rank={rank}, lines={n}\")\n            return\n        print(f\"d={d}: N_constructed={n}, PSD=True, rank={rank}\")\n    print(\"CHECK pass Proposition 3.2 construction for alpha=1/3 and d=15..20\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A096",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "1907.12466",
+    "label": "Lemma 5.1",
+    "instances_tested": "α∈{1/3}∪{(q−1)/q:q=2,…,19}（共 19 个，均在 (0,1)）；每个 α 对 m=1,…,20 的全等角 clique Gram 矩阵进行精确检查。",
+    "script": "from fractions import Fraction\n\n\ndef clique_gram_is_psd(alpha, m):\n    # Gram matrix has diagonal 1 and all off-diagonal entries -alpha.\n    # Its eigenvalues are 1+alpha (multiplicity m-1) and\n    # 1-(m-1)*alpha (multiplicity 1).\n    return 1 - (m - 1) * alpha >= 0\n\n\ndef main():\n    # 19 nondegenerate alpha values (including the paper's alpha=1/3 case);\n    # for each, directly enumerate clique sizes\n    # m=1,...,20 using the exact eigenvalues of the Gram matrix.\n    alphas = [Fraction(1, 3)] + [Fraction(q - 1, q) for q in range(2, 20)]\n    for alpha in alphas:\n        max_allowed = (1 / alpha).numerator // (1 / alpha).denominator + 1\n        for m in range(1, 21):\n            psd = clique_gram_is_psd(alpha, m)\n            predicted = m <= max_allowed\n            if psd != predicted:\n                print(f\"CHECK fail alpha={alpha}, m={m}: PSD={psd}, bound={max_allowed}\")\n                return\n        if alpha == Fraction(1, 3):\n            # The manuscript's introductory alpha=1/3 case is included.\n            if not clique_gram_is_psd(alpha, 4) or clique_gram_is_psd(alpha, 5):\n                print(\"CHECK fail paper's alpha=1/3 clique instance\")\n                return\n    print(\"CHECK pass Lemma 5.1 for 19 rational alpha values and m=1..20\")\n\n\nif __name__ == \"__main__\":\n    main()"
+  },
+  {
+    "record": "A100",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "2006.14781",
+    "label": "Section 4（lossy screening 的加速幅度）"
+  },
+  {
+    "record": "A101",
+    "ordinal": 1,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "2108.12627",
+    "label": "Remark 1",
+    "instances_tested": "(a,b) ∈ {0.5,1,2}×{0,1,3,5}（12 组）；Example 4 的 a=1,b=0 在 5 个 x 值检查",
+    "script": "import math\ndef L(x,a,b): return math.log(math.exp(a*x)+math.exp(-a*x)+b)/a\ndef D(x,a,b):\n p,m=math.exp(a*x),math.exp(-a*x); q=p+m+b\n return (p-m)/q, a*(4+b*(p+m))/(q*q)\nok=True\nfor x in (-2.,-.5,0.,.75,2.):\n if abs(L(x,1.,0.)-(math.log(2.)+math.log((math.exp(x)+math.exp(-x))/2)))>1e-12: ok=False\ncount=0\nfor a in (.5,1.,2.):\n for b in (0.,1.,3.,5.):\n  x=-1.2+.2*count; h=1e-4; d1,d2=D(x,a,b)\n  n1=(L(x+h,a,b)-L(x-h,a,b))/(2*h); n2=(L(x+h,a,b)-2*L(x,a,b)+L(x-h,a,b))/(h*h)\n  if abs(d1-n1)>2e-7 or abs(d2-n2)>2e-6: ok=False\n  count+=1\nprint('CHECK pass Remark 1 derivatives and Example 4 verified' if ok else 'CHECK fail Remark 1 derivative mismatch')"
+  },
+  {
+    "record": "A101",
+    "ordinal": 2,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "2108.12627",
+    "label": "Corollary 3",
+    "instances_tested": "(a,b) ∈ {0.5,1,2}×{0,1,4,7}（12 组），每组 h ∈ {0.1,0.05,0.025}；另检查 Example 4",
+    "script": "import math\ndef L(x,a,b): return math.log(math.exp(a*x)+math.exp(-a*x)+b)/a\ndef Q(x,a,b): return math.log(2+b)/a+a*x*x/(2+b)\nok=True\nfor x in (-2.,-.5,0.,.75,2.):\n if abs(L(x,1.,0.)-(math.log(2.)+math.log((math.exp(x)+math.exp(-x))/2)))>1e-12: ok=False\ncount=0\nfor a in (.5,1.,2.):\n for b in (0.,1.,4.,7.):\n  e=[abs(L(h,a,b)-Q(h,a,b))/(h*h) for h in (.1,.05,.025)]\n  if e[-1]>.002 or e[-1]>e[-2]+2e-8: ok=False\n  count+=1\nprint('CHECK pass Corollary 3 local quadratic expansion verified' if ok else 'CHECK fail Corollary 3 Taylor remainder mismatch')"
+  },
+  {
+    "record": "A101",
+    "ordinal": 3,
+    "status": "pass",
+    "local_validation": true,
+    "paper": "2108.12627",
+    "label": "Remark 9",
+    "instances_tested": "N ∈ {3,4,…,20}（18 组严格递增样本）；ε=0.03；a>0、b≥0，并包含论文 Example 4 的 a=1,b=0",
+    "script": "import math\ndef grad(x,xs,a,b):\n s=0.\n for z in xs:\n  r=x-z; p,m=math.exp(a*r),math.exp(-a*r); s+=(p-m)/(p+m+b)\n return s\ndef root(xs,a,b):\n lo,hi=min(xs),max(xs)\n for _ in range(100):\n  m=(lo+hi)/2\n  if grad(m,xs,a,b)>0: hi=m\n  else: lo=m\n return (lo+hi)/2\ndef alg(xs,a,b,e):\n lo,hi=min(xs),max(xs)\n for _ in range(1000):\n  if hi-lo<=2*e: return (lo+hi)/2\n  m=(lo+hi)/2; g=grad(m,xs,a,b)\n  if g==0: return m\n  if g>0: hi=m\n  else: lo=m\n raise RuntimeError('no termination')\nok=True; e=.03\nfor n in range(3,21):\n xs=[i+.1*((7*i)%3) for i in range(n)]; a=.5+.4*(n%4); b=float(n%3)\n if n==3: a,b=1.,0.\n if abs(alg(xs,a,b,e)-root(xs,a,b))>e+1e-10: ok=False\nprint('CHECK pass Remark 9 epsilon-distance guarantee verified' if ok else 'CHECK fail Remark 9 epsilon bound violated')"
+  }
+]

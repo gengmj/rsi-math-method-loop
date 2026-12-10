@@ -1,74 +1,50 @@
-# rsi-math-method-loop
+﻿# RSI-Math Method Loop
 
-> 将 [dabuliudi/RSI-Math](https://github.com/dabuliudi/RSI-Math) 的论文审计，从一次性的“判对错”，升级为**「Lean 定理库 (Mathlib2) + 结构化证明方法库（含失败反例边界）+ 消融评测与回流」**的可验证闭环原型。
+从论文里找出值得形式化的命题，再检验已有证明经验能否让下一道题更省。这里有两种可复用的成果：**审计语料提供待证题，Lean 库提供已证声明**。只有后者可以作为证明依赖。
 
-## 为什么做这个库（科研 SOP 设计原则）
+| 你想做什么 | 从这里开始 |
+|---|---|
+| 挑一个可复算的命题 | [通过项与验算脚本](audits/verified_pass_claims.json) · [语料口径与数据字典](docs/AUDIT_CORPUS_REPORT.md) |
+| 给新任务选验算方法 | [六方向审计卡](methods/audit_patterns.json) · [Schema](methods/audit_patterns_schema.json) |
+| 检查双库是否值得用 | [消融协议与下一轮判据](docs/ABLATION_PROTOCOL.md) · [首轮逐题报告](experiments/round1_mvp/REPORT.md) |
+| 把检索接入 forge | [移植步骤与验收](docs/PORTING_TO_RSI_MATH.md) · [双向检索器](method_loop/registry.py) |
 
-结合 `RSI-Math` 的 `ROADMAP.md` 与 `project-lessons` 真实运行记录，本项目遵循四条硬性设计原则：
+## 两条链路在哪里相接
 
-1. **严格守住原则 1（基线对照）**：默认提供 `G0 (Direct Agent)`、`G1 (仅定理库)`、`G2 (定理库 + 方法库 + Python 小参数快筛)` 三组同模型、同预算、同 Lean 内核校验的消融评测；只有 `G2` 在通过率或 `token / 题` 上跑赢 `G0` 与 `G1`，方法库才有存在价值。
-2. **结构化方法卡防毒库污染（原则 6）**：方法库 `methods/library.json` 受 `methods/schema.json` 强约束，每条方法必须锚定真实 Lean 定理声明与至少一条失败边界/反例，禁止无根据的泛泛总结。
-3. **主链路与自然语言展示解耦**：Lean 4 内核独立校验（严禁 `sorry` / `admit` / `axiom` / `unsafe`，且校验原命题声明未被篡改）是唯一入库门槛；自然语言说明放在旁路报告层，不阻塞回流。
-4. **反例快筛前置**：在 `N → I` 拆解前先经 `method_loop/prefilter.py`（`python -I` 隔离小参数验算）筛出假命题反例，避免白烧千万级 token 硬证假引理。
+1. **审计 → 候选。** 106 篇的 223 条结论中，122 条标为 pass，79 条为待 Lean 核实线索，22 条不可测。通过项中 120 条有本地整次验证通过记录；80 条来自全部通过的论文，附实例和脚本。按 [manifest](audits/manifest.json) 的流水号关联结果。六张审计卡浓缩的是验算步骤与适用边界，不是论文问题列表。
+2. **候选 → 证明。** 核对版本与前提，写出明确的 Lean 命题。在 [Lean 库](lean/MethodLoop/) 查相近声明并反查方法，或从卡点查[证明方法卡](methods/library.json)，再取回支撑引理。图论、编码、数论三条赛道各有一张锚定卡。
+3. **证明 → 复用。** 新题先与直接 Agent 比较；小参数快筛帮助选择路径，最终由 Lean 判定。将通过复核的变体回流到原卡，保留逐题开销供下一轮决策。
 
-## 闭环架构
+## 首轮：六题都解出，G2 的总 Token 少了 17%
 
-```mermaid
-flowchart TD
-    A["论文命题 / 旧证明"] --> B["Lean 4 形式化与内核验证"]
-    B --> D["Lean 定理库 (MethodLoop / Mathlib2)"]
-    B --> E["结构化方法库 (methods/library.json)<br/>卡点 · 转化 · 前提 · 失败反例"]
-    F["盲测新题"] --> P["Python 小参数反例快筛"]
-    P --> G["入口一：查定理库 → 反查方法"]
-    P --> H["入口二：按卡点查方法(带阈值) → 查支撑引理"]
-    D --> G
-    E --> H
-    G --> I["OpenCode 生成 Lean 4 证明/证伪"]
-    H --> I
-    I --> J{"Lean 4 内核独立校验"}
-    J -->|通过| W["已验证变体回流方法库 + 生成消融报告"]
-    W --> E
-    J -->|失败| U["记录失败原因与 Token 账本，不污染库"]
+[Round 1 原始数据](experiments/round1_mvp/results.json)是同一组 [6 道微基准](benchmarks/blind_tasks.json)在 Lean 4.36.0 下的 18 次实测。G2 同时增加方法卡与快筛，因此差值不能单独归给方法卡。
+
+| 配置 | 内核通过 | 总 Token | 秒/题 | 费用（USD） |
+|---|---:|---:|---:|---:|
+| G0 · 直接 Agent | 6/6 | 676.3K | 47.2 | 0.0253 |
+| G1 · 加定理库 | 6/6 | 620.4K | 37.9 | 0.0227 |
+| G2 · 再加方法卡和快筛 | 6/6 | 561.2K | 34.7 | 0.0199 |
+
+这张表只计微基准。论文审计的[双端总账](audits/token_cost_summary.json)另算：OpenCode 对 105 篇记录 196.87M Token、$4.2863，篇均 $0.0408；AGY 只提供会话级 Token。[按篇 CSV](audits/token_cost_summary.csv) 不分摊 AGY 成本。
+
+## 本地重建与验收
+
+在仓库根目录操作。公开副本的验收需要 Python 3.10+、`jsonschema`（支持 Draft 2020-12）、Git 和能运行锁定 Lean 工具链的 elan/lake，不需要私有审计数据、模型账户或付费调用。
+
+```sh
+python -m unittest discover -s tests -v
 ```
 
-## 三赛道微基准覆盖
+持有原始工作区时才需重建。将下面的相对路径换成自己的只读来源目录（含 runs、state.json、token_usage.json 和 paper-audit-method-kit）：
 
-| 赛道 | Lean 模块 | 方法卡 | 盲测新题（1 证明 + 1 失败边界证伪） |
-|---|---|---|---|
-| **Track 1：图论 / 增广结构** | `lean/MethodLoop/Track1Graph.lean` | `M-GRAPH-01`（删边单调性 → 最小超限归约） | `T1_witness_obstruction`（有界见证变体生长）、`T1_nonhereditary_even_sum_trap` |
-| **Track 2：编码理论 / 汉明重量** | `lean/MethodLoop/Track2Coding.lean` | `M-CODE-01`（二元码逐位同步归纳与异或分解） | `T2_xor_weight_overlap_identity`、`T2_ternary_even_weight_trap`（三元域失效边界） |
-| **Track 3：RSI-Math Mathlib2 同族数论** | `lean/MethodLoop/Track3Mathlib2Bridge.lean` | `M-NT-01`（递推求和闭式消去 + 有限模快筛，呼应 `p3_thm1`） | `T3_fib_even_index_sum`、`T3_fib_prefix_mod_prime_trap` |
-
-## 移植到 `dabuliudi/RSI-Math`（或其他 Lean 项目）指南
-
-本仓库采用 **MIT License + 零硬编码路径 + 模块化目录**，可直接移植：
-
-- **方法库与检索器**：直接将 `methods/` 与 `method_loop/registry.py`、`method_loop/prefilter.py` 拷入 `RSI-Math/forge/`，将 `LEAN_LIB_DIR` 指向 `RSI-Math/lean/Mathlib2/Shard/` 即可对接全量 Mathlib2 分片。
-- **Lean 校验器与消融评测**：`method_loop/lean_verifier.py` 与 `method_loop/eval_ablation.py` 仅依赖标准库与 `lake env lean`，兼容 Lean `v4.33.1`（RSI-Math）与 `v4.36.0`（研究台）。
-- **Token 账本**：`method_loop/token_ledger.py` 自动从 OpenCode SQLite 按 session 精确归因每题 Token 与费用，可直接并入 `RSI-Math` 的成本对比表。
-
-## 快速运行
-
-```bash
-# 1. 构建 Lean 4 基础定理库
-cd lean && lake build && cd ..
-
-# 2. 运行 G0 / G1 / G2 三组消融评测并自动回流 G2 已验证变体
-python -m method_loop.eval_ablation --run-id round1_mvp --groups G0,G1,G2 --writeback
+```sh
+python method_loop/curate_audits.py --source-dir ../audit-workspace
 ```
 
-## 首轮实测结果（`round1_mvp`，Lean 4.36.0 内核独立验证）
+脚本只向本仓库写六个派生文件。缺失方向优先读来源目录的 data/tasks.json 或 tasks.json，否则查询固定的官方任务快照；需完全离线时加 `--offline`，无缓存的缺项保留 unknown。更新快照后应核对分母、方向分布及文档，再运行完整性测试。历史实验无需重新调用模型；归档提示和日志中的 `<repo>` 表示当时的仓库根目录。
 
-完整数据与逐题 Lean 证明文件见 [`experiments/round1_mvp/REPORT.md`](experiments/round1_mvp/REPORT.md) 与 [`experiments/round1_mvp/results.json`](experiments/round1_mvp/results.json)：
+## 发布边界
 
-| 实验组 | 配置说明 | 通过率 | 平均耗时/题 | 平均步数/题 | 总 Token | 平均 Token/题 | 总费用 (USD) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| **G0** | Direct Agent（无库基线） | 6/6 (100%) | 47.2s | 11.7 | 676.3K | 112.7K | $0.0253 |
-| **G1** | Agent + Mathlib2 定理库（无方法卡） | 6/6 (100%) | 37.9s (-19.7%) | 10.8 | 620.4K (-8.3%) | 103.4K | $0.0227 (-10.3%) |
-| **G2** | Agent + 定理库 + 方法库 + Python 快筛（完整闭环） | 6/6 (100%) | **34.7s (-26.5%)** | **10.0 (-14.5%)** | **561.2K (-17.0%)** | **93.5K** | **$0.0199 (-21.3%)** |
+遵循[审计台公开标准](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)。L0/L1 是待 Lean 核实线索，不代表论文有错。含此类记录的公开清单省去论文号和标题，只保留统计、方向和可用的官方提交入口；方法卡不摘录未确认反例。有限实例通过也不等于普遍命题已证。发布前检查整个待发布工作树，而不仅是新增 JSON，尤其是模型产生的日志。
 
-**首轮科研 SOP 观察（如实记录正负样本）**：
-- **整体呈单调改善**（`G0 → G1 → G2`）：在耗时（-26.5%）、LLM 步数（-14.5%）、总 Token（-17.0%）和估算费用（-21.3%）上均稳定下降，且全部 6 条 `G2` 经 Lean 4 内核独立校验通过的结果已自动回流至 `methods/library.json`。
-- **高难度/陷阱题收益显著**：在 `T1_nonhereditary_even_sum_trap` 上，`G2` 将 Token 从 `258.0K` 降到 `157.9K`（**-38.8%**），耗时从 `93.9s` 降到 `58.0s`；在 `T3_fib_even_index_sum` 上，Token 下降 **-28.9%**、耗时下降 **-46.6%**。
-- **简单题印证原则 1**：在 1 行即可闭合的 `T1_witness_obstruction` 上，`G2` 的额外上下文反而略微增加 Token（`66.3K → 73.0K`），印证 `RSI-Math` 原则 1——简单题应直出，难题/多步归约题再触发双库与方法卡。
-- **下一步（Round 2）**：在更难、G0 不能 100% 通过的真实论文命题（10 篇建库 + 5–10 篇盲测 × 3 seed）上检验通过率增益。
+[MIT License](LICENSE)

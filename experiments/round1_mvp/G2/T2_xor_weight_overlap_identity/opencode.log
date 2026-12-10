@@ -13,12 +13,12 @@
 [ ] Write the exact theorem proof in the requested Lean file
 [ ] Run the specified lake env lean command and fix any errors
 [0m
-[0m✗ [0mRead F:/论文审计/rsi-math-method-loop/lean/lakefile.lean failed
-[91m[1mError: [0mFile not found: F:\论文审计\rsi-math-method-loop\lean\lakefile.lean
+[0m✗ [0mRead <repo>/lean/lakefile.lean failed
+[91m[1mError: [0mFile not found: <repo>\lean\lakefile.lean
 [0m✱ [0mGlob "T2_xor_weight_overlap_identity.lean"[90m in . · 0 matches[0m
-[0m✱ [0mGrep "def (hammingWeight|commonOnes|xorVec)|theorem hammingWeight_xor_le"[90m in F:/论文审计/rsi-math-method-loop/lean · 4 matches[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track2Coding.lean
-[0m✱ [0mGlob "lakefile.*"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
+[0m✱ [0mGrep "def (hammingWeight|commonOnes|xorVec)|theorem hammingWeight_xor_le"[90m in <repo>/lean · 4 matches[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track2Coding.lean
+[0m✱ [0mGlob "lakefile.*"[90m in <repo>/lean · 1 match[0m
 [0m✱ [0mGlob "AGENTS.md"[90m in . · 0 matches[0m
 [0m
 [0m# [0mTodos
@@ -33,7 +33,7 @@
 [✓] Write the exact theorem proof in the requested Lean file
 [•] Run the specified lake env lean command and fix any errors
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G2\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
 (no output)
 [0m
 [0m# [0mTodos

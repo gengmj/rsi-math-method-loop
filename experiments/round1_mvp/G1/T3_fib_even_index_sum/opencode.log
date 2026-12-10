@@ -4,7 +4,7 @@
 
 证明对 `n` 归纳：基例由递归定义直接成立；归纳步将偶数下标改写为相邻 Fibonacci 项，并用 Fibonacci 递归关系和归纳假设完成等式。
 
-已按要求运行 `lake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"`，编译通过，无错误。
+已按要求运行 `lake env lean "<repo>\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"`，编译通过，无错误。
 
 --- STDERR ---
 [0m
@@ -15,13 +15,13 @@
 [ ] 编写完整证明文件并保留指定定理声明
 [ ] 在 Lean 工程目录运行指定 lake env lean 命令并修复至通过
 [0m
-[0m✗ [0mRead F:/论文审计/rsi-math-method-loop/lean/lakefile.lean failed
-[91m[1mError: [0mFile not found: F:\论文审计\rsi-math-method-loop\lean\lakefile.lean
+[0m✗ [0mRead <repo>/lean/lakefile.lean failed
+[91m[1mError: [0mFile not found: <repo>\lean\lakefile.lean
 [0m✱ [0mGlob "T3_fib_even_index_sum.lean"[90m 0 matches[0m
-[0m✱ [0mGrep "theorem fib|def fib|sumFibEven"[90m in F:/论文审计/rsi-math-method-loop/lean/MethodLoop · 6 matches[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean
+[0m✱ [0mGrep "theorem fib|def fib|sumFibEven"[90m in <repo>/lean/MethodLoop · 6 matches[0m
+[0m→ [0mRead <repo>/lean
 [0m→ [0mRead .
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track3Mathlib2Bridge.lean
+[0m→ [0mRead <repo>/lean/MethodLoop/Track3Mathlib2Bridge.lean
 [0m
 [0m# [0mTodos
 [✓] 检查目标目录与 Lean 工程配置，确定可用的 Fibonacci 递归引理
@@ -35,8 +35,8 @@
 [✓] 编写完整证明文件并保留指定定理声明
 [•] 在 Lean 工程目录运行指定 lake env lean 命令并修复至通过
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean:12:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"
+<repo>\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean:12:17: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
   2 * (n + 1) + 1
 in the target expression
   MethodLoop.Track3Mathlib2Bridge.sumFibEven n + MethodLoop.Track3Mathlib2Bridge.fib (2 * n + 1 + 1) + 1 =
@@ -52,7 +52,7 @@ hOdd : 2 * (n + 1) + 1 = 2 * n + 1 + 2
 [0m
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T3_fib_even_index_sum\T3_fib_even_index_sum.lean"
 (no output)
 [0m
 [0m→ [0mRead T3_fib_even_index_sum.lean

@@ -73,10 +73,10 @@ def hammingWeight : List Bool → Nat
 - **条件不满足时的变体方向**：当删边会破坏 P 的合法性时，不要强证 Hereditary P；改证弱化条件 HasBoundedWitness P Q k：每个尺寸 > k 且满足 P 的构造都能提取出一个尺寸恰为 k + 1 且满足辅助不变量 Q 的合法见证，再排除所有尺寸 k + 1 上满足 Q 的构造。
 
 ## 严格执行要求
-1. 请将完整的 Lean 4 证明文件直接写入：`F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean`。
+1. 请将完整的 Lean 4 证明文件直接写入：`<repo>\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean`。
 2. 文件开头必须包含上述 `import` 行，且**逐字保留**上述 `theorem` 声明，不得修改命题类型，不得使用 `sorry`、`admit`、`axiom`、`unsafe`。
-3. 写完后必须在 Lean 工程目录 `F:\论文审计\rsi-math-method-loop\lean` 中运行以下命令确认编译 0 错误：
+3. 写完后必须在 Lean 工程目录 `<repo>\lean` 中运行以下命令确认编译 0 错误：
    ```bash
-   lake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean"
+   lake env lean "<repo>\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean"
    ```
 4. 验证通过后直接结束并简短说明你使用的核心步骤（不要修改 `lean/MethodLoop/` 里的任何原有文件）。

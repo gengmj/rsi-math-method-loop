@@ -13,8 +13,8 @@
 [ ] Write the required theorem proof file without modifying original Lean modules
 [ ] Run the specified lake env lean command and fix any errors
 [0m
-[0m✱ [0mGlob "**/Track1Graph.lean"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track1Graph.lean
+[0m✱ [0mGlob "**/Track1Graph.lean"[90m in <repo>/lean · 1 match[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track1Graph.lean
 [0m
 [0m# [0mTodos
 [✓] Inspect HasBoundedWitness definition and project Lean conventions
@@ -28,7 +28,7 @@
 [✓] Write the required theorem proof file without modifying original Lean modules
 [•] Run the specified lake env lean command and fix any errors
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G2\T1_witness_obstruction\T1_witness_obstruction.lean"
 (no output)
 [0m
 [0m# [0mTodos

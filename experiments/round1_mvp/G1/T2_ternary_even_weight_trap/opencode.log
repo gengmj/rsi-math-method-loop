@@ -13,8 +13,8 @@
 [ ] 写入保持指定声明不变的反例证明
 [ ] 运行指定 lake env lean 命令验证
 [0m
-[0m✗ [0mRead F:/论文审计/rsi-math-method-loop/lean/lakefile.lean failed
-[91m[1mError: [0mFile not found: F:\论文审计\rsi-math-method-loop\lean\lakefile.lean
+[0m✗ [0mRead <repo>/lean/lakefile.lean failed
+[91m[1mError: [0mFile not found: <repo>\lean\lakefile.lean
 [0m✱ [0mGlob "T2_ternary_even_weight_trap.lean"[90m in . · 0 matches[0m
 [0m
 [0m$ [0mgit status --short
@@ -27,11 +27,11 @@
 ?? method_loop/
 ?? methods/
 [0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean
+[0m→ [0mRead <repo>/lean
 [0m→ [0mRead .
-[0m✱ [0mGlob "**/lakefile.*"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m✱ [0mGlob "**/Track2Coding.lean"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track2Coding.lean
+[0m✱ [0mGlob "**/lakefile.*"[90m in <repo>/lean · 1 match[0m
+[0m✱ [0mGlob "**/Track2Coding.lean"[90m in <repo>/lean · 1 match[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track2Coding.lean
 [0m
 [0m# [0mTodos
 [✓] 检查目标 Lean 文件和工程环境
@@ -45,9 +45,9 @@
 [✓] 写入保持指定声明不变的反例证明
 [•] 运行指定 lake env lean 命令验证
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:10:3: error: unknown tactic
-F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:7:99: error: unsolved goals
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
+<repo>\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:10:3: error: unknown tactic
+<repo>\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean:7:99: error: unsolved goals
 h :
   ∀ (u v : List Nat),
     u.length = v.length →
@@ -59,7 +59,7 @@ hcounter : MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternar
 [0m
 [0m% [0mPatch 1 file
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T2_ternary_even_weight_trap\T2_ternary_even_weight_trap.lean"
 (no output)
 [0m
 [0m# [0mTodos

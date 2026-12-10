@@ -14,8 +14,8 @@
 [ ] 在指定 Lean 工程目录运行 lake env lean 验证
 [0m
 [0m✱ [0mGlob "T1_witness_obstruction.lean"[90m in . · 0 matches[0m
-[0m✱ [0mGrep "def HasBoundedWitness|theorem hereditary_minimal_obstruction|def Hereditary"[90m in F:/论文审计/rsi-math-method-loop/lean · 3 matches[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track1Graph.lean
+[0m✱ [0mGrep "def HasBoundedWitness|theorem hereditary_minimal_obstruction|def Hereditary"[90m in <repo>/lean · 3 matches[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track1Graph.lean
 [0m
 [0m# [0mTodos
 [✓] 检查 HasBoundedWitness 的定义及目标文件现状
@@ -29,7 +29,7 @@
 [✓] 编写完整 Lean 证明文件，保留指定声明
 [•] 在指定 Lean 工程目录运行 lake env lean 验证
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T1_witness_obstruction\T1_witness_obstruction.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T1_witness_obstruction\T1_witness_obstruction.lean"
 (no output)
 [0m
 [0m# [0mTodos

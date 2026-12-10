@@ -1,0 +1,34 @@
+# 在 forge 中先接检索，再接证明
+
+目标是让 [RSI-Math](https://github.com/dabuliudi/RSI-Math) 的证明任务能从方法找到引理，也能从引理回到方法。先在本仓库验证最短路径，再在目标工作树适配；不要覆盖上游的任务队列、Lean 工具链或定理库。
+
+### 1 · 建立可比较的起点
+
+记录目标仓库的版本与 `lean/lean-toolchain`。在本仓库运行 `python -m unittest discover -s tests -v`；在目标仓库的 `lean/` 运行上游构建命令 `lake build Forge Mathlib2`。本仓库验证的是 4.36.0，跨版本迁移必须按目标工具链重新编译。
+
+### 2 · 连接只读索引
+
+在 `forge/` 的适配层调用 `method_loop.registry.retrieve_dual_entry`。使本仓库的 `method_loop` 包在 Python 导入路径上，显式传入两个目录参数，避免模块默认路径仍指回原型。以下从目标仓库根目录运行；`cards` 指向经过映射的目标方法库：
+
+```python
+from pathlib import Path
+from method_loop.registry import retrieve_dual_entry
+
+shards = Path("lean/Mathlib2/Shard")
+cards = Path("forge/methods/library.json")
+hits = retrieve_dual_entry("Fibonacci mod prime", lean_dir=shards, methods_file=cards)
+print([t["full_name"] for t in hits["theorems"]])
+print([m["id"] for m in hits["methods"]])
+```
+
+索引器只看指定目录一层的 `.lean`，按声明行与首个 namespace 识别 theorem/def。先挑一个已知分片核对全名；嵌套命名空间、多模块或非标准声明需接目标库现有索引，不能把空检索解释成“无此定理”。把 `lean_theorems` 与 `lean_counterexamples` 映射到真实声明并用 `#check` 验名。原卡上的 `MethodLoop.*` 不会因更换目录自动变成 `Mathlib2.*`；没有对应声明的卡先留在原型库。
+
+### 3 · 将候选变成可重放的分片
+
+从通过项中挑一个有标签、验证范围和原文可核对的命题；记录版本、假设和依赖。在目标工程中新建分片、按上游模块约定导入，对命题类型进行独立核对。用目标工程的 `lake env lean <分片文件>` 检查，再构建包含该模块的 Mathlib2 目标。Python 脚本只用于独立数值对照，在隔离环境内运行；不要将其输出当作 Lean 证明。
+
+### 4 · 验收并启用回流
+
+同一题先跑 G0，再测仅定理检索与双入口检索。正向验收：查询目标定理，返回对应方法 ID；反向验收：只给方法关键词，结果应补齐已映射的支撑声明。检查未命中时仍能直出。每次用独立会话登记 Token，未解也入账。目标声明经内核重放后才调用 `record_verified_variant(..., methods_file=cards)`；该函数是写入器，本身不验证证明。先用方法库副本跑通，复查差异后再让上游维护者决定是否接入正式库。
+
+论文审计卡与 Lean 证明卡遵循不同 Schema。前者给出验算步骤，不应直接传给证明卡检索器；含待核线索的原始记录、提交正文和私有运行日志也不随迁移复制。

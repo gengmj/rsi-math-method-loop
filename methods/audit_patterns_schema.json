@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "minItems": 6,
+  "maxItems": 6,
+  "items": {
+    "type": "object",
+    "properties": {
+      "topic": {
+        "enum": [
+          "code",
+          "seq",
+          "graph",
+          "nt",
+          "alg",
+          "other"
+        ]
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "procedure": {
+        "type": "string",
+        "minLength": 1
+      },
+      "boundary": {
+        "type": "string",
+        "minLength": 1
+      },
+      "corpus_papers": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "kit_papers": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "matching_kit_papers": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "topic",
+      "name",
+      "procedure",
+      "boundary",
+      "corpus_papers",
+      "kit_papers",
+      "matching_kit_papers"
+    ],
+    "additionalProperties": false
+  }
+}

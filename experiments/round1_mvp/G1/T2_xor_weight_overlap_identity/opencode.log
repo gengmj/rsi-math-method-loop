@@ -13,9 +13,9 @@
 [ ] 编写目标 Lean 文件中的完整证明
 [ ] 在 Lean 工程目录运行指定 lake env lean 命令并确认通过
 [0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track2Coding.lean
+[0m→ [0mRead <repo>/lean/MethodLoop/Track2Coding.lean
 [0m✱ [0mGlob "T2_xor_weight_overlap_identity.lean"[90m in . · 0 matches[0m
-[0m✱ [0mGrep "def (hammingWeight|commonOnes|xorVec)|theorem hammingWeight_xor_le"[90m in F:/论文审计/rsi-math-method-loop/lean/MethodLoop · 4 matches[0m
+[0m✱ [0mGrep "def (hammingWeight|commonOnes|xorVec)|theorem hammingWeight_xor_le"[90m in <repo>/lean/MethodLoop · 4 matches[0m
 [0m% [0mPatch 1 file
 [0m
 [0m# [0mTodos
@@ -23,7 +23,7 @@
 [✓] 编写目标 Lean 文件中的完整证明
 [•] 在 Lean 工程目录运行指定 lake env lean 命令并确认通过
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G1\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G1\T2_xor_weight_overlap_identity\T2_xor_weight_overlap_identity.lean"
 (no output)
 [0m
 [0m# [0mTodos

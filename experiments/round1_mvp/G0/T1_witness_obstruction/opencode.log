@@ -14,12 +14,12 @@
 [ ] Write requested theorem proof file with exact statement
 [ ] Verify file using the specified lake env lean command
 [0m
-[0m✗ [0mRead F:/论文审计/rsi-math-method-loop/lean/lakefile.lean failed
-[91m[1mError: [0mFile not found: F:\论文审计\rsi-math-method-loop\lean\lakefile.lean
-[0m✱ [0mGlob "**/Track1Graph.lean"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m✱ [0mGrep "HasBoundedWitness"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
-[0m→ [0mRead F:/论文审计/rsi-math-method-loop/lean/MethodLoop/Track1Graph.lean
-[0m✱ [0mGlob "lakefile.*"[90m in F:/论文审计/rsi-math-method-loop/lean · 1 match[0m
+[0m✗ [0mRead <repo>/lean/lakefile.lean failed
+[91m[1mError: [0mFile not found: <repo>\lean\lakefile.lean
+[0m✱ [0mGlob "**/Track1Graph.lean"[90m in <repo>/lean · 1 match[0m
+[0m✱ [0mGrep "HasBoundedWitness"[90m in <repo>/lean · 1 match[0m
+[0m→ [0mRead <repo>/lean/MethodLoop/Track1Graph.lean
+[0m✱ [0mGlob "lakefile.*"[90m in <repo>/lean · 1 match[0m
 [0m✱ [0mGlob "T1_witness_obstruction.lean"[90m in . · 0 matches[0m
 [0m
 [0m# [0mTodos
@@ -34,7 +34,7 @@
 [✓] Write requested theorem proof file with exact statement
 [•] Verify file using the specified lake env lean command
 [0m
-[0m$ [0mlake env lean "F:\论文审计\rsi-math-method-loop\experiments\round1_mvp\G0\T1_witness_obstruction\T1_witness_obstruction.lean"
+[0m$ [0mlake env lean "<repo>\experiments\round1_mvp\G0\T1_witness_obstruction\T1_witness_obstruction.lean"
 (no output)
 [0m
 [0m# [0mTodos
