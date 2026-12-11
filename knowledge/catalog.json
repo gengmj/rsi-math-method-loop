@@ -322,31 +322,31 @@
     }
   ],
   "debug_metrics": {
-    "samples": 42,
-    "compiled": 12,
+    "samples": 496,
+    "compiled": 125,
     "review_rejected": 9,
     "repaired_approved": 0,
-    "submitted": 3,
-    "rate_limit_failures": 19,
+    "submitted": 119,
+    "rate_limit_failures": 41,
     "review_fidelity_cards": 7,
     "method_cards": 8,
     "formalisation_cards": 12,
-    "error_fix_cards": 1,
-    "compile_pass_rate": 0.2857142857142857,
+    "error_fix_cards": 4,
+    "compile_pass_rate": 0.25201612903225806,
     "review_categories": {
       "isolated_arithmetic": 6,
-      "missing_definitions": 7,
-      "quantifier_mismatch": 5,
+      "missing_definitions": 9,
+      "quantifier_mismatch": 6,
       "incomplete_witness": 7,
-      "skipped_core_theorems": 2,
-      "convention_drift": 6,
-      "junk_values": 7
+      "skipped_core_theorems": 5,
+      "convention_drift": 8,
+      "junk_values": 8
     },
     "retrieval_hits": {
-      "review_fidelity_cards": 40,
-      "method_cards": 3,
-      "formalisation_cards": 40,
-      "error_fix_cards": 11
+      "review_fidelity_cards": 93,
+      "method_cards": 12,
+      "formalisation_cards": 137,
+      "error_fix_cards": 22
     }
   },
   "paired_corpus": {
@@ -385,7 +385,7 @@
   "domains": {
     "alg": {
       "audited_papers": 8,
-      "modelling_cards": 3
+      "modelling_cards": 2
     },
     "code": {
       "audited_papers": 15,
@@ -393,15 +393,15 @@
     },
     "graph": {
       "audited_papers": 38,
-      "modelling_cards": 1
+      "modelling_cards": 2
     },
     "nt": {
       "audited_papers": 46,
-      "modelling_cards": 0
+      "modelling_cards": 1
     },
     "other": {
       "audited_papers": 49,
-      "modelling_cards": 8
+      "modelling_cards": 7
     },
     "seq": {
       "audited_papers": 10,
@@ -425,7 +425,7 @@
       "summary": "二审发现的语义偏移与修复策略"
     },
     "error_fix_cards": {
-      "count": 1,
+      "count": 4,
       "file": "methods/error_fix_cards.json",
       "summary": "编译诊断与修复提示"
     },

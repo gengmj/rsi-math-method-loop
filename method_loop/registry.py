@@ -86,14 +86,34 @@ def retrieve_theorems(
     return [t for _, t in scored[:top_k]]
 
 
+def compute_card_utility(card: dict[str, Any]) -> float:
+    """AlphaEvolve-style bounded utility score from observed card telemetry."""
+    tel = card.get("telemetry")
+    if not isinstance(tel, dict):
+        return 0.0
+    hits = int(tel.get("hits") or 0)
+    if hits <= 0:
+        return 0.0
+    passed = int(tel.get("pass_with_card") or 0)
+    failed = int(tel.get("fail_with_card") or 0)
+    avg_tok_delta = float(tel.get("avg_token_delta") or 0.0)
+    sentinel_hurt = int(tel.get("sentinel_hurt") or 0)
+    smoothed_rate = (passed + 1.0) / (passed + failed + 2.0)
+    rate_term = (smoothed_rate - 0.5) * 1.2
+    token_term = max(-1.0, min(1.0, -avg_tok_delta / 50000.0)) * 0.8
+    sentinel_penalty = -0.6 * sentinel_hurt
+    return max(-2.0, min(2.0, round(rate_term + token_term + sentinel_penalty, 4)))
+
+
 def retrieve_dual_entry(
     query_text: str,
     track: str | None = None,
     min_method_score: float = 3.5,
     lean_dir: Path = LEAN_LIB_DIR,
     methods_file: Path = METHODS_FILE,
+    include_deprecated: bool = False,
 ) -> dict[str, Any]:
-    """双向检索（G2 完整闭环入口一 + 入口二，带置信度阈值防噪声污染）。"""
+    """双向检索（G2 完整闭环入口一 + 入口二，带置信度阈值、收益选父排序与低效卡淘汰）。"""
     theorems = retrieve_theorems(query_text, track=track, top_k=6, lean_dir=lean_dir)
     thm_names = {t["full_name"] for t in theorems}
     q_toks = _tokenize(query_text)
@@ -101,6 +121,9 @@ def retrieve_dual_entry(
     methods = load_methods(methods_file)
     matched_methods: list[tuple[float, dict[str, Any]]] = []
     for m in methods:
+        tel = m.get("telemetry") or {}
+        if not include_deprecated and isinstance(tel, dict) and tel.get("status") == "deprecated":
+            continue
         # 入口一反查：是否关联到命中的 Lean 定理
         linked_hits = len(thm_names & set(m.get("lean_theorems") or []))
         # 入口二按卡点/关键词检索
@@ -117,8 +140,9 @@ def retrieve_dual_entry(
         kw_hits = len(q_toks & m_toks)
         track_bonus = 2.0 if (track and m.get("track") == track) else 0.0
         exact_link = any(ref.split(".")[-1].lower() in q_toks for ref in m.get("lean_theorems", []))
-        score = (8 if exact_link else 0) + linked_hits * 2.5 + kw_hits * 1.0 + track_bonus
-        if score >= min_method_score:
+        base_score = (8 if exact_link else 0) + linked_hits * 2.5 + kw_hits * 1.0 + track_bonus
+        if base_score >= min_method_score:
+            score = base_score + compute_card_utility(m)
             matched_methods.append((score, m))
 
     matched_methods.sort(key=lambda x: (-x[0], x[1]["id"]))
@@ -176,3 +200,84 @@ def record_verified_variant(
         return updated
 
     return edit_library(methods_file, "schema", edit)
+
+
+def record_card_outcome(
+    method_id: str,
+    passed: bool,
+    token_delta: float = 0.0,
+    sentinel_hurt: bool = False,
+    methods_file: Path = METHODS_FILE,
+) -> dict[str, Any] | None:
+    """原子更新方法卡实测收益账本，并按确定性规则维护 active/watch/deprecated 状态。"""
+    from .cards import edit_library, _public
+
+    def edit(data):
+        for m in data.get("methods") or []:
+            if m.get("id") != method_id:
+                continue
+            prev = m.get("telemetry") if isinstance(m.get("telemetry"), dict) else {}
+            prev_hits = int(prev.get("hits") or 0)
+            hits = prev_hits + 1
+            pass_cnt = int(prev.get("pass_with_card") or 0) + (1 if passed else 0)
+            fail_cnt = int(prev.get("fail_with_card") or 0) + (0 if passed else 1)
+            prev_avg = float(prev.get("avg_token_delta") or 0.0)
+            avg_delta = round((prev_avg * prev_hits + float(token_delta)) / hits, 2)
+            hurt_cnt = int(prev.get("sentinel_hurt") or 0) + (1 if sentinel_hurt else 0)
+            pass_rate = pass_cnt / hits
+            if hurt_cnt >= 2 or (hits >= 5 and pass_rate < 0.25 and avg_delta > 0):
+                status = "deprecated"
+            elif hurt_cnt >= 1 or (hits >= 3 and avg_delta > 0 and pass_rate < 0.6):
+                status = "watch"
+            else:
+                status = "active"
+            telemetry = {
+                "hits": hits,
+                "pass_with_card": pass_cnt,
+                "fail_with_card": fail_cnt,
+                "avg_token_delta": avg_delta,
+                "sentinel_hurt": hurt_cnt,
+                "status": status,
+                "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+            _public(telemetry)
+            m["telemetry"] = telemetry
+            return telemetry
+        return None
+
+    return edit_library(methods_file, "schema", edit)
+
+
+def summarize_card_telemetry(methods_file: Path = METHODS_FILE) -> dict[str, Any]:
+    """汇总全部方法卡的收益账本与淘汰状态，供上层门禁评审。"""
+    methods = load_methods(methods_file)
+    by_status = {"active": 0, "watch": 0, "deprecated": 0}
+    rows = []
+    tracked = 0
+    for m in methods:
+        tel = m.get("telemetry") if isinstance(m.get("telemetry"), dict) else {}
+        status = tel.get("status", "active")
+        by_status[status] = by_status.get(status, 0) + 1
+        hits = int(tel.get("hits") or 0)
+        if hits > 0:
+            tracked += 1
+        rows.append(
+            {
+                "id": m["id"],
+                "name": m["name"],
+                "status": status,
+                "hits": hits,
+                "pass_with_card": int(tel.get("pass_with_card") or 0),
+                "fail_with_card": int(tel.get("fail_with_card") or 0),
+                "avg_token_delta": float(tel.get("avg_token_delta") or 0.0),
+                "sentinel_hurt": int(tel.get("sentinel_hurt") or 0),
+                "utility": compute_card_utility(m),
+            }
+        )
+    rows.sort(key=lambda r: (-r["utility"], -r["hits"], r["id"]))
+    return {
+        "total_cards": len(methods),
+        "tracked_cards": tracked,
+        "by_status": by_status,
+        "cards": rows,
+    }

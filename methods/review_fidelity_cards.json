@@ -35,8 +35,8 @@
       "对象",
       "definition"
     ],
-    "evidence_count": 7,
-    "verified_at": "2026-12-10T13:31:57Z"
+    "evidence_count": 9,
+    "verified_at": "2026-12-11T11:30:13Z"
   },
   {
     "id": "RF-QUANTIFIERS",
@@ -54,8 +54,8 @@
       "正整数",
       "quantifier"
     ],
-    "evidence_count": 5,
-    "verified_at": "2026-12-10T13:31:57Z"
+    "evidence_count": 6,
+    "verified_at": "2026-12-11T07:24:45Z"
   },
   {
     "id": "RF-WITNESS",
@@ -91,8 +91,8 @@
       "主结果",
       "核心"
     ],
-    "evidence_count": 2,
-    "verified_at": "2026-12-10T13:31:57Z"
+    "evidence_count": 5,
+    "verified_at": "2026-12-11T11:30:13Z"
   },
   {
     "id": "RF-CONVENTIONS",
@@ -109,8 +109,8 @@
       "索引",
       "convention"
     ],
-    "evidence_count": 6,
-    "verified_at": "2026-12-10T13:31:57Z"
+    "evidence_count": 8,
+    "verified_at": "2026-12-11T11:30:13Z"
   },
   {
     "id": "RF-JUNK",
@@ -128,7 +128,7 @@
       "非零",
       "未定义"
     ],
-    "evidence_count": 7,
-    "verified_at": "2026-12-10T13:31:57Z"
+    "evidence_count": 8,
+    "verified_at": "2026-12-11T07:24:45Z"
   }
 ]

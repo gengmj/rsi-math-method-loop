@@ -62,6 +62,96 @@
           "lean_theorem": "Sub.S0.solution",
           "summary": "refute · change, exact, intro, norm_num, rw, simp, simp_all",
           "verified_at": "2026-12-11T05:42:01Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_4",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:00:00Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_1",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, convert, exact, intro, norm_num, omega, push_cast, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:04:11Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_6",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, decide, exact, intro, linarith, norm_num, omega, push_cast, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:09:34Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_8",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, exact_mod_cast, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:14:46Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_9",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:15:09Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_10",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:20:57Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_11",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, convert, decide, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T06:25:28Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_13",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:30:44Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_14",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, convert, decide, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T06:49:24Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_20",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T08:32:39Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_22",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, convert, decide, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, push_cast, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T08:39:00Z"
+        },
+        {
+          "task_id": "official:prove:A1634.claim_2",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, exact, intro, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T08:48:39Z"
+        },
+        {
+          "task_id": "official:prove:A1639.claim_5",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, convert, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T09:01:31Z"
+        },
+        {
+          "task_id": "official:prove:A1640.claim_7",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, omega, push_cast, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T09:26:27Z"
+        },
+        {
+          "task_id": "official:prove:A1640.claim_5",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T09:27:12Z"
         }
       ]
     },
@@ -205,6 +295,84 @@
           "lean_theorem": "Sub.S0.solution",
           "summary": "refute · change, exact, intro, norm_num, rw, simp, simp_all",
           "verified_at": "2026-12-11T05:42:01Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_4",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:00:00Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_1",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, convert, exact, intro, norm_num, omega, push_cast, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:04:11Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_6",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, decide, exact, intro, linarith, norm_num, omega, push_cast, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:09:34Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_8",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, exact_mod_cast, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:14:46Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_9",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:15:09Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_10",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:20:57Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_11",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, convert, decide, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T06:25:28Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_13",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T06:30:44Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_14",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, constructor, convert, decide, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T06:49:24Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_20",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, exact, intro, linarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T08:32:39Z"
+        },
+        {
+          "task_id": "official:prove:A1633.claim_22",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, change, constructor, convert, decide, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, push_cast, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T08:39:00Z"
+        },
+        {
+          "task_id": "official:prove:A1640.claim_7",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, omega, push_cast, rfl, ring, rw, simp, simp_all",
+          "verified_at": "2026-12-11T09:26:27Z"
+        },
+        {
+          "task_id": "official:prove:A1640.claim_5",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, rfl, ring, rw, simp",
+          "verified_at": "2026-12-11T09:27:12Z"
         }
       ]
     },

@@ -41,6 +41,19 @@
               "type": "object",
               "required": ["task_id", "lean_theorem", "summary", "verified_at"]
             }
+          },
+          "telemetry": {
+            "type": "object",
+            "properties": {
+              "hits": { "type": "integer", "minimum": 0 },
+              "pass_with_card": { "type": "integer", "minimum": 0 },
+              "fail_with_card": { "type": "integer", "minimum": 0 },
+              "avg_token_delta": { "type": "number" },
+              "sentinel_hurt": { "type": "integer", "minimum": 0 },
+              "status": { "type": "string", "enum": ["active", "watch", "deprecated"] },
+              "updated_at": { "type": "string" }
+            },
+            "additionalProperties": false
           }
         }
       }

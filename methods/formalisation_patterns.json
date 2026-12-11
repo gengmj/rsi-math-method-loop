@@ -44,37 +44,49 @@
   {
     "id": "FM-1010.3231",
     "paper": "1010.3231",
-    "domain": "alg",
+    "domain": "graph",
     "lean_version": "v4.36.0",
     "mathlib_imports": [
       "Mathlib"
     ],
     "mathlib_symbols": [
+      "Field",
       "Fin",
+      "Finset",
+      "Int",
       "Matrix",
       "Matrix.det",
-      "Matrix.mulVec",
       "Nat",
+      "Polynomial",
+      "Rat",
       "Real",
+      "Set",
       "Set.range",
+      "SimpleGraph",
       "Submodule.span"
     ],
     "modeling_patterns": [
       "用 Fin 类型编码指标范围，区分维数与最大下标。",
-      "检查边界输入及空类型，区分合法实例与空真。"
+      "逆元在零点也有值；用非零前提限定域上参数。"
     ],
     "keywords": [
-      "alg",
+      "graph",
+      "Field",
       "Fin",
+      "Finset",
+      "Int",
       "Matrix",
       "Matrix.det",
-      "Matrix.mulVec",
       "Nat",
+      "Polynomial",
+      "Rat",
       "Real",
+      "Set",
       "Set.range",
+      "SimpleGraph",
       "Submodule.span"
     ],
-    "verified_at": "2026-12-10T13:11:06Z"
+    "verified_at": "2026-12-11T07:56:00Z"
   },
   {
     "id": "FM-1001.1311",
@@ -120,24 +132,35 @@
   {
     "id": "FM-1006.0590",
     "paper": "1006.0590",
-    "domain": "other",
+    "domain": "nt",
     "lean_version": "v4.36.0",
     "mathlib_imports": [
       "Mathlib"
     ],
     "mathlib_symbols": [
-      "List",
-      "Nat"
+      "Fin",
+      "Finset",
+      "Fintype",
+      "Nat",
+      "Nat.Prime",
+      "Real",
+      "Set"
     ],
     "modeling_patterns": [
-      "检查边界输入及空类型，区分合法实例与空真。"
+      "用 Fin 类型编码指标范围，区分维数与最大下标。",
+      "为分母单列非零条件，核对除法在零点的约定。"
     ],
     "keywords": [
-      "other",
-      "List",
-      "Nat"
+      "nt",
+      "Fin",
+      "Finset",
+      "Fintype",
+      "Nat",
+      "Nat.Prime",
+      "Real",
+      "Set"
     ],
-    "verified_at": "2026-12-10T13:08:30Z"
+    "verified_at": "2026-12-11T11:53:18Z"
   },
   {
     "id": "FM-1201.6529",
@@ -185,20 +208,31 @@
       "Mathlib"
     ],
     "mathlib_symbols": [
+      "Fin",
+      "Finset",
       "Int",
       "List",
-      "Nat"
+      "Nat",
+      "Rat",
+      "Real",
+      "Set"
     ],
     "modeling_patterns": [
-      "检查边界输入及空类型，区分合法实例与空真。"
+      "用 Fin 类型编码指标范围，区分维数与最大下标。",
+      "为分母单列非零条件，核对除法在零点的约定。"
     ],
     "keywords": [
       "other",
+      "Fin",
+      "Finset",
       "Int",
       "List",
-      "Nat"
+      "Nat",
+      "Rat",
+      "Real",
+      "Set"
     ],
-    "verified_at": "2026-12-10T13:31:57Z"
+    "verified_at": "2026-12-11T07:20:39Z"
   },
   {
     "id": "FM-1410.2164",
@@ -210,26 +244,34 @@
     ],
     "mathlib_symbols": [
       "Fin",
+      "Finset",
       "Int",
       "Matrix",
       "Matrix.mulVec",
       "Nat",
-      "SimpleGraph"
+      "Rat",
+      "Real",
+      "SimpleGraph",
+      "ZMod"
     ],
     "modeling_patterns": [
       "用 Fin 类型编码指标范围，区分维数与最大下标。",
-      "检查边界输入及空类型，区分合法实例与空真。"
+      "为分母单列非零条件，核对除法在零点的约定。"
     ],
     "keywords": [
       "graph",
       "Fin",
+      "Finset",
       "Int",
       "Matrix",
       "Matrix.mulVec",
       "Nat",
-      "SimpleGraph"
+      "Rat",
+      "Real",
+      "SimpleGraph",
+      "ZMod"
     ],
-    "verified_at": "2026-12-10T13:31:57Z"
+    "verified_at": "2026-12-11T07:13:23Z"
   },
   {
     "id": "FM-1108.1445",

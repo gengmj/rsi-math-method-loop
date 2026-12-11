@@ -6,7 +6,7 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 # Lean 审计记忆
 
 先核对目标的定义、量词和前提，再选引理。编译通过只验证 Lean 声明，不验证它忠实于论文。
-训练快照：42 份产物，12 份编译通过，3 份已提交。
+训练快照：496 份产物，125 份编译通过，119 份已提交。
 
 ## 可导入的 Lean 声明
 
@@ -62,21 +62,22 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 
 ## 二审：先查高频语义偏移
 
-- **非法输入仍有值**（7 份）：显式排除未定义输入。补充非零、非空或成员资格前提
-- **对象没有定义**（7 份）：显式编码核心对象及构造关系。先形式化定义，再在结论中引用它
+- **对象没有定义**（9 份）：显式编码核心对象及构造关系。先形式化定义，再在结论中引用它
+- **约定不一致**（8 份）：固定论文的方向、归一化和索引。在类型或定义中明确约定并检查边界
+- **非法输入仍有值**（8 份）：显式排除未定义输入。补充非零、非空或成员资格前提
 - **见证不满足前提**（7 份）：同一见证须满足全部约束。对单个候选见证逐项核对假设
-- **约定不一致**（6 份）：固定论文的方向、归一化和索引。在类型或定义中明确约定并检查边界
 - **数值检验代替命题**（6 份）：保留实例与原定义的联系。从参数化定义推导待比较的两侧
-- **量词范围错位**（5 份）：核对量词顺序和指标边界。逐一对齐绑定变量、依赖与界限
-- **核心结论遗漏**（2 份）：逐条核对主定理与依赖。对照全文补齐主结论及其分支
+- **量词范围错位**（6 份）：核对量词顺序和指标边界。逐一对齐绑定变量、依赖与界限
+- **核心结论遗漏**（5 份）：逐条核对主定理与依赖。对照全文补齐主结论及其分支
 
 ## Mathlib v4.36.0：建模模式与符号
 
-- 检查边界输入及空类型，区分合法实例与空真。（10 张卡）；同组卡中记录的符号：Fin、Int、List、Matrix、Matrix.det、Matrix.mulVec、Nat、Rat、Real、Real.exp、Set.range、SimpleGraph、Submodule.span
-- 用 Fin 类型编码指标范围，区分维数与最大下标。（2 张卡）；同组卡中记录的符号：Fin、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Real、Set.range、SimpleGraph、Submodule.span
+- 检查边界输入及空类型，区分合法实例与空真。（6 张卡）；同组卡中记录的符号：Nat、Rat、Real、Real.exp
+- 用 Fin 类型编码指标范围，区分维数与最大下标。（4 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、List、Matrix、Matrix.det、Matrix.mulVec、Nat、Nat.Prime、Polynomial、Rat、Real、Set、Set.range、SimpleGraph、Submodule.span、ZMod
+- 为分母单列非零条件，核对除法在零点的约定。（3 张卡）；同组卡中记录的符号：Fin、Finset、Fintype、Int、List、Matrix、Matrix.mulVec、Nat、Nat.Prime、Rat、Real、Set、SimpleGraph、ZMod
+- 逆元在零点也有值；用非零前提限定域上参数。（2 张卡）；同组卡中记录的符号：Field、Fin、Finset、Int、Matrix、Matrix.det、Nat、Polynomial、Rat、Real、Set、Set.range、SimpleGraph、Submodule.span
 - 用显式存在见证表达不等条件，检查前提何时为空。（1 张卡）；同组卡中记录的符号：Group
 - 用群乘法与逆元明确共轭方向，保留因子次序。（1 张卡）；同组卡中记录的符号：Group
-- 逆元在零点也有值；用非零前提限定域上参数。（1 张卡）；同组卡中记录的符号：Field
 
 ## 证明方法与失效边界
 
@@ -107,7 +108,10 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 
 ## Lean 4.36：从诊断找修复卡
 
-- `unknown module`（9 次）：在锁定依赖的工程中运行 lake env lean，并核对导入模块。
+- `unsolved goals`（10 次）：根据剩余目标调整策略
+- `tactic failed`（9 次）：根据剩余目标调整策略
+- `type mismatch`（8 次）：对齐参数类型、强制转换与实例
+- `unknown module`（5 次）：在锁定依赖的工程中运行 lake env lean，并核对导入模块。
 
 ## 按任务取回最小上下文
 

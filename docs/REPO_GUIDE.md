@@ -23,7 +23,7 @@
 | `benchmarks/` | 6 道已见微基准 | 不与未见论文留出集合混用 |
 | `experiments/round1_mvp/` | G0/G1/G2 共 18 次实测，6 条方法回写 | 依照 [ABLATION_PROTOCOL.md](ABLATION_PROTOCOL.md) 复现 |
 | `method_loop/`、`tests/` | 工具与验收实现 | `python -m method_loop verify` 运行全部测试 |
-| `docs/`、`README.md` | 导览、历史报告、协议与移植说明 | 人工更新事实解释，保留自动指标区 |
+| `docs/`、`README.md` | 导览、历史报告、协议、双层自改进 SOP（[RSI_LOOP_SOP.md](RSI_LOOP_SOP.md)）与移植说明 | 人工更新事实解释，保留自动指标区 |
 
 **时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。调试快照另有 42 份产物、12 份编译通过；它与 27 条公共 theorem、36 条配对是不同计数单位。
 

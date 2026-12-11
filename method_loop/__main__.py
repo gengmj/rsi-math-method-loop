@@ -53,6 +53,8 @@ def main(argv=None):
     sub.add_parser("export-skill")
     sub.add_parser("corpus-check")
     sub.add_parser("corpus-stats").add_argument("--format", choices=("json", "md"), default="json")
+    ct = sub.add_parser("card-telemetry")
+    ct.add_argument("--format", choices=("json", "md"), default="json")
     sync = sub.add_parser("sync")
     sync.add_argument("--source-dir", required=True)
     sync.add_argument("--offline", action="store_true")
@@ -70,6 +72,23 @@ def main(argv=None):
             result = summarize_corpus()
             print(markdown_summary(result) if args.format == "md" else
                   json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.cmd == "card-telemetry":
+        summary = registry.summarize_card_telemetry()
+        if args.format == "md":
+            lines = [
+                f"方法卡总数：{summary['total_cards']}（已记账：{summary['tracked_cards']}）",
+                "",
+                "| ID | 状态 | 命中 | 通过 | 失败 | 均值 Token Δ | 哨兵退化 | Utility |",
+                "|---|---|---:|---:|---:|---:|---:|---:|",
+            ]
+            for c in summary["cards"]:
+                lines.append(
+                    f"| `{c['id']}` | {c['status']} | {c['hits']} | {c['pass_with_card']} | "
+                    f"{c['fail_with_card']} | {c['avg_token_delta']:.1f} | {c['sentinel_hurt']} | {c['utility']:+.4f} |"
+                )
+            print("\n".join(lines))
+        else:
+            print(json.dumps(summary, ensure_ascii=False, indent=2))
     elif args.cmd == "verify":
         return subprocess.call([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT)
     elif args.cmd == "sync":

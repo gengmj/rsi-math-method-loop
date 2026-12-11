@@ -3,12 +3,48 @@
     "id": "EF-HISTORY-UNKNOWN-MODULE",
     "category": "import_missing",
     "error_signature": "unknown module",
-    "hit_count": 9,
+    "hit_count": 5,
     "fix_pattern": "在锁定依赖的工程中运行 lake env lean，并核对导入模块。",
     "keywords": [
       "import_missing",
       "unknown module"
     ],
-    "verified_at": "2026-12-10T13:39:57Z"
+    "verified_at": "2026-12-11T14:28:11Z"
+  },
+  {
+    "id": "EF-HISTORY-TACTIC-FAILED",
+    "category": "tactic_failure",
+    "error_signature": "tactic failed",
+    "hit_count": 9,
+    "fix_pattern": "根据剩余目标调整策略",
+    "keywords": [
+      "tactic_failure",
+      "tactic failed"
+    ],
+    "verified_at": "2026-12-11T11:30:13Z"
+  },
+  {
+    "id": "EF-HISTORY-UNSOLVED-GOALS",
+    "category": "tactic_failure",
+    "error_signature": "unsolved goals",
+    "hit_count": 10,
+    "fix_pattern": "根据剩余目标调整策略",
+    "keywords": [
+      "tactic_failure",
+      "unsolved goals"
+    ],
+    "verified_at": "2026-12-11T11:30:13Z"
+  },
+  {
+    "id": "EF-HISTORY-TYPE-MISMATCH",
+    "category": "type_coercion",
+    "error_signature": "type mismatch",
+    "hit_count": 8,
+    "fix_pattern": "对齐参数类型、强制转换与实例",
+    "keywords": [
+      "type_coercion",
+      "type mismatch"
+    ],
+    "verified_at": "2026-12-11T11:30:13Z"
   }
 ]
