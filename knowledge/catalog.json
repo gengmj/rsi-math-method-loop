@@ -322,7 +322,7 @@
     }
   ],
   "debug_metrics": {
-    "samples": 40,
+    "samples": 42,
     "compiled": 12,
     "review_rejected": 9,
     "repaired_approved": 0,
@@ -332,7 +332,7 @@
     "method_cards": 8,
     "formalisation_cards": 12,
     "error_fix_cards": 1,
-    "compile_pass_rate": 0.3,
+    "compile_pass_rate": 0.2857142857142857,
     "review_categories": {
       "isolated_arithmetic": 6,
       "missing_definitions": 7,
@@ -347,6 +347,39 @@
       "method_cards": 3,
       "formalisation_cards": 40,
       "error_fix_cards": 11
+    }
+  },
+  "paired_corpus": {
+    "total": 36,
+    "semantic_status": {
+      "drifted": 7,
+      "equivalent": 27,
+      "inconclusive": 2
+    },
+    "source_layer": {
+      "deidentified_drift_probe": 9,
+      "method_loop_kernel_seed": 27
+    },
+    "domain": {
+      "alg": 2,
+      "code": 7,
+      "graph": 8,
+      "nt": 10,
+      "other": 3,
+      "seq": 6
+    },
+    "drift_categories": {
+      "convention_drift": 1,
+      "incomplete_witness": 1,
+      "isolated_arithmetic": 1,
+      "junk_values": 1,
+      "missing_definitions": 1,
+      "quantifier_mismatch": 1,
+      "skipped_core_theorems": 1
+    },
+    "label_authority": {
+      "deidentified_synthetic_probe": 9,
+      "lean_kernel_and_authored_seed": 27
     }
   },
   "domains": {

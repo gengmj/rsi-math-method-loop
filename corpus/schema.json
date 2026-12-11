@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Public NL–Lean semantic audit pairs",
+  "type": "array",
+  "minItems": 1,
+  "items": {"$ref": "#/$defs/pair"},
+  "$defs": {
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "family_id", "source_layer", "seen_status", "domain", "lean_version", "nl_statement", "lean_code", "lean_module", "compiled", "semantic_status", "drift_categories", "label_authority", "audit_rationale", "usage_role"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^(PAIR-ML|PROBE-DRIFT|PROBE-INC)-[0-9]{3,}$"},
+        "family_id": {"type": "string", "minLength": 1},
+        "source_layer": {"enum": ["method_loop_kernel_seed", "round1_mvp_benchmark", "deidentified_drift_probe", "public_calibration", "unseen_paper"]},
+        "seen_status": {"enum": ["seen_debug_or_seed", "unseen_holdout"]},
+        "domain": {"enum": ["graph", "code", "seq", "nt", "alg", "other"]},
+        "lean_version": {"const": "v4.36.0"},
+        "nl_statement": {"type": "string", "minLength": 1},
+        "lean_code": {"type": "string", "minLength": 1},
+        "lean_module": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "object", "additionalProperties": false, "required": ["module", "full_name"], "properties": {
+              "module": {"type": "string", "pattern": "^MethodLoop\\.[A-Za-z0-9_]+$"},
+              "full_name": {"type": "string", "pattern": "^MethodLoop\\.[A-Za-z0-9_]+\\.[A-Za-z0-9_']+$"}
+            }}
+          ]
+        },
+        "compiled": {"type": "boolean"},
+        "semantic_status": {"enum": ["equivalent", "drifted", "inconclusive"]},
+        "drift_categories": {"type": "array", "uniqueItems": true, "items": {"enum": ["isolated_arithmetic", "missing_definitions", "quantifier_mismatch", "incomplete_witness", "skipped_core_theorems", "convention_drift", "junk_values"]}},
+        "label_authority": {"enum": ["lean_kernel_and_authored_seed", "deidentified_synthetic_probe", "dual_human_adjudicated", "machine_candidate_only"]},
+        "audit_rationale": {"type": "string", "minLength": 1},
+        "usage_role": {"enum": ["sft_rl_seed_anchor", "r1_gate_drift_probe", "eval_only_holdout", "quarantined_inconclusive"]},
+        "reverse_explanation_notes": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"semantic_status": {"const": "drifted"}}}, "then": {"properties": {"drift_categories": {"minItems": 1}}}},
+        {"if": {"properties": {"semantic_status": {"const": "equivalent"}}}, "then": {"properties": {"drift_categories": {"maxItems": 0}}}},
+        {"if": {"properties": {"semantic_status": {"const": "inconclusive"}}}, "then": {"properties": {"usage_role": {"const": "quarantined_inconclusive"}}}},
+        {"if": {"properties": {"source_layer": {"const": "method_loop_kernel_seed"}}}, "then": {"properties": {
+          "lean_module": {"type": "object"}, "compiled": {"const": true}, "semantic_status": {"const": "equivalent"},
+          "label_authority": {"const": "lean_kernel_and_authored_seed"}, "seen_status": {"const": "seen_debug_or_seed"}, "usage_role": {"const": "sft_rl_seed_anchor"}
+        }}},
+        {"if": {"properties": {"source_layer": {"const": "deidentified_drift_probe"}}}, "then": {"properties": {
+          "lean_module": {"type": "null"}, "label_authority": {"const": "deidentified_synthetic_probe"}, "seen_status": {"const": "seen_debug_or_seed"}
+        }}},
+        {"if": {"properties": {"source_layer": {"const": "deidentified_drift_probe"}, "semantic_status": {"const": "drifted"}}}, "then": {"properties": {"usage_role": {"const": "r1_gate_drift_probe"}, "compiled": {"const": true}}}},
+        {"if": {"properties": {"label_authority": {"const": "machine_candidate_only"}}}, "then": {"properties": {"usage_role": {"enum": ["eval_only_holdout", "quarantined_inconclusive"]}}}},
+        {"if": {"properties": {"source_layer": {"const": "unseen_paper"}}}, "then": {"properties": {"seen_status": {"const": "unseen_holdout"}, "usage_role": {"enum": ["eval_only_holdout", "quarantined_inconclusive"]}}}},
+        {"if": {"properties": {"seen_status": {"const": "unseen_holdout"}}}, "then": {"properties": {"usage_role": {"enum": ["eval_only_holdout", "quarantined_inconclusive"]}}}}
+      ]
+    }
+  }
+}

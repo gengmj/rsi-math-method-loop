@@ -36,7 +36,7 @@ class MemoryExport(unittest.TestCase):
     def test_cli_export_and_private_overlap(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for folder in ("method_loop", "methods", "knowledge", "audits", "lean/MethodLoop"):
+            for folder in ("method_loop", "methods", "knowledge", "audits", "corpus", "lean/MethodLoop"):
                 shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
             subprocess.run([sys.executable, "-X", "utf8", "-m", "method_loop", "export-skill"],
                            cwd=root, check=True, capture_output=True)

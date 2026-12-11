@@ -2,6 +2,27 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "paired_corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "semantic_status", "source_layer", "domain", "drift_categories", "label_authority"],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "semantic_status": {
+          "type": "object", "additionalProperties": false,
+          "required": ["equivalent", "drifted", "inconclusive"],
+          "properties": {
+            "equivalent": {"type": "integer", "minimum": 0},
+            "drifted": {"type": "integer", "minimum": 0},
+            "inconclusive": {"type": "integer", "minimum": 0}
+          }
+        },
+        "source_layer": {"$ref": "#/$defs/counts"},
+        "domain": {"$ref": "#/$defs/counts"},
+        "drift_categories": {"$ref": "#/$defs/counts"},
+        "label_authority": {"$ref": "#/$defs/counts"}
+      }
+    },
     "theorems": {
       "type": "array",
       "items": {
@@ -329,6 +350,9 @@
       ],
       "additionalProperties": false
     }
+  },
+  "$defs": {
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
   },
   "required": [
     "theorems",

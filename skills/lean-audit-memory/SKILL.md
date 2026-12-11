@@ -6,7 +6,7 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 # Lean 审计记忆
 
 先核对目标的定义、量词和前提，再选引理。编译通过只验证 Lean 声明，不验证它忠实于论文。
-训练快照：40 份产物，12 份编译通过，3 份已提交。
+训练快照：42 份产物，12 份编译通过，3 份已提交。
 
 ## 可导入的 Lean 声明
 
@@ -51,6 +51,14 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 - `MethodLoop.Track3Mathlib2Bridge.fib_ge_one_of_pos` · theorem
 - `MethodLoop.Track3Mathlib2Bridge.sumFib_mod_eq` · theorem
 - `MethodLoop.Track3Mathlib2Bridge.fib_sum_mod5_counterexample` · theorem
+
+## 自然语言 ↔ Lean 配对语料
+
+`corpus/nl_lean_pairs.json`：36 条；drifted 7、equivalent 27、inconclusive 2。
+种子是内核证明 + 作者编写的文字对齐，不是独立人类金标；合成漂移探针只作门禁评测，待定样例隔离。
+按 family_id 整组切分；当前均为已见种子或调试样例，不可宣称未见泛化成绩。
+运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；
+`python -m method_loop corpus-stats` 只输出统计。详见 `docs/REPO_GUIDE.md`。
 
 ## 二审：先查高频语义偏移
 

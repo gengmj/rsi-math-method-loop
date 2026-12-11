@@ -1,0 +1,127 @@
+"""Semantic corpus gates, including real isolated Lean compilation (no mocks)."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+from jsonschema import Draft202012Validator, ValidationError
+from method_loop import registry
+from method_loop.corpus_builder import (ROOT, PAIRS, check_probe, check_public,
+                                       summarize_corpus, validate_corpus)
+from method_loop.curate_audits import PRIVATE, read, strings
+from method_loop.memory_exporter import CATALOG, SKILL
+
+
+class PairedCorpus(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = read(ROOT/PAIRS)
+        cls.schema = read(ROOT/"corpus/schema.json")
+
+    def test_schema_and_source_coverage(self):
+        Draft202012Validator.check_schema(self.schema)
+        Draft202012Validator(self.schema).validate(self.rows)
+        result = validate_corpus(compile_lean=False)
+        expected = {t["full_name"] for t in registry.index_lean_theorems() if t["kind"] == "theorem"}
+        seeds = [r for r in self.rows if r["source_layer"] == "method_loop_kernel_seed"]
+        self.assertGreaterEqual(len(seeds), 20)
+        self.assertEqual({r["lean_module"]["full_name"] for r in seeds}, expected)
+        self.assertEqual(result["seed_anchors_checked"], len(expected))
+        self.assertGreaterEqual(sum(r["semantic_status"] == "inconclusive" for r in self.rows), 2)
+
+    def test_real_lean_kernel_and_seven_category_gate(self):
+        # Full validation builds MethodLoop, prints every seed's axioms, then
+        # starts a fresh lake env lean --stdin process for every compiled probe.
+        report = validate_corpus()
+        probes = [r for r in self.rows if r["source_layer"] == "deidentified_drift_probe" and r["compiled"]]
+        self.assertEqual({p["id"] for p in report["probe_checks"]}, {p["id"] for p in probes})
+        self.assertTrue(all(p["returncode"] == 0 and p["axioms_checked"] for p in report["probe_checks"]))
+        categories = {r["category"] for r in read(ROOT/"methods/review_fidelity_cards.json")}
+        drifted = [r for r in probes if r["semantic_status"] == "drifted"]
+        self.assertEqual(categories, {c for r in drifted for c in r["drift_categories"]})
+        self.assertEqual(len(categories), 7)
+
+    def test_false_compilation_and_illegal_proofs_are_rejected(self):
+        row = deepcopy(next(r for r in self.rows if r["id"] == "PROBE-DRIFT-001"))
+        for proof in ("sorry", "admit", "axiom forged : False", "exact False.elim (by assumption)"):
+            with self.subTest(proof=proof):
+                row["lean_code"] = "namespace CorpusProbe\ntheorem probe : False := by " + proof + "\nend CorpusProbe"
+                with self.assertRaises(ValueError):
+                    check_probe(row)
+
+    def test_authority_and_quarantine_schema_boundaries(self):
+        validator = Draft202012Validator(self.schema)
+        changes = [
+            (0, "label_authority", "dual_human_adjudicated"),
+            (0, "compiled", False),
+            (0, "drift_categories", ["junk_values"]),
+            (-1, "usage_role", "sft_rl_seed_anchor"),
+            (-3, "drift_categories", []),
+            (-3, "label_authority", "dual_human_adjudicated"),
+            (-3, "seen_status", "unseen_holdout"),
+        ]
+        for index, key, value in changes:
+            with self.subTest(index=index, key=key):
+                rows = deepcopy(self.rows)
+                rows[index][key] = value
+                with self.assertRaises(ValidationError):
+                    validator.validate(rows)
+
+    def test_anchor_ids_and_family_leakage_fail_closed(self):
+        for key, value in (("lean_code", "theorem forged : True"),
+                           ("lean_module", {"module": "MethodLoop.Track1Graph", "full_name": "MethodLoop.Track1Graph.missing"})):
+            rows = deepcopy(self.rows)
+            rows[0][key] = value
+            with self.assertRaisesRegex(ValueError, "anchor"):
+                validate_corpus(rows=rows, compile_lean=False)
+        rows = deepcopy(self.rows)
+        rows[-1]["id"] = rows[-2]["id"]
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            validate_corpus(rows=rows, compile_lean=False)
+        rows = deepcopy(self.rows)
+        holdout = deepcopy(rows[-1])
+        holdout.update(id="PROBE-INC-999", source_layer="public_calibration",
+                       label_authority="machine_candidate_only", seen_status="unseen_holdout", compiled=False)
+        rows.append(holdout)
+        with self.assertRaisesRegex(ValueError, "Family leakage"):
+            validate_corpus(rows=rows, compile_lean=False)
+
+    def test_privacy_regex_and_withheld_windows(self):
+        # The same tree-wide PRIVATE regex used by test_repo_integrity applies
+        # to all corpus fields, including keys and Lean snippets.
+        self.assertFalse(any(PRIVATE.search(s) for s in strings(self.rows)))
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp)
+            check_public(self.rows, source)
+            rows = deepcopy(self.rows)
+            rows[0]["audit_rationale"] = "Q:" + "/private/material"
+            with self.assertRaisesRegex(ValueError, "Private material"):
+                check_public(rows, source)
+            path = source/"runs/synthetic/result.json"
+            path.parent.mkdir(parents=True)
+            withheld = "SYNTHETIC_WITHHELD_WINDOW_MARKER_1234567890"
+            path.write_text(json.dumps({"claims": [{"status": "fail", "quote": withheld}]}), encoding="utf8")
+            rows = deepcopy(self.rows)
+            rows[-1]["audit_rationale"] = "partial: " + withheld[3:29]
+            with self.assertRaisesRegex(ValueError, "overlap"):
+                check_public(rows, source)
+
+    def test_cli_summary_and_export_agree(self):
+        summary = summarize_corpus(self.rows)
+        output = subprocess.check_output([sys.executable, "-X", "utf8", "-m", "method_loop", "corpus-stats"],
+                                         cwd=ROOT, encoding="utf8")
+        self.assertEqual(json.loads(output), summary)
+        md = subprocess.check_output([sys.executable, "-X", "utf8", "-m", "method_loop", "corpus-stats", "--format", "md"],
+                                     cwd=ROOT, encoding="utf8")
+        self.assertIn("| drifted |", md)
+        self.assertEqual(read(ROOT/CATALOG)["paired_corpus"], summary)
+        skill = (ROOT/SKILL).read_text("utf8")
+        for status, count in summary["semantic_status"].items():
+            self.assertIn(f"{status} {count}", skill)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,37 +1,62 @@
-# RSI-Math Method Loop · Lean 审计记忆
+# RSI-Math Method Loop · 定理库、Agent 记忆与语义审计语料
 
-把每次论文审计、Lean 4 形式化、二审和证明／证伪沉淀为自己的知识资产：公共 Lean 定理库、四类方法与调试卡片，以及 Agent 可直接读取的 [Memory Skill](skills/lean-audit-memory/SKILL.md)。
+## 这个库到底用来干什么？
 
-```mermaid
-flowchart LR
-    A[论文审计] --> B[提取命题与边界] --> C[Lean 形式化]
-    C --> D[编译与语义二审] --> E[证明或证伪]
-    E --> F[可导入的公共声明]
-    D --> G[脱敏方法与调试卡]
-    F --> H[知识目录与 Agent Skill]
-    G --> H
-    H -->|为下一题检索引理与失效边界| B
+把数学审计中可公开、可复现的成果变成下一次任务能直接使用的资产，核心用途有四项：
+
+1. **公共 Lean 定理库**：Lean **v4.36.0** 下的 `MethodLoop`，可直接 `import MethodLoop` 复用证明与定义。
+2. **Agent 方法与调试记忆外挂**：`methods/` 保存建模、证明、二审与报错修复经验；`skills/lean-audit-memory/` 可挂载或作为上下文读取，CLI 支持检索。
+3. **自然语言 ↔ Lean 4 配对语料库**：`corpus/` 使用 **equivalent / drifted / inconclusive** 三态标签，为下游语义审计门禁评测、未来 SFT/RL 后训练提供分层底座。**编译通过不等于语义忠实**，作者编写的种子也不是独立人类金标。
+4. **真实审计与消融实测账本**：保留真实论文审计、G0/G1/G2 六题实测和移植文档，供复现与向 RSI-Math 迁移。历史报告为 **106 篇**快照；当前公开清单为 **166 篇**，两个时间截面不可混算。
+
+## 这个库里到底有什么内容？
+
+以下是本轮建库时的真实规模；机器可读最新值见 `knowledge/catalog.json` 与 `corpus-stats`。
+
+| 目录 | 内容与规模 | 适用人群 / 调用方式 |
+|---|---|---|
+| [lean/](lean/) | 4 个公共模块，27 个 theorem、13 个 def；锁定 v4.36.0 | 形式化工程师：`import MethodLoop`；在 `lean/` 运行 `lake build` |
+| [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、1 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
+| [corpus/](corpus/) | 36 对：27 equivalent、7 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 语义门禁 / 后训练研究者：读取 JSON，按家族切分；用 `corpus-check` 真实编译核验 |
+| [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
+| [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
+| [audits/](audits/) | 166 篇公开审计记录、通过项索引、Token / 费用账本与优化对照；调试快照 42 份产物、12 份编译通过 | 复现者：以原始 JSON 为准；待核线索只能作匿名统计 |
+| [benchmarks/](benchmarks/) | 6 道微基准与任务描述 | 评测者：结合消融协议复跑，不视为未见论文泛化评测 |
+| [experiments/](experiments/) | Round 1 六题 × G0/G1/G2，共 18 次实测及 Lean 产物、6 条回写记录 | 复现者：查 `round1_mvp/results.json` 连接证明与成本 |
+| [method_loop/](method_loop/) | 检索、回流、整理、导出、同步与语料检查工具 | 工程接入：`python -m method_loop --help` |
+| [docs/](docs/) | 全景导览、历史审计口径、消融协议、RSI-Math 移植说明 | 合作者：从 [REPO_GUIDE.md](docs/REPO_GUIDE.md) 开始 |
+
+**能直接用**：公共 Lean 声明、脱敏方法卡、Agent Skill、带用途限制的配对语料。`Sub.S0.solution` 是提交产物名，不能从 `MethodLoop` 导入。**仅作待核统计线索**：未经 Lean L2 确认的 L0/L1 记录；有限实例通过也不代替一般证明。**绝不公开**：未确认论文的点名错误指控、原文片段、反例细节、未确认脚本、本机隐私路径和凭证。
+
+### 语料标签怎么用？
+
+| 三态 | 当前数量 | 权威度与用途边界 |
+|---|---:|---|
+| `equivalent` | 27 | `lean_kernel_and_authored_seed`：内核验证的是 Lean 证明，文字对齐由本轮执行者编写；只作已见种子锚点 |
+| `drifted` | 7 | `deidentified_synthetic_probe`：完全原创教学探针；代码全部可编译，但不能忠实表达目标，只作 R1 Gate 1 评测 |
+| `inconclusive` | 2 | 缺少上下文或约定；代码可编译仍须隔离，交人工裁定，不自动入训练库 |
+
+全部 36 条均为 `seen_debug_or_seed`，没有未见留出集或独立双人裁定金标。按 `family_id` 整组切分；关联引理和同源变体不能跨训练 / 评测集合。`lean_module` 用模块名与声明全名锚定种子，种子的 `lean_code` 保存完整签名；探针保存独立完整片段，每条在新进程编译，不写入公共命名空间。详见[语料规范](docs/REPO_GUIDE.md)。
+
+## 常用 CLI
+
+在仓库根目录运行；本轮验收环境为 Python 3.13、`jsonschema`、Git 和仓库锁定的 Lean / Lake。不要运行 `lake update`。
+
+```sh
+python -X utf8 -m method_loop query --action prove --query "hereditary_minimal_obstruction"
+python -X utf8 -m method_loop query --action review --query "量词 边界" --format json
+python -X utf8 -m method_loop corpus-stats
+python -X utf8 -m method_loop corpus-stats --format md
+python -X utf8 -m method_loop corpus-check
+python -X utf8 -m method_loop ingest --submissions-dir ../lean_submissions
+python -X utf8 -m method_loop export-skill
+python -X utf8 -m method_loop verify
+python -X utf8 -m method_loop sync --source-dir ../audit-workspace --offline
 ```
 
-## 自有知识资产总览
+`query --action` 支持 `formalise / review / prove / refute`，用 `--error` 加入编译诊断。`corpus-stats` 只统计；`corpus-check` 检查 Schema、家族边界、脱敏、源码签名，构建公共模块并实际逐条编译探针、审查公理依赖。`export-skill` 只进行结构校验与确定性导出；完整验收仍须运行 `corpus-check` 和 `verify`。`ingest` 用于持有本地审计产物时回流；它不自动授权样本入训练集。
 
-| 资产 | 何时使用 |
-|---|---|
-| [公共 Lean 定理与定义](lean/MethodLoop/) | 用 `import MethodLoop` 引入已编译声明。单次提交的 `Sub.S0.solution` 不能从本库导入。 |
-| [方法与调试卡](methods/) | 建模查符号，二审查语义偏移，证明或证伪查前提与失效边界，编译失败查修复卡。历史审计卡单列归档。 |
-| [机器可读总目录](knowledge/catalog.json) | 按模块取签名，按方向查审计覆盖，读取当前各库规模。 |
-| [Agent Memory Skill](skills/lean-audit-memory/SKILL.md) | 直接读取确定性生成的引理与经验索引。 |
-| [训练快照](audits/debug_layer_stats.json) | 查看编译、二审、提交及检索命中计数；快照与实时库规模分开统计。 |
-
-## 三步复用
-
-在仓库根目录运行。环境：Python 3.10+、`jsonschema`、Git 和仓库锁定版本的 Lean / Lake。
-
-1. **查**：`python -m method_loop query --action prove --query "hereditary_minimal_obstruction"`。可改用 `formalise`、`review` 或 `refute`；加 `--error` 查询编译诊断，加 `--format json` 供程序读取。
-2. **回流**：持有本地 Lean 产物时运行 `python -m method_loop ingest --submissions-dir ../lean_submissions`。只需从公开资产重建目录和 Skill 时运行 `python -m method_loop export-skill`。
-3. **验收**：`python -m method_loop verify` 检查卡片 Schema、公开树脱敏、历史指标与 Lean 编译／公理依赖。
-
-**挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端配置的技能目录，或直接把其中的 `SKILL.md` 作为任务上下文引入。执行检索命令时仍以本仓库为工作目录。
+**挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端技能目录，或直接引入其中的 `SKILL.md`。执行 CLI 时仍以本仓库为工作目录。
 
 ## 首轮：六题都解出，G2 的总 Token 少了 17%
 
@@ -62,6 +87,6 @@ flowchart LR
 
 用 `python -m method_loop sync --source-dir ../audit-workspace --offline` 从只读来源重建快照并运行门禁，不推送。只有显式传入 `--push` 才会进入发布流程。
 
-未获 Lean 确认的 L0/L1 fail 只作待核实线索：不发布原文、反例、脚本或本机路径。含 fail 的论文在公开清单中匿名汇总。有限实例验算通过不能代替一般性证明；详见[审计语料口径](docs/AUDIT_CORPUS_REPORT.md)与[消融协议](docs/ABLATION_PROTOCOL.md)。
+未获 Lean 确认的 L0/L1 fail 只作待核实线索：不发布原文、反例、脚本或本机路径。含 fail 的论文在公开清单中匿名汇总。有限实例验算通过不能代替一般性证明；详见[历史 106 篇审计快照口径](docs/AUDIT_CORPUS_REPORT.md)、[消融协议](docs/ABLATION_PROTOCOL.md)与[全景维护导览](docs/REPO_GUIDE.md)。上方自动指标区直接对应当前优化对照 JSON，人工编辑须保留标记与表格。
 
 [MIT License](LICENSE)

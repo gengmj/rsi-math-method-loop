@@ -51,6 +51,8 @@ def main(argv=None):
     sub.add_parser("ingest").add_argument("--submissions-dir", required=True, type=Path)
     sub.add_parser("verify")
     sub.add_parser("export-skill")
+    sub.add_parser("corpus-check")
+    sub.add_parser("corpus-stats").add_argument("--format", choices=("json", "md"), default="json")
     sync = sub.add_parser("sync")
     sync.add_argument("--source-dir", required=True)
     sync.add_argument("--offline", action="store_true")
@@ -59,6 +61,15 @@ def main(argv=None):
     if args.cmd == "query":
         result = query(args.action, args.query, args.error)
         print(json.dumps(result, ensure_ascii=False) if args.format == "json" else markdown(result))
+    elif args.cmd in ("corpus-check", "corpus-stats"):
+        from .corpus_builder import markdown_summary, summarize_corpus, validate_corpus
+        if args.cmd == "corpus-check":
+            result = validate_corpus()
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            result = summarize_corpus()
+            print(markdown_summary(result) if args.format == "md" else
+                  json.dumps(result, ensure_ascii=False, indent=2))
     elif args.cmd == "verify":
         return subprocess.call([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT)
     elif args.cmd == "sync":

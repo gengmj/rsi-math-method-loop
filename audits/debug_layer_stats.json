@@ -1,5 +1,5 @@
 {
-  "samples": 40,
+  "samples": 42,
   "compiled": 12,
   "review_rejected": 9,
   "repaired_approved": 0,
@@ -9,7 +9,7 @@
   "method_cards": 8,
   "formalisation_cards": 12,
   "error_fix_cards": 1,
-  "compile_pass_rate": 0.3,
+  "compile_pass_rate": 0.2857142857142857,
   "review_categories": {
     "isolated_arithmetic": 6,
     "missing_definitions": 7,

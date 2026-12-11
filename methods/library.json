@@ -50,6 +50,18 @@
           "lean_theorem": "experiments/round1_mvp/G2/T1_nonhereditary_even_sum_trap/T1_nonhereditary_even_sum_trap.lean::T1_nonhereditary_even_sum_trap",
           "summary": "[disprove] 去掉删边单调性后的假排除命题（偶数和长度约束反例）",
           "verified_at": "2026-12-10T07:40:32Z"
+        },
+        {
+          "task_id": "official:refute:A1673.claim_16",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "refute · apply, change, constructor, decide, exact, intro, norm_num, omega, rfl, rw, simp",
+          "verified_at": "2026-12-11T05:41:35Z"
+        },
+        {
+          "task_id": "official:refute:A1671.claim_1",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "refute · change, exact, intro, norm_num, rw, simp, simp_all",
+          "verified_at": "2026-12-11T05:42:01Z"
         }
       ]
     },
@@ -181,7 +193,20 @@
         "degree",
         "handshake"
       ],
-      "proven_variants": []
+      "proven_variants": [
+        {
+          "task_id": "official:refute:A1673.claim_16",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "refute · apply, change, constructor, decide, exact, intro, norm_num, omega, rfl, rw, simp",
+          "verified_at": "2026-12-11T05:41:35Z"
+        },
+        {
+          "task_id": "official:refute:A1671.claim_1",
+          "lean_theorem": "Sub.S0.solution",
+          "summary": "refute · change, exact, intro, norm_num, rw, simp, simp_all",
+          "verified_at": "2026-12-11T05:42:01Z"
+        }
+      ]
     },
     {
       "id": "M-CODE-02",

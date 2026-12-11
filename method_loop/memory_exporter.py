@@ -9,6 +9,7 @@ from jsonschema import validate
 from . import cards, registry
 from .curate_audits import PRIVATE, read, strings
 from .sync_lock import acquire
+from .corpus_builder import validate_corpus
 
 ROOT = registry.REPO_ROOT
 CATALOG = "knowledge/catalog.json"
@@ -37,7 +38,8 @@ def _snapshot(root):
     models = Counter(r["domain"] for r in banks["formalisation_patterns"])
     metrics = read(root / "audits/debug_layer_stats.json")
     validate(metrics, read(root / "methods/debug_layer_stats_schema.json"))
-    catalog = dict(theorems=theorems, debug_metrics=metrics,
+    paired = validate_corpus(root, compile_lean=False)["summary"]
+    catalog = dict(theorems=theorems, debug_metrics=metrics, paired_corpus=paired,
                    domains={d: dict(audited_papers=counts[d], modelling_cards=models[d])
                             for d in sorted(counts.keys() | models.keys())},
                    card_banks={k: dict(count=len(banks[k]), file=f"methods/{stem}.json", summary=summary)
@@ -55,7 +57,15 @@ def _skill(c, banks):
              "", "## 可导入的 Lean 声明", "", "使用 `import MethodLoop`；完整签名见 `knowledge/catalog.json`。"]
     for t in c["theorems"]:
         lines.append(f"- `{t['full_name']}` · {t['kind']}")
-    lines += ["", "## 二审：先查高频语义偏移", ""]
+    paired = c["paired_corpus"]
+    lines += ["", "## 自然语言 ↔ Lean 配对语料", "",
+              f"`corpus/nl_lean_pairs.json`：{paired['total']} 条；" +
+              "、".join(f"{k} {n}" for k, n in paired["semantic_status"].items()) + "。",
+              "种子是内核证明 + 作者编写的文字对齐，不是独立人类金标；合成漂移探针只作门禁评测，待定样例隔离。",
+              "按 family_id 整组切分；当前均为已见种子或调试样例，不可宣称未见泛化成绩。",
+              "运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；",
+              "`python -m method_loop corpus-stats` 只输出统计。详见 `docs/REPO_GUIDE.md`。",
+              "", "## 二审：先查高频语义偏移", ""]
     for r in sorted(banks["review_fidelity_cards"], key=lambda r: (-r["evidence_count"], r["id"])):
         lines.append(f"- **{r['title']}**（{r['evidence_count']} 份）：{r['rule']}。{r['fix_strategy']}")
     lines += ["", "## Mathlib v4.36.0：建模模式与符号", ""]
