@@ -1,0 +1,405 @@
+{
+  "theorems": [
+    {
+      "kind": "theorem",
+      "name": "bounded_witness_obstruction",
+      "full_name": "MethodLoop.AuditedTheorems.bounded_witness_obstruction",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem bounded_witness_obstruction {α : Type} {P Q : List α → Prop} {k : Nat}\n    (hWit : MethodLoop.Track1Graph.HasBoundedWitness P Q k)\n    (hNoQ : ∀ ws : List α, ws.length = k + 1 → ¬ Q ws) :\n    ∀ xs : List α, xs.length > k → ¬ P xs"
+    },
+    {
+      "kind": "theorem",
+      "name": "xor_weight_overlap_identity",
+      "full_name": "MethodLoop.AuditedTheorems.xor_weight_overlap_identity",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem xor_weight_overlap_identity (u v : List Bool) (hlen : u.length = v.length) :\n    MethodLoop.Track2Coding.hammingWeight (MethodLoop.Track2Coding.xorVec u v) +\n      2 * MethodLoop.Track2Coding.commonOnes u v =\n    MethodLoop.Track2Coding.hammingWeight u + MethodLoop.Track2Coding.hammingWeight v"
+    },
+    {
+      "kind": "theorem",
+      "name": "ternary_even_weight_not_closed",
+      "full_name": "MethodLoop.AuditedTheorems.ternary_even_weight_not_closed",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem ternary_even_weight_not_closed :\n    ¬ (∀ u v : List Nat, u.length = v.length →\n        MethodLoop.Track2Coding.ternaryWeight u % 2 = 0 →\n        MethodLoop.Track2Coding.ternaryWeight v % 2 = 0 →\n        MethodLoop.Track2Coding.ternaryWeight (MethodLoop.Track2Coding.ternaryAdd u v) % 2 = 0)"
+    },
+    {
+      "kind": "theorem",
+      "name": "fib_even_index_sum",
+      "full_name": "MethodLoop.AuditedTheorems.fib_even_index_sum",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem fib_even_index_sum (n : Nat) :\n    MethodLoop.Track3Mathlib2Bridge.sumFibEven n + 1 =\n    MethodLoop.Track3Mathlib2Bridge.fib (2 * n + 1)"
+    },
+    {
+      "kind": "theorem",
+      "name": "uniform_matching_bound",
+      "full_name": "MethodLoop.AuditedTheorems.uniform_matching_bound",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem uniform_matching_bound {α : Type} (edges : List (List α)) (vertices : List α)\n    (k : Nat) (uniform : ∀ e ∈ edges, e.length = k)\n    (disjoint : edges.flatten.Nodup) (inside : edges.flatten ⊆ vertices) :\n    k * edges.length ≤ vertices.length"
+    },
+    {
+      "kind": "theorem",
+      "name": "degree_sum_twice_edges",
+      "full_name": "MethodLoop.AuditedTheorems.degree_sum_twice_edges",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem degree_sum_twice_edges {α : Type} (edges : List (α × α)) (buckets : List (List α))\n    (incidence : buckets.flatten.Perm (edges.flatMap fun e => [e.1, e.2])) :\n    (buckets.map List.length).sum = 2 * edges.length"
+    },
+    {
+      "kind": "theorem",
+      "name": "degree_sum_even",
+      "full_name": "MethodLoop.AuditedTheorems.degree_sum_even",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem degree_sum_even {α : Type} (edges : List (α × α)) (buckets : List (List α))\n    (h : buckets.flatten.Perm (edges.flatMap fun e => [e.1, e.2])) :\n    (buckets.map List.length).sum % 2 = 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "discard_edge_correction",
+      "full_name": "MethodLoop.AuditedTheorems.discard_edge_correction",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem discard_edge_correction (d base e n : Int)\n    (h : (d - (base + 4 * e * n)) % 8 = 0) : (d - base) % 4 = 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "independence_by_contraction",
+      "full_name": "MethodLoop.AuditedTheorems.independence_by_contraction",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem independence_by_contraction {C X : Type} (zero : C)\n    (low high : C → Prop) (contract : C → X → C)\n    (indep : ∀ μ, low μ → μ = zero)\n    (freeze : ∀ c, high c → ∀ x, low (contract c x))\n    (detect : ∀ c, c ≠ zero → ∃ x, contract c x ≠ zero) :\n    ∀ c, high c → c = zero"
+    },
+    {
+      "kind": "theorem",
+      "name": "finite_sum_rank_bound",
+      "full_name": "MethodLoop.AuditedTheorems.finite_sum_rank_bound",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem finite_sum_rank_bound {α : Type} (combine : α → α → α) (zero : α)\n    (rank : α → Nat) (hz : rank zero = 0)\n    (subadd : ∀ a b, rank (combine a b) ≤ rank a + rank b) (xs : List α) :\n    rank (xs.foldr combine zero) ≤ (xs.map rank).sum"
+    },
+    {
+      "kind": "theorem",
+      "name": "restrict_test_family",
+      "full_name": "MethodLoop.AuditedTheorems.restrict_test_family",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem restrict_test_family {α : Type} {strong weak passes : α → Prop}\n    (incl : ∀ x, weak x → strong x) (cert : ∀ x, strong x → passes x) :\n    ∀ x, weak x → passes x"
+    },
+    {
+      "kind": "theorem",
+      "name": "weight_ratio_positive",
+      "full_name": "MethodLoop.AuditedTheorems.weight_ratio_positive",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem weight_ratio_positive (q lo hi : Nat) (h : (q-1)*hi < q*lo) : 0 < lo"
+    },
+    {
+      "kind": "theorem",
+      "name": "weight_ratio_scale",
+      "full_name": "MethodLoop.AuditedTheorems.weight_ratio_scale",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem weight_ratio_scale (q lo hi c : Nat) (hc : 0 < c) :\n    ((q-1)*(hi*c) < q*(lo*c)) ↔ ((q-1)*hi < q*lo)"
+    },
+    {
+      "kind": "def",
+      "name": "correlation",
+      "full_name": "MethodLoop.AuditedTheorems.correlation",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "def correlation (s : List Int) (k : Nat) : Int"
+    },
+    {
+      "kind": "theorem",
+      "name": "correlation_negate",
+      "full_name": "MethodLoop.AuditedTheorems.correlation_negate",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem correlation_negate (s : List Int) (k : Nat) :\n    correlation (s.map (· * (-1))) k = correlation s k"
+    },
+    {
+      "kind": "theorem",
+      "name": "correlation_reverse",
+      "full_name": "MethodLoop.AuditedTheorems.correlation_reverse",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem correlation_reverse (s : List Int) (k : Nat) (hk : k ≤ s.length) :\n    correlation s.reverse k = correlation s k"
+    },
+    {
+      "kind": "def",
+      "name": "correlationEnergy",
+      "full_name": "MethodLoop.AuditedTheorems.correlationEnergy",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "def correlationEnergy (s : List Int) (lags : List Nat) : Int"
+    },
+    {
+      "kind": "theorem",
+      "name": "energy_negate",
+      "full_name": "MethodLoop.AuditedTheorems.energy_negate",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem energy_negate (s : List Int) (lags : List Nat) :\n    correlationEnergy (s.map (· * (-1))) lags = correlationEnergy s lags"
+    },
+    {
+      "kind": "theorem",
+      "name": "energy_reverse",
+      "full_name": "MethodLoop.AuditedTheorems.energy_reverse",
+      "module": "MethodLoop.AuditedTheorems",
+      "file": "AuditedTheorems.lean",
+      "signature": "theorem energy_reverse (s : List Int) (lags : List Nat) (h : ∀ k ∈ lags, k ≤ s.length) :\n    correlationEnergy s.reverse lags = correlationEnergy s lags"
+    },
+    {
+      "kind": "def",
+      "name": "Hereditary",
+      "full_name": "MethodLoop.Track1Graph.Hereditary",
+      "module": "MethodLoop.Track1Graph",
+      "file": "Track1Graph.lean",
+      "signature": "def Hereditary {α : Type} (P : List α → Prop) : Prop"
+    },
+    {
+      "kind": "theorem",
+      "name": "hereditary_drop_suffix",
+      "full_name": "MethodLoop.Track1Graph.hereditary_drop_suffix",
+      "module": "MethodLoop.Track1Graph",
+      "file": "Track1Graph.lean",
+      "signature": "theorem hereditary_drop_suffix {α : Type} {P : List α → Prop}\n    (hHer : Hereditary P) :\n    ∀ (d : Nat) (xs : List α), P xs → P (xs.drop d)"
+    },
+    {
+      "kind": "theorem",
+      "name": "hereditary_minimal_obstruction",
+      "full_name": "MethodLoop.Track1Graph.hereditary_minimal_obstruction",
+      "module": "MethodLoop.Track1Graph",
+      "file": "Track1Graph.lean",
+      "signature": "theorem hereditary_minimal_obstruction {α : Type} {P : List α → Prop} {k : Nat}\n    (hHer : Hereditary P)\n    (hNoMin : ∀ ys : List α, ys.length = k + 1 → ¬ P ys) :\n    ∀ xs : List α, xs.length > k → ¬ P xs"
+    },
+    {
+      "kind": "theorem",
+      "name": "non_hereditary_counterexample",
+      "full_name": "MethodLoop.Track1Graph.non_hereditary_counterexample",
+      "module": "MethodLoop.Track1Graph",
+      "file": "Track1Graph.lean",
+      "signature": "theorem non_hereditary_counterexample :\n    ¬ (∀ (P : List Nat → Prop),\n        (∀ ys : List Nat, ys.length = 2 → ¬ P ys) →\n        ∀ xs : List Nat, xs.length > 1 → ¬ P xs)"
+    },
+    {
+      "kind": "def",
+      "name": "HasBoundedWitness",
+      "full_name": "MethodLoop.Track1Graph.HasBoundedWitness",
+      "module": "MethodLoop.Track1Graph",
+      "file": "Track1Graph.lean",
+      "signature": "def HasBoundedWitness {α : Type} (P Q : List α → Prop) (k : Nat) : Prop"
+    },
+    {
+      "kind": "def",
+      "name": "hammingWeight",
+      "full_name": "MethodLoop.Track2Coding.hammingWeight",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "def hammingWeight : List Bool → Nat"
+    },
+    {
+      "kind": "def",
+      "name": "xorVec",
+      "full_name": "MethodLoop.Track2Coding.xorVec",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "def xorVec : List Bool → List Bool → List Bool"
+    },
+    {
+      "kind": "def",
+      "name": "commonOnes",
+      "full_name": "MethodLoop.Track2Coding.commonOnes",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "def commonOnes : List Bool → List Bool → Nat"
+    },
+    {
+      "kind": "theorem",
+      "name": "hammingWeight_nil",
+      "full_name": "MethodLoop.Track2Coding.hammingWeight_nil",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "theorem hammingWeight_nil : hammingWeight [] = 0"
+    },
+    {
+      "kind": "theorem",
+      "name": "hammingWeight_xor_le",
+      "full_name": "MethodLoop.Track2Coding.hammingWeight_xor_le",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "theorem hammingWeight_xor_le :\n    ∀ (u v : List Bool), u.length = v.length →\n      hammingWeight (xorVec u v) ≤ hammingWeight u + hammingWeight v"
+    },
+    {
+      "kind": "theorem",
+      "name": "even_weight_xor_closed",
+      "full_name": "MethodLoop.Track2Coding.even_weight_xor_closed",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "theorem even_weight_xor_closed :\n    ∀ (u v : List Bool), u.length = v.length →\n      hammingWeight u % 2 = 0 →\n      hammingWeight v % 2 = 0 →\n      hammingWeight (xorVec u v) % 2 = 0"
+    },
+    {
+      "kind": "def",
+      "name": "ternaryWeight",
+      "full_name": "MethodLoop.Track2Coding.ternaryWeight",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "def ternaryWeight : List Nat → Nat"
+    },
+    {
+      "kind": "def",
+      "name": "ternaryAdd",
+      "full_name": "MethodLoop.Track2Coding.ternaryAdd",
+      "module": "MethodLoop.Track2Coding",
+      "file": "Track2Coding.lean",
+      "signature": "def ternaryAdd : List Nat → List Nat → List Nat"
+    },
+    {
+      "kind": "def",
+      "name": "fib",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.fib",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "def fib : Nat → Nat"
+    },
+    {
+      "kind": "def",
+      "name": "sumFib",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.sumFib",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "def sumFib : Nat → Nat"
+    },
+    {
+      "kind": "def",
+      "name": "sumFibEven",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.sumFibEven",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "def sumFibEven : Nat → Nat"
+    },
+    {
+      "kind": "def",
+      "name": "sumFibOdd",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.sumFibOdd",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "def sumFibOdd : Nat → Nat"
+    },
+    {
+      "kind": "theorem",
+      "name": "fib_sum_identity",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.fib_sum_identity",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "theorem fib_sum_identity : ∀ n : Nat, sumFib n + 1 = fib (n + 2)"
+    },
+    {
+      "kind": "theorem",
+      "name": "fib_ge_one_of_pos",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.fib_ge_one_of_pos",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "theorem fib_ge_one_of_pos : ∀ n : Nat, n ≥ 1 → fib n ≥ 1"
+    },
+    {
+      "kind": "theorem",
+      "name": "sumFib_mod_eq",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.sumFib_mod_eq",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "theorem sumFib_mod_eq (n m : Nat) :\n    sumFib n % m = (fib (n + 2) - 1) % m"
+    },
+    {
+      "kind": "theorem",
+      "name": "fib_sum_mod5_counterexample",
+      "full_name": "MethodLoop.Track3Mathlib2Bridge.fib_sum_mod5_counterexample",
+      "module": "MethodLoop.Track3Mathlib2Bridge",
+      "file": "Track3Mathlib2Bridge.lean",
+      "signature": "theorem fib_sum_mod5_counterexample : sumFib 4 % 5 ≠ 1"
+    }
+  ],
+  "debug_metrics": {
+    "samples": 40,
+    "compiled": 12,
+    "review_rejected": 9,
+    "repaired_approved": 0,
+    "submitted": 3,
+    "rate_limit_failures": 19,
+    "review_fidelity_cards": 7,
+    "method_cards": 8,
+    "formalisation_cards": 12,
+    "error_fix_cards": 1,
+    "compile_pass_rate": 0.3,
+    "review_categories": {
+      "isolated_arithmetic": 6,
+      "missing_definitions": 7,
+      "quantifier_mismatch": 5,
+      "incomplete_witness": 7,
+      "skipped_core_theorems": 2,
+      "convention_drift": 6,
+      "junk_values": 7
+    },
+    "retrieval_hits": {
+      "review_fidelity_cards": 40,
+      "method_cards": 3,
+      "formalisation_cards": 40,
+      "error_fix_cards": 11
+    }
+  },
+  "domains": {
+    "alg": {
+      "audited_papers": 8,
+      "modelling_cards": 3
+    },
+    "code": {
+      "audited_papers": 15,
+      "modelling_cards": 0
+    },
+    "graph": {
+      "audited_papers": 38,
+      "modelling_cards": 1
+    },
+    "nt": {
+      "audited_papers": 46,
+      "modelling_cards": 0
+    },
+    "other": {
+      "audited_papers": 49,
+      "modelling_cards": 8
+    },
+    "seq": {
+      "audited_papers": 10,
+      "modelling_cards": 0
+    }
+  },
+  "card_banks": {
+    "proof_methods": {
+      "count": 8,
+      "file": "methods/library.json",
+      "summary": "证明变换、必要前提与失效边界"
+    },
+    "formalisation_patterns": {
+      "count": 12,
+      "file": "methods/formalisation_patterns.json",
+      "summary": "已编译的建模模式与符号"
+    },
+    "review_fidelity_cards": {
+      "count": 7,
+      "file": "methods/review_fidelity_cards.json",
+      "summary": "二审发现的语义偏移与修复策略"
+    },
+    "error_fix_cards": {
+      "count": 1,
+      "file": "methods/error_fix_cards.json",
+      "summary": "编译诊断与修复提示"
+    },
+    "audit_patterns": {
+      "count": 6,
+      "file": "methods/audit_patterns.json",
+      "summary": "历史归档：各方向的审计步骤与适用边界"
+    }
+  }
+}

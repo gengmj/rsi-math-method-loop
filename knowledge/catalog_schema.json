@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "theorems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "module",
+          "name",
+          "full_name",
+          "signature",
+          "kind",
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "card_banks": {
+      "type": "object",
+      "properties": {
+        "proof_methods": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "count",
+            "file",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "formalisation_patterns": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "count",
+            "file",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "review_fidelity_cards": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "count",
+            "file",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "error_fix_cards": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "count",
+            "file",
+            "summary"
+          ],
+          "additionalProperties": false
+        },
+        "audit_patterns": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "count",
+            "file",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "proof_methods",
+        "formalisation_patterns",
+        "review_fidelity_cards",
+        "error_fix_cards",
+        "audit_patterns"
+      ],
+      "additionalProperties": false
+    },
+    "domains": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "audited_papers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "modelling_cards": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "audited_papers",
+          "modelling_cards"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "debug_metrics": {
+      "type": "object",
+      "properties": {
+        "method_cards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "formalisation_cards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_fix_cards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_fidelity_cards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compiled": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repaired_approved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "submitted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_limit_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compile_pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "review_categories": {
+          "type": "object",
+          "properties": {
+            "isolated_arithmetic": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_definitions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "quantifier_mismatch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "incomplete_witness": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped_core_theorems": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "convention_drift": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "junk_values": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "isolated_arithmetic",
+            "missing_definitions",
+            "quantifier_mismatch",
+            "incomplete_witness",
+            "skipped_core_theorems",
+            "convention_drift",
+            "junk_values"
+          ],
+          "additionalProperties": false
+        },
+        "retrieval_hits": {
+          "type": "object",
+          "properties": {
+            "method_cards": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "formalisation_cards": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error_fix_cards": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "review_fidelity_cards": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "method_cards",
+            "formalisation_cards",
+            "error_fix_cards",
+            "review_fidelity_cards"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "method_cards",
+        "formalisation_cards",
+        "error_fix_cards",
+        "review_fidelity_cards",
+        "samples",
+        "compiled",
+        "review_rejected",
+        "repaired_approved",
+        "submitted",
+        "rate_limit_failures",
+        "compile_pass_rate",
+        "review_categories",
+        "retrieval_hits"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "theorems",
+    "card_banks",
+    "domains",
+    "debug_metrics"
+  ],
+  "additionalProperties": false
+}

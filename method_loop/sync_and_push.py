@@ -13,6 +13,7 @@ if __package__ in (None, ''):
 from method_loop.curate_audits import ROOT, curated_files
 from method_loop.optimization import comparison, update_readme
 from method_loop.sync_lock import acquire
+from method_loop.memory_exporter import memory_files
 
 REMOTE = 'https://github.com/gengmj/rsi-math-method-loop'
 COMPARISON = 'audits/optimization_comparison.json'
@@ -75,6 +76,12 @@ def sync(src, offline, publish, out):
         files['README.md'] = update_readme((ROOT/'README.md').read_text(encoding='utf8'), data).encode()
         for name, content in files.items():
             atomic(ROOT / name, content)
+        memory = memory_files(ROOT, src)
+        for name, content in memory.items():
+            path = ROOT / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic(path, content)
+        files.update(memory)
         groups = data['real_audit']
         out.update(papers_total=sum(r['n'] for r in groups), optimized_papers=groups[1]['n'],
                    round1_savings={r['group']: r['savings'] for r in data['round1_mvp']},
@@ -109,12 +116,12 @@ def sync(src, offline, publish, out):
         pending.unlink(missing_ok=True)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-dir', required=True, type=Path)
     for flag in ('--push', '--offline', '--json'):
         parser.add_argument(flag, action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     out = dict(ok=False, pushed=False, commit=None, changed_files=[], papers_total=None,
                optimized_papers=None, round1_savings={}, real_audit_savings={}, error=None)
     try:

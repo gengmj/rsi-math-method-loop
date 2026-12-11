@@ -37,13 +37,16 @@ def index_lean_theorems(lean_dir: Path = LEAN_LIB_DIR) -> list[dict[str, Any]]:
 
     for lf in sorted(lean_dir.glob("*.lean")):
         src = lf.read_text(encoding="utf-8")
+        # Drop documentation before matching a declaration or its equation clauses.
+        from .cards import _code
+        src = _code(src)
         m_ns = ns_re.search(src)
         ns = m_ns.group(1) if m_ns else f"MethodLoop.{lf.stem}"
         for m in decl_re.finditer(src):
             kind, name, body = m.group(1), m.group(2), m.group(3)
             full_name = f"{ns}.{name}"
             # 截取到 `:=` 为止的声明签名（不含证明体，避免 G1 泄露多余上下文，同时保留完整类型）
-            sig_part = body.split(":=", 1)[0].strip()
+            sig_part = re.split(r":=|\n\s*\|", body, maxsplit=1)[0].strip()
             entries.append(
                 {
                     "kind": kind,

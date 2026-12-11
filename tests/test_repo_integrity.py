@@ -178,7 +178,8 @@ class PublicSnapshot(unittest.TestCase):
     def test_lean_build(self):
         subprocess.run(["lake", "build"], cwd=ROOT / "lean", timeout=240, check=True)
         names = [t["full_name"] for t in registry.index_lean_theorems()
-                 if t["file"] == "AuditedTheorems.lean" and t["kind"] == "theorem"]
+                  ]
+        self.assertTrue(names)
         source = "import MethodLoop\n" + "\n".join("#print axioms " + n for n in names)
         report = subprocess.check_output(["lake", "env", "lean", "--stdin"], input=source,
                                          cwd=ROOT/"lean", encoding="utf8", timeout=60)
@@ -300,7 +301,7 @@ class PublicSnapshot(unittest.TestCase):
     def test_publication_requires_passing_gate(self):
         with self.assertRaises(ValueError):
             sync_and_push.sync(SOURCE, True, True, {})
-        with TemporaryDirectory() as tmp, patch.object(sync_and_push, "ROOT", Path(tmp)), patch.object(
+        with TemporaryDirectory() as tmp, patch.object(sync_and_push, "ROOT", Path(tmp)), patch.object(sync_and_push, "memory_files", return_value={}), patch.object(
                 sync_and_push, "curated_files", return_value={}), patch.object(sync_and_push, "comparison",
                 return_value={"real_audit":[{"n":1},{"n":0,"savings":{}}],"round1_mvp":[]}), patch.object(
                 sync_and_push, "atomic"), patch.object(sync_and_push, "update_readme", return_value=""), patch.object(
@@ -338,7 +339,7 @@ class PublicSnapshot(unittest.TestCase):
                 run("update-ref", "refs/remotes/origin/main", "HEAD")
             fixture = load(sync_and_push.COMPARISON)
             # The nested unittest gate is covered by the failure test; avoid recursion.
-            with patch.object(sync_and_push, "ROOT", root), patch.object(sync_and_push, "git", local_git), patch.object(
+            with patch.object(sync_and_push, "memory_files", return_value={"knowledge/catalog.json": b"{}"}), patch.object(sync_and_push, "ROOT", root), patch.object(sync_and_push, "git", local_git), patch.object(
                     sync_and_push, "curated_files", return_value={}), patch.object(
                     sync_and_push, "comparison", return_value=fixture), patch.object(
                     sync_and_push, "run_gate"):

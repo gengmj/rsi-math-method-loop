@@ -1,29 +1,37 @@
-﻿# RSI-Math Method Loop
+# RSI-Math Method Loop · Lean 审计记忆
 
-从论文里找出值得形式化的命题，再检验已有证明经验能否让下一道题更省。这里有两种可复用的成果：**审计语料提供待证题，Lean 库提供已证声明**。只有后者可以作为证明依赖。
+把每次论文审计、Lean 4 形式化、二审和证明／证伪沉淀为自己的知识资产：公共 Lean 定理库、四类方法与调试卡片，以及 Agent 可直接读取的 [Memory Skill](skills/lean-audit-memory/SKILL.md)。
 
-| 你想做什么 | 从这里开始 |
+```mermaid
+flowchart LR
+    A[论文审计] --> B[提取命题与边界] --> C[Lean 形式化]
+    C --> D[编译与语义二审] --> E[证明或证伪]
+    E --> F[可导入的公共声明]
+    D --> G[脱敏方法与调试卡]
+    F --> H[知识目录与 Agent Skill]
+    G --> H
+    H -->|为下一题检索引理与失效边界| B
+```
+
+## 自有知识资产总览
+
+| 资产 | 何时使用 |
 |---|---|
-| 挑一个可复算的命题 | [通过项与验算脚本](audits/verified_pass_claims.json) · [语料口径与数据字典](docs/AUDIT_CORPUS_REPORT.md) |
-| 引用已编译的引理 | [AuditedTheorems](lean/MethodLoop/AuditedTheorems.lean)：有界见证、码重、自相关、匹配计数、测试族限制与有限和秩界。导入 `MethodLoop`，用 `MethodLoop.AuditedTheorems.<定理名>` 引用。 |
-| 给新任务选验算方法 | [六方向审计卡](methods/audit_patterns.json) · [Schema](methods/audit_patterns_schema.json) |
-| 检查双库是否值得用 | [消融协议与下一轮判据](docs/ABLATION_PROTOCOL.md) · [首轮逐题报告](experiments/round1_mvp/REPORT.md) |
-| 把检索接入 forge | [移植步骤与验收](docs/PORTING_TO_RSI_MATH.md) · [双向检索器](method_loop/registry.py) |
+| [公共 Lean 定理与定义](lean/MethodLoop/) | 用 `import MethodLoop` 引入已编译声明。单次提交的 `Sub.S0.solution` 不能从本库导入。 |
+| [方法与调试卡](methods/) | 建模查符号，二审查语义偏移，证明或证伪查前提与失效边界，编译失败查修复卡。历史审计卡单列归档。 |
+| [机器可读总目录](knowledge/catalog.json) | 按模块取签名，按方向查审计覆盖，读取当前各库规模。 |
+| [Agent Memory Skill](skills/lean-audit-memory/SKILL.md) | 直接读取确定性生成的引理与经验索引。 |
+| [训练快照](audits/debug_layer_stats.json) | 查看编译、二审、提交及检索命中计数；快照与实时库规模分开统计。 |
 
-## 两条链路在哪里相接
+## 三步复用
 
-1. **审计 → 候选。** 首版快照中，106 篇的 223 条结论中，122 条标为 pass，79 条为待 Lean 核实线索，22 条不可测。通过项中 120 条有本地整次验证通过记录；80 条来自全部通过的论文，附实例和脚本。账本中的 P 编号是已有计费但尚无审计结果的任务，不计入论文结论统计。其余记录按 [manifest](audits/manifest.json) 的流水号关联结果。六张审计卡浓缩的是验算步骤与适用边界，不是论文问题列表。
-2. **候选 → 证明。** 核对版本与前提，写出明确的 Lean 命题。在 [Lean 库](lean/MethodLoop/) 查相近声明并反查方法，或从卡点查[证明方法卡](methods/library.json)，再取回支撑引理。三条赛道的锚定卡与专题方法卡均链接到具体声明。
-3. **证明 → 复用。** 新题先与直接 Agent 比较；小参数快筛帮助选择路径，最终由 Lean 判定。将通过复核的变体回流到原卡，保留逐题开销供下一轮决策。
+在仓库根目录运行。环境：Python 3.10+、`jsonschema`、Git 和仓库锁定版本的 Lean / Lake。
 
+1. **查**：`python -m method_loop query --action prove --query "hereditary_minimal_obstruction"`。可改用 `formalise`、`review` 或 `refute`；加 `--error` 查询编译诊断，加 `--format json` 供程序读取。
+2. **回流**：持有本地 Lean 产物时运行 `python -m method_loop ingest --submissions-dir ../lean_submissions`。只需从公开资产重建目录和 Skill 时运行 `python -m method_loop export-skill`。
+3. **验收**：`python -m method_loop verify` 检查卡片 Schema、公开树脱敏、历史指标与 Lean 编译／公理依赖。
 
-## 官方 Lean 产物如何回流
-
-- [建模卡](methods/formalisation_patterns.json)记录已编译的 Prop 建模约定、边界条件与 Mathlib 映射；编译通过不代表论文命题为真。
-- [修复卡](methods/error_fix_cards.json)按规范化诊断检索。只有失败代码发生变化且后续版本通过守卫和编译，才写入修复提示或增加命中数。
-- [证明方法卡](methods/library.json)用 `official:<动作>:<冻结目标>` 区分官方证明变体。`Sub.S0.solution` 是该提交单独编译时的声明，不是可从 MethodLoop 导入的公共引理。
-
-同步只自动发布经过门禁的卡片数据；首次安装的代码及 schema 应先评审入库。
+**挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端配置的技能目录，或直接把其中的 `SKILL.md` 作为任务上下文引入。执行检索命令时仍以本仓库为工作目录。
 
 ## 首轮：六题都解出，G2 的总 Token 少了 17%
 
@@ -50,24 +58,10 @@
 
 <!-- AUTO_METRICS_END -->
 
-## 本地重建与验收
+## 公开边界与同步
 
-在仓库根目录操作。公开副本的验收需要 Python 3.10+、`jsonschema`（支持 Draft 2020-12）、Git 和能运行锁定 Lean 工具链的 elan/lake，不需要私有审计数据、模型账户或付费调用。
+用 `python -m method_loop sync --source-dir ../audit-workspace --offline` 从只读来源重建快照并运行门禁，不推送。只有显式传入 `--push` 才会进入发布流程。
 
-```sh
-python -m unittest discover -s tests -v
-```
-
-持有原始工作区时才需重建。将下面的相对路径换成自己的只读来源目录（含 runs、state.json、token_usage.json 和 paper-audit-method-kit）：
-
-```sh
-python method_loop/sync_and_push.py --source-dir ../audit-workspace --offline
-```
-
-默认只重建公开快照、更新两张表并运行测试，不提交或推送。审核后去掉 --offline 并显式加 --push，才允许向指定仓库 main 发布。缺失方向优先读来源目录的 data/tasks.json 或 tasks.json，否则查询固定的官方任务快照；需完全离线时加 `--offline`，无缓存的缺项保留 unknown。更新快照后应核对分母、方向分布及文档，再运行完整性测试。历史实验无需重新调用模型；归档提示和日志中的 `<repo>` 表示当时的仓库根目录。
-
-## 发布边界
-
-遵循[审计台公开标准](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md)。L0/L1 是待 Lean 核实线索，不代表论文有错。含此类记录的公开清单省去论文号和标题，只保留统计、方向和可用的官方提交入口；方法卡不摘录未确认反例。有限实例通过也不等于普遍命题已证。发布前检查整个待发布工作树，而不仅是新增 JSON，尤其是模型产生的日志。
+未获 Lean 确认的 L0/L1 fail 只作待核实线索：不发布原文、反例、脚本或本机路径。含 fail 的论文在公开清单中匿名汇总。有限实例验算通过不能代替一般性证明；详见[审计语料口径](docs/AUDIT_CORPUS_REPORT.md)与[消融协议](docs/ABLATION_PROTOCOL.md)。
 
 [MIT License](LICENSE)
