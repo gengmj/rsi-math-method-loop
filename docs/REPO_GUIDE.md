@@ -16,7 +16,7 @@
 | `lean/MethodLoop/*.lean` | 4 个模块，27 theorem、13 def；`lake build` 和公理报告 | 新增通用组件后验证并同步配对；工程师 `import MethodLoop` |
 | `methods/library.json` | 8 张证明卡，含公共声明和提交产物两类锚点 | 维护必要前提、变换、失效边界；`query` 双向检索 |
 | 其它 `methods/*.json` | 12 张建模卡、7 张二审卡、1 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；不转载私有逐篇评语 |
-| `corpus/` | 36 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
+| `corpus/` | 43 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
 | `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
 | `audits/manifest.json` 等 | 当前 166 篇审计记录、通过项索引与独立成本账本 | 原始历史账本不得为新实验改数；匿名待核线索只统计 |
@@ -25,7 +25,7 @@
 | `method_loop/`、`tests/` | 工具与验收实现 | `python -m method_loop verify` 运行全部测试 |
 | `docs/`、`README.md` | 导览、历史报告、协议、双层自改进 SOP（[RSI_LOOP_SOP.md](RSI_LOOP_SOP.md)）与移植说明 | 人工更新事实解释，保留自动指标区 |
 
-**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。调试快照另有 42 份产物、12 份编译通过；它与 27 条公共 theorem、36 条配对是不同计数单位。
+**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。调试快照另有 42 份产物、12 份编译通过；它与 27 条公共 theorem、43 条配对是不同计数单位。
 
 **证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。待核线索不是已确认论文错误。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
 
@@ -56,14 +56,14 @@
 | 状态 | 本轮数量 | 可做什么 |
 |---|---:|---|
 | equivalent | 27 | 对齐所有四个公共模块中的核心 theorem，作为已见 SFT/RL 种子锚点；后续训练仍需独立准入流程 |
-| drifted | 7 | 代码全部内核可接受，文字目标却错配；作为 R1 Gate 1 必过的已见语义门禁探针，不作正向训练对 |
+| drifted | 14 | 代码全部内核可接受，文字目标却错配；作为 R1 Gate 1 必过的已见语义门禁探针，不作正向训练对 |
 | inconclusive | 2 | 原创的上下文缺省/约定不明片段；编译也不能放行，隔离等待人工补全与裁定 |
 
-27 条种子的**证明**经内核验证，**自然语言解释**是本轮执行者 `opencode / openai/gpt-6.1-sol` 编写的对齐标签，不是内核证明的 NL 等价，也不是独立双人金标。9 条合成探针的权威度明确为 `deidentified_synthetic_probe`。本轮没有使用 `dual_human_adjudicated`；后续只有真实独立双人裁定并保存可公开追溯的裁定依据，才能采用该标签，机器自动通过或自动二审不能代替它。
+27 条种子的**证明**经内核验证，**自然语言解释**是本轮执行者 `opencode / openai/gpt-6.1-sol` 编写的对齐标签，不是内核证明的 NL 等价，也不是独立双人金标。16 条合成探针的权威度明确为 `deidentified_synthetic_probe`。本轮没有使用 `dual_human_adjudicated`；后续只有真实独立双人裁定并保存可公开追溯的裁定依据，才能采用该标签，机器自动通过或自动二审不能代替它。
 
-`machine_candidate_only` 只能评测或隔离，不能标为训练种子。待定记录一律隔离。未见论文必须是 `unseen_holdout`，仅用于留出评测或隔离。当前全部 36 条已在建库和调试中出现，不能据此报告未见泛化性能。
+`machine_candidate_only` 只能评测或隔离，不能标为训练种子。待定记录一律隔离。未见论文必须是 `unseen_holdout`，仅用于留出评测或隔离。当前全部 43 条已在建库和调试中出现，不能据此报告未见泛化性能。
 
-### 七类真实可编译教学对照
+### 七类真实可编译教学对照（首批示例）
 
 | ID | 类别 | 编译通过仍然漂移的原因 |
 |---|---|---|

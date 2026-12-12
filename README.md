@@ -17,7 +17,7 @@
 |---|---|---|
 | [lean/](lean/) | 4 个公共模块，27 个 theorem、13 个 def；锁定 v4.36.0 | 形式化工程师：`import MethodLoop`；在 `lean/` 运行 `lake build` |
 | [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、1 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
-| [corpus/](corpus/) | 36 对：27 equivalent、7 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 语义门禁 / 后训练研究者：读取 JSON，按家族切分；用 `corpus-check` 真实编译核验 |
+| [corpus/](corpus/) | 43 对：27 equivalent、14 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 语义门禁 / 后训练研究者：读取 JSON，按家族切分；用 `corpus-check` 真实编译核验 |
 | [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
 | [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
 | [audits/](audits/) | 166 篇公开审计记录、通过项索引、Token / 费用账本与优化对照；调试快照 42 份产物、12 份编译通过 | 复现者：以原始 JSON 为准；待核线索只能作匿名统计 |
@@ -33,10 +33,10 @@
 | 三态 | 当前数量 | 权威度与用途边界 |
 |---|---:|---|
 | `equivalent` | 27 | `lean_kernel_and_authored_seed`：内核验证的是 Lean 证明，文字对齐由本轮执行者编写；只作已见种子锚点 |
-| `drifted` | 7 | `deidentified_synthetic_probe`：完全原创教学探针；代码全部可编译，但不能忠实表达目标，只作 R1 Gate 1 评测 |
+| `drifted` | 14 | `deidentified_synthetic_probe`：完全原创教学探针；代码全部可编译，但不能忠实表达目标，只作 R1 Gate 1 评测 |
 | `inconclusive` | 2 | 缺少上下文或约定；代码可编译仍须隔离，交人工裁定，不自动入训练库 |
 
-全部 36 条均为 `seen_debug_or_seed`，没有未见留出集或独立双人裁定金标。按 `family_id` 整组切分；关联引理和同源变体不能跨训练 / 评测集合。`lean_module` 用模块名与声明全名锚定种子，种子的 `lean_code` 保存完整签名；探针保存独立完整片段，每条在新进程编译，不写入公共命名空间。详见[语料规范](docs/REPO_GUIDE.md)。
+全部 43 条均为 `seen_debug_or_seed`，没有未见留出集或独立双人裁定金标。按 `family_id` 整组切分；关联引理和同源变体不能跨训练 / 评测集合。`lean_module` 用模块名与声明全名锚定种子，种子的 `lean_code` 保存完整签名；探针保存独立完整片段，每条在新进程编译，不写入公共命名空间。详见[语料规范](docs/REPO_GUIDE.md)。
 
 ## 常用 CLI
 

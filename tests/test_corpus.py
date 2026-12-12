@@ -54,19 +54,20 @@ class PairedCorpus(unittest.TestCase):
 
     def test_authority_and_quarantine_schema_boundaries(self):
         validator = Draft202012Validator(self.schema)
+        seed_id = self.rows[0]["id"]
         changes = [
-            (0, "label_authority", "dual_human_adjudicated"),
-            (0, "compiled", False),
-            (0, "drift_categories", ["junk_values"]),
-            (-1, "usage_role", "sft_rl_seed_anchor"),
-            (-3, "drift_categories", []),
-            (-3, "label_authority", "dual_human_adjudicated"),
-            (-3, "seen_status", "unseen_holdout"),
+            (seed_id, "label_authority", "dual_human_adjudicated"),
+            (seed_id, "compiled", False),
+            (seed_id, "drift_categories", ["junk_values"]),
+            ("PROBE-INC-002", "usage_role", "sft_rl_seed_anchor"),
+            ("PROBE-DRIFT-007", "drift_categories", []),
+            ("PROBE-DRIFT-007", "label_authority", "dual_human_adjudicated"),
+            ("PROBE-DRIFT-007", "seen_status", "unseen_holdout"),
         ]
-        for index, key, value in changes:
-            with self.subTest(index=index, key=key):
+        for pair_id, key, value in changes:
+            with self.subTest(pair_id=pair_id, key=key):
                 rows = deepcopy(self.rows)
-                rows[index][key] = value
+                next(row for row in rows if row["id"] == pair_id)[key] = value
                 with self.assertRaises(ValidationError):
                     validator.validate(rows)
 
@@ -82,7 +83,7 @@ class PairedCorpus(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             validate_corpus(rows=rows, compile_lean=False)
         rows = deepcopy(self.rows)
-        holdout = deepcopy(rows[-1])
+        holdout = deepcopy(next(row for row in self.rows if row["id"] == "PROBE-INC-002"))
         holdout.update(id="PROBE-INC-999", source_layer="public_calibration",
                        label_authority="machine_candidate_only", seen_status="unseen_holdout", compiled=False)
         rows.append(holdout)

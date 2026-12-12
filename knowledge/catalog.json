@@ -350,35 +350,35 @@
     }
   },
   "paired_corpus": {
-    "total": 36,
+    "total": 43,
     "semantic_status": {
-      "drifted": 7,
+      "drifted": 14,
       "equivalent": 27,
       "inconclusive": 2
     },
     "source_layer": {
-      "deidentified_drift_probe": 9,
+      "deidentified_drift_probe": 16,
       "method_loop_kernel_seed": 27
     },
     "domain": {
-      "alg": 2,
+      "alg": 3,
       "code": 7,
-      "graph": 8,
-      "nt": 10,
-      "other": 3,
-      "seq": 6
+      "graph": 9,
+      "nt": 13,
+      "other": 4,
+      "seq": 7
     },
     "drift_categories": {
-      "convention_drift": 1,
-      "incomplete_witness": 1,
-      "isolated_arithmetic": 1,
-      "junk_values": 1,
-      "missing_definitions": 1,
-      "quantifier_mismatch": 1,
-      "skipped_core_theorems": 1
+      "convention_drift": 2,
+      "incomplete_witness": 2,
+      "isolated_arithmetic": 2,
+      "junk_values": 2,
+      "missing_definitions": 2,
+      "quantifier_mismatch": 2,
+      "skipped_core_theorems": 2
     },
     "label_authority": {
-      "deidentified_synthetic_probe": 9,
+      "deidentified_synthetic_probe": 16,
       "lean_kernel_and_authored_seed": 27
     }
   },

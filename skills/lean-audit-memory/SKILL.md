@@ -54,7 +54,7 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 
 ## 自然语言 ↔ Lean 配对语料
 
-`corpus/nl_lean_pairs.json`：36 条；drifted 7、equivalent 27、inconclusive 2。
+`corpus/nl_lean_pairs.json`：43 条；drifted 14、equivalent 27、inconclusive 2。
 种子是内核证明 + 作者编写的文字对齐，不是独立人类金标；合成漂移探针只作门禁评测，待定样例隔离。
 按 family_id 整组切分；当前均为已见种子或调试样例，不可宣称未见泛化成绩。
 运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；
