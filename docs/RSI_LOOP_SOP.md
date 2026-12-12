@@ -31,7 +31,7 @@
 - **配比与路由**：决定简单题直出还是挂载定理库 / 方法卡 / 诊断层；
 - **选父与淘汰（收益账本）**：利用 `methods/library.json` 的可选 `telemetry` 字段记录每张卡片的 `hits / pass_with_card / fail_with_card / avg_token_delta / sentinel_hurt / status`：
   - `retrieve_dual_entry` 按相关性叠加有界收益分排序，并默认跳过 `deprecated` 低效卡片；
-  - 可用 `python -X utf8 -m method_loop card-telemetry --format md` 随时审计卡片收益与淘汰状态。
+  - `ingest --submissions-dir <目录>` 会自动同步账本；也可用 `python -X utf8 -m method_loop card-telemetry --ingest-submissions <目录> --format md` 单独回流。回流跳过仍在生成的条目，每条提交对同一张卡只计一次；有命中的卡以快照覆盖，未命中的卡保留原账本。只查看汇总时省略 `--ingest-submissions`。
 - **Prompt 与诊断路由**：调整模板与止损阈值，严禁放宽守卫或公理白名单。
 
 ### 上线四关（任一失败即元回退）

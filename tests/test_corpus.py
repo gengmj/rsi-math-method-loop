@@ -1,11 +1,11 @@
 """Semantic corpus gates, including real isolated Lean compilation (no mocks)."""
 from copy import deepcopy
 import json
-from pathlib import Path
+import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from uuid import uuid4
 
 from jsonschema import Draft202012Validator, ValidationError
 from method_loop import registry
@@ -27,16 +27,41 @@ class PairedCorpus(unittest.TestCase):
         result = validate_corpus(compile_lean=False)
         expected = {t["full_name"] for t in registry.index_lean_theorems() if t["kind"] == "theorem"}
         seeds = [r for r in self.rows if r["source_layer"] == "method_loop_kernel_seed"]
-        self.assertGreaterEqual(len(seeds), 20)
+        self.assertEqual(len(self.rows), 60)
+        self.assertEqual(result["summary"]["semantic_status"],
+                         dict(equivalent=37, drifted=21, inconclusive=2))
+        self.assertEqual(len(seeds), 37)
         self.assertEqual({r["lean_module"]["full_name"] for r in seeds}, expected)
-        self.assertEqual(result["seed_anchors_checked"], len(expected))
-        self.assertGreaterEqual(sum(r["semantic_status"] == "inconclusive" for r in self.rows), 2)
+        self.assertEqual(result["seed_anchors_checked"], 37)
+
+    def test_harvested_seed_and_multiline_probe_boundaries(self):
+        seed_ids = {f"PAIR-ML-{i:03}" for i in range(28, 38)}
+        harvested = [r for r in self.rows if (r["lean_module"] or {}).get("module") ==
+                     "MethodLoop.HarvestedLemmas"]
+        self.assertEqual({r["id"] for r in harvested}, seed_ids)
+        probe_categories = dict(zip(
+            (f"PROBE-DRIFT-{i:03}" for i in range(15, 22)),
+            ("missing_definitions", "quantifier_mismatch", "junk_values", "convention_drift",
+             "incomplete_witness", "isolated_arithmetic", "skipped_core_theorems"),
+        ))
+        probes = [r for r in self.rows if r["id"] in probe_categories]
+        self.assertEqual({r["id"] for r in probes}, set(probe_categories))
+        for row in [*harvested, *probes]:
+            with self.subTest(pair=row["id"]):
+                self.assertEqual(sum(r["family_id"] == row["family_id"] for r in self.rows), 1)
+                self.assertEqual(row["seen_status"], "seen_debug_or_seed")
+                if row["id"] in probe_categories:
+                    self.assertEqual(row["drift_categories"], [probe_categories[row["id"]]])
+                    self.assertTrue(12 <= len(row["lean_code"].splitlines()) <= 28)
+                    self.assertEqual(row["semantic_status"], "drifted")
 
     def test_real_lean_kernel_and_seven_category_gate(self):
         # Full validation builds MethodLoop, prints every seed's axioms, then
         # starts a fresh lake env lean --stdin process for every compiled probe.
         report = validate_corpus()
         probes = [r for r in self.rows if r["source_layer"] == "deidentified_drift_probe" and r["compiled"]]
+        self.assertTrue(report["kernel_checked"])
+        self.assertEqual(len(report["probe_checks"]), 23)
         self.assertEqual({p["id"] for p in report["probe_checks"]}, {p["id"] for p in probes})
         self.assertTrue(all(p["returncode"] == 0 and p["axioms_checked"] for p in report["probe_checks"]))
         categories = {r["category"] for r in read(ROOT/"methods/review_fidelity_cards.json")}
@@ -94,21 +119,23 @@ class PairedCorpus(unittest.TestCase):
         # The same tree-wide PRIVATE regex used by test_repo_integrity applies
         # to all corpus fields, including keys and Lean snippets.
         self.assertFalse(any(PRIVATE.search(s) for s in strings(self.rows)))
-        with TemporaryDirectory() as tmp:
-            source = Path(tmp)
-            check_public(self.rows, source)
-            rows = deepcopy(self.rows)
-            rows[0]["audit_rationale"] = "Q:" + "/private/material"
-            with self.assertRaisesRegex(ValueError, "Private material"):
-                check_public(rows, source)
-            path = source/"runs/synthetic/result.json"
-            path.parent.mkdir(parents=True)
-            withheld = "SYNTHETIC_WITHHELD_WINDOW_MARKER_1234567890"
-            path.write_text(json.dumps({"claims": [{"status": "fail", "quote": withheld}]}), encoding="utf8")
-            rows = deepcopy(self.rows)
-            rows[-1]["audit_rationale"] = "partial: " + withheld[3:29]
-            with self.assertRaisesRegex(ValueError, "overlap"):
-                check_public(rows, source)
+        # Inherit workspace ACLs rather than creating an owner-only Windows temp directory.
+        source = ROOT/"lean/.lake"/f"corpus-test-{uuid4().hex}"
+        source.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, source)
+        check_public(self.rows, source)
+        rows = deepcopy(self.rows)
+        rows[0]["audit_rationale"] = "Q:" + "/private/material"
+        with self.assertRaisesRegex(ValueError, "Private material"):
+            check_public(rows, source)
+        path = source/"runs/synthetic/result.json"
+        path.parent.mkdir(parents=True)
+        withheld = "SYNTHETIC_WITHHELD_WINDOW_MARKER_1234567890"
+        path.write_text(json.dumps({"claims": [{"status": "fail", "quote": withheld}]}), encoding="utf8")
+        rows = deepcopy(self.rows)
+        rows[-1]["audit_rationale"] = "partial: " + withheld[3:29]
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            check_public(rows, source)
 
     def test_cli_summary_and_export_agree(self):
         summary = summarize_corpus(self.rows)

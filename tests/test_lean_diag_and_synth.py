@@ -233,3 +233,36 @@ class KernelTests(unittest.TestCase):
                 self.assertEqual(initial["error_class"], key, initial)
                 fixed = lean_diag.check_source(task["solution_source"], task["target_type"])
                 self.assertTrue(fixed["compile_ok"], fixed)
+
+    def test_hard_regressions_replay_failures_and_audit_solutions(self):
+        path = ROOT / "benchmarks/hard_regression_tasks.json"
+        suite = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(suite["schema_version"], 1)
+        self.assertIs(suite["signed_off"], True)
+        self.assertEqual((suite["signed_off_at"], suite["pool"]), ("2026-12-12", "offline_replay_hard_regression"))
+        self.assertFalse(any(PRIVATE.search(s) for s in strings(suite)))
+        expected = dict(reg_hard_foldr_hom="tactic_stall", reg_hard_filter_nodup="api_or_identifier",
+                        reg_hard_ternary_int_cast="type_mismatch", reg_hard_cover_syntax="syntax_or_parse",
+                        reg_hard_helper_sorry="guard_violation", reg_hard_sum_polarity="polarity_flip")
+        tasks = suite["tasks"]
+        self.assertEqual(len(tasks), len(expected))
+        self.assertEqual({t["id"]: t["error_class"] for t in tasks}, expected)
+        self.assertEqual(len({t["family_id"] for t in tasks}), len(tasks))
+        for task in tasks:
+            with self.subTest(task=task["id"]):
+                self.assertIs(task["requires_human_signoff"], False)
+                for key in ("initial_source", "solution_source"):
+                    self.assertTrue(15 <= len(task[key].splitlines()) <= 35, key)
+                    self.assertNotRegex(task[key], r"(?m)^\s*import\s")
+                bad = lean_diag.check_source(task["initial_source"], task["target_type"])
+                self.assertEqual(bad["error_class"], expected[task["id"]], bad)
+                # Guard and polarity failures stop before Lean; the other four
+                # must fail at the real compiler, not at the signature gate.
+                preflight = bad["error_class"] in {"guard_violation", "polarity_flip"}
+                self.assertIs(bad["gate_ok"], not preflight)
+                self.assertIs(bad["compile_ok"], None if preflight else False)
+                fixed = lean_diag.check_source(task["solution_source"], task["target_type"])
+                self.assertIs(fixed["gate_ok"], True)
+                self.assertIs(fixed["compile_ok"], True, fixed)
+                self.assertEqual(fixed["error_class"], "ok")
+                self.assertLessEqual(set(fixed["axioms"]), lean_diag.AXIOMS)

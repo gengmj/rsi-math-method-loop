@@ -17,13 +17,13 @@
 
 | 目录 | 内容与规模 | 适用人群 / 调用方式 |
 |---|---|---|
-| [lean/](lean/) | 4 个公共模块，27 个 theorem、13 个 def；锁定 v4.36.0 | 形式化工程师：`import MethodLoop`；在 `lean/` 运行 `lake build` |
+| [lean/](lean/) | 5 个公共模块，37 个 theorem、13 个 def；锁定 v4.36.0 | `import MethodLoop`；[HarvestedLemmas](lean/MethodLoop/HarvestedLemmas.lean) 提供折叠、加性分解、尺度刚性和有限计数引理 |
 | [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、4 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
-| [corpus/](corpus/) | 43 对：27 equivalent、14 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 语义门禁 / 后训练研究者：读取 JSON，按家族切分；用 `corpus-check` 真实编译核验 |
+| [corpus/](corpus/) | 60 对：37 equivalent、21 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 读取 JSON，按家族切分；用 `corpus-check` 检查 37 条种子锚点及 23 条独立探针的编译与公理依赖 |
 | [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
 | [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
 | [audits/](audits/) | 166 篇公开审计记录、通过项索引、Token / 费用账本与优化对照；调试快照 496 份产物、125 份编译通过 | 复现者：以原始 JSON 为准；待核线索只能作匿名统计 |
-| [benchmarks/](benchmarks/) | 6 道微基准及另一个 [6 道已签字离线回归题集](benchmarks/signed_fail_regression_tasks.json) | 回归题验证失败归类与修复，无需 Mathlib；两组均不是未见留出集 |
+| [benchmarks/](benchmarks/) | 6 道微基准、6 道[冒烟回归](benchmarks/signed_fail_regression_tasks.json)、6 道[多步硬回归](benchmarks/hard_regression_tasks.json) | 冒烟集快速检查诊断；硬回归重放多步证明的失败与修复。均为已见题，无需 Mathlib |
 | [experiments/](experiments/) | Round 1 六题 × G0/G1/G2，共 18 次实测及 Lean 产物、6 条回写记录 | 复现者：查 `round1_mvp/results.json` 连接证明与成本 |
 | [method_loop/](method_loop/) | 检索、诊断、失败草稿合成、导出、同步与语料检查工具 | 工程接入：`python -m method_loop --help` |
 | [docs/](docs/) | 全景导览、历史审计口径、消融协议、RSI-Math 移植说明 | 合作者：从 [REPO_GUIDE.md](docs/REPO_GUIDE.md) 开始 |
@@ -34,11 +34,11 @@
 
 | 三态 | 当前数量 | 权威度与用途边界 |
 |---|---:|---|
-| `equivalent` | 27 | `lean_kernel_and_authored_seed`：内核验证的是 Lean 证明，文字对齐由本轮执行者编写；只作已见种子锚点 |
-| `drifted` | 14 | `deidentified_synthetic_probe`：完全原创教学探针；代码全部可编译，但不能忠实表达目标，只作 R1 Gate 1 评测 |
+| `equivalent` | 37 | `lean_kernel_and_authored_seed`：内核验证 Lean 证明，文字对齐由语料作者标注；只作已见种子锚点 |
+| `drifted` | 21 | `deidentified_synthetic_probe`：原创教学探针；代码全部可编译，但不能忠实表达目标，只作 R1 Gate 1 评测 |
 | `inconclusive` | 2 | 缺少上下文或约定；代码可编译仍须隔离，交人工裁定，不自动入训练库 |
 
-全部 43 条均为 `seen_debug_or_seed`，没有未见留出集或独立双人裁定金标。按 `family_id` 整组切分；关联引理和同源变体不能跨训练 / 评测集合。`lean_module` 用模块名与声明全名锚定种子，种子的 `lean_code` 保存完整签名；探针保存独立完整片段，每条在新进程编译，不写入公共命名空间。详见[语料规范](docs/REPO_GUIDE.md)。
+全部 60 条均为 `seen_debug_or_seed`，没有未见留出集或独立双人裁定金标。按 `family_id` 整组切分；关联引理和同源变体不能跨训练 / 评测集合。`lean_module` 用模块名与声明全名锚定种子，种子的 `lean_code` 保存完整签名；探针保存独立完整片段，每条在新进程编译，不写入公共命名空间。详见[语料规范](docs/REPO_GUIDE.md)。
 
 ## 常用 CLI
 
@@ -50,6 +50,7 @@ python -X utf8 -m method_loop query --action review --query "量词 边界" --fo
 python -X utf8 -m method_loop corpus-stats
 python -X utf8 -m method_loop corpus-stats --format md
 python -X utf8 -m method_loop corpus-check
+python -X utf8 -m method_loop card-telemetry --format md
 python -X utf8 -m method_loop diag candidate.lean --expected-type "∀ n : Nat, n + 0 = n" --state-file diag-state.tmp
 python -X utf8 -m method_loop fail-synth --out-dir lean/.lake/rsi-drafts
 python -X utf8 -m method_loop ingest --submissions-dir ../lean_submissions
@@ -61,6 +62,8 @@ python -X utf8 -m method_loop sync --source-dir ../audit-workspace --offline
 `query --action` 支持 `formalise / review / prove / refute`，用 `--error` 加入编译诊断。`corpus-stats` 只统计；`corpus-check` 检查 Schema、家族边界、脱敏、源码签名，构建公共模块并实际逐条编译探针、审查公理依赖。`export-skill` 只进行结构校验与确定性导出；完整验收仍须运行 `corpus-check` 和 `verify`。`ingest` 用于持有本地审计产物时回流；它不自动授权样本入训练集。
 
 `diag` 返回错误位置、待解目标和建议动作；`--no-compile` 只做文本预检。`fail-synth` 默认按 `audits/debug_layer_stats.json` 的聚合计数排列原创草稿，隐私扫描零命中后才写盘，仍需人工签字。
+
+`card-telemetry` 当前有 2/8 张证明卡已记账：`M-GRAPH-01` 17 次命中、16 次通过、1 次失败；`M-GRAPH-02` 15 次命中、15 次通过。两张卡共 32 次卡片命中；同一任务可使用多张卡，不能把命中数当作独立任务数。
 
 **挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端技能目录，或直接引入其中的 `SKILL.md`。执行 CLI 时仍以本仓库为工作目录。
 

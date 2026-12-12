@@ -30,6 +30,16 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 - `MethodLoop.AuditedTheorems.correlationEnergy` · def
 - `MethodLoop.AuditedTheorems.energy_negate` · theorem
 - `MethodLoop.AuditedTheorems.energy_reverse` · theorem
+- `MethodLoop.HarvestedLemmas.foldr_hom_prod` · theorem
+- `MethodLoop.HarvestedLemmas.bounded_sum_insert` · theorem
+- `MethodLoop.HarvestedLemmas.bounded_parity_sum_step` · theorem
+- `MethodLoop.HarvestedLemmas.scaling_auxiliary_forced` · theorem
+- `MethodLoop.HarvestedLemmas.nonclosed_fold_has_witness` · theorem
+- `MethodLoop.HarvestedLemmas.ternary_sq_sum_eq_support_length` · theorem
+- `MethodLoop.HarvestedLemmas.injective_tail_count_le` · theorem
+- `MethodLoop.HarvestedLemmas.finite_cover_length_le` · theorem
+- `MethodLoop.HarvestedLemmas.relative_gap_nat_bound` · theorem
+- `MethodLoop.HarvestedLemmas.eventually_above_sublevel_bounded` · theorem
 - `MethodLoop.Track1Graph.Hereditary` · def
 - `MethodLoop.Track1Graph.hereditary_drop_suffix` · theorem
 - `MethodLoop.Track1Graph.hereditary_minimal_obstruction` · theorem
@@ -54,7 +64,7 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 
 ## 自然语言 ↔ Lean 配对语料
 
-`corpus/nl_lean_pairs.json`：43 条；drifted 14、equivalent 27、inconclusive 2。
+`corpus/nl_lean_pairs.json`：60 条；drifted 21、equivalent 37、inconclusive 2。
 种子是内核证明 + 作者编写的文字对齐，不是独立人类金标；合成漂移探针只作门禁评测，待定样例隔离。
 按 family_id 整组切分；当前均为已见种子或调试样例，不可宣称未见泛化成绩。
 运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；

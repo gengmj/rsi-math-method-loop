@@ -59,13 +59,15 @@ def train_debug_layer(submissions_dir, output_stats_path=None):
     root = Path(submissions_dir)
     if not root.is_dir():
         raise ValueError("Missing submissions directory")
-    with acquire(root / ".training.lock", blocking=True):
+    # Serialize updates to the shared public banks without writing to the source.
+    with acquire(cards.METHODS.parent / ".training.lock", blocking=True):
         return _train(root, Path(output_stats_path) if output_stats_path else
                       cards.METHODS.parent / "audits" / "debug_layer_stats.json")
 
 
 def _train(root, output):
     cards.backfill_from_submissions(root)
+    registry.sync_card_telemetry_from_submissions(root, methods_file=cards.METHODS / "library.json")
     categories, coverage, diagnoses = Counter(), Counter(), Counter()
     stats = dict(samples=0, compiled=0, review_rejected=0, repaired_approved=0, submitted=0, rate_limit_failures=0)
     rules = _rows()

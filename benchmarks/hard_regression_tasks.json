@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "signed_off": true,
+  "signed_off_at": "2026-12-12",
+  "pool": "offline_replay_hard_regression",
+  "provenance": "Original offline replay fixtures; each injects one failure into a multi-step Lean proof.",
+  "tasks": [
+    {
+      "family_id": "HARD-REG-FOLDR-HOM",
+      "id": "reg_hard_foldr_hom",
+      "sentinel": false,
+      "category": "tactic",
+      "target_type": "∀ {α β : Type} (src : α → α → α) (dst : β → β → β) (f : α → β),\n    (∀ a b, f (src a b) = dst (f a) (f b)) →\n    ∀ (xs ys : List α) (seed : α),\n      f ((xs ++ ys).foldr src seed) =\n        (xs.map f).foldr dst ((ys.map f).foldr dst (f seed))",
+      "initial_source": "private theorem transport {α β : Type} (src : α → α → α) (dst : β → β → β)\n    (f : α → β) (hom : ∀ a b, f (src a b) = dst (f a) (f b))\n    (xs : List α) (seed : α) :\n    f (xs.foldr src seed) = (xs.map f).foldr dst (f seed) := by\n  induction xs with\n  | nil => rfl\n  | cons a xs ih =>\n    simp only [List.foldr_cons, List.map_cons]\n    rw [hom]\n\ntheorem solution : ∀ {α β : Type} (src : α → α → α) (dst : β → β → β) (f : α → β),\n    (∀ a b, f (src a b) = dst (f a) (f b)) →\n    ∀ (xs ys : List α) (seed : α),\n      f ((xs ++ ys).foldr src seed) =\n        (xs.map f).foldr dst ((ys.map f).foldr dst (f seed)) := by\n  intro α β src dst f hom xs ys seed\n  rw [List.foldr_append]\n  rw [transport src dst f hom xs (ys.foldr src seed)]\n  rw [transport src dst f hom ys seed]\n",
+      "solution_source": "private theorem transport {α β : Type} (src : α → α → α) (dst : β → β → β)\n    (f : α → β) (hom : ∀ a b, f (src a b) = dst (f a) (f b))\n    (xs : List α) (seed : α) :\n    f (xs.foldr src seed) = (xs.map f).foldr dst (f seed) := by\n  induction xs with\n  | nil => rfl\n  | cons a xs ih =>\n    simp only [List.foldr_cons, List.map_cons]\n    rw [hom, ih]\n\ntheorem solution : ∀ {α β : Type} (src : α → α → α) (dst : β → β → β) (f : α → β),\n    (∀ a b, f (src a b) = dst (f a) (f b)) →\n    ∀ (xs ys : List α) (seed : α),\n      f ((xs ++ ys).foldr src seed) =\n        (xs.map f).foldr dst ((ys.map f).foldr dst (f seed)) := by\n  intro α β src dst f hom xs ys seed\n  rw [List.foldr_append]\n  rw [transport src dst f hom xs (ys.foldr src seed)]\n  rw [transport src dst f hom ys seed]\n",
+      "native_error": "unsolved goals\ncase cons\nα β : Type\nsrc : α → α → α\ndst : β → β → β\nf : α → β\nhom : ∀ (a b : α), f (src a b) = dst (f a) (f b)\nseed a : α\nxs : List α\nih : f (List.foldr src seed xs) = List.foldr dst (f seed) (List.map f xs)\n⊢ dst (f a) (f (List.foldr src seed xs)) = dst (f a) (List.foldr dst (f seed) (List.map f xs))",
+      "error_class": "tactic_stall",
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "HARD-REG-FILTER-NODUP",
+      "id": "reg_hard_filter_nodup",
+      "sentinel": false,
+      "category": "api",
+      "target_type": "∀ {α : Type} (p : α → Bool) (xs ys : List α),\n    (xs ++ ys).Nodup → (xs.filter p ++ ys.filter p).Nodup",
+      "initial_source": "private theorem keepNodup {α : Type} (p : α → Bool) (xs : List α)\n    (h : xs.Nodup) : (xs.filter p).Nodup := by\n  induction xs with\n  | nil => exact List.nodup_nil\n  | cons a xs ih =>\n    obtain ⟨hhead, htail⟩ := List.nodup_cons.mp h\n    cases hp : p a with\n    | false =>\n      simpa [List.filter_cons, hp] using ih htail\n    | true =>\n      simp only [List.filter_cons, hp, if_pos rfl]\n      refine List.nodup_cons.mpr ⟨?_, ih htail⟩\n      intro ha\n      exact hhead (List.mem_filter_iff.mp ha).1\n\ntheorem solution : ∀ {α : Type} (p : α → Bool) (xs ys : List α),\n    (xs ++ ys).Nodup → (xs.filter p ++ ys.filter p).Nodup := by\n  intro α p xs ys h\n  rw [← List.filter_append]\n  exact keepNodup p (xs ++ ys) h\n",
+      "solution_source": "private theorem keepNodup {α : Type} (p : α → Bool) (xs : List α)\n    (h : xs.Nodup) : (xs.filter p).Nodup := by\n  induction xs with\n  | nil => exact List.nodup_nil\n  | cons a xs ih =>\n    obtain ⟨hhead, htail⟩ := List.nodup_cons.mp h\n    cases hp : p a with\n    | false =>\n      simpa [List.filter_cons, hp] using ih htail\n    | true =>\n      simp only [List.filter_cons, hp, if_pos rfl]\n      refine List.nodup_cons.mpr ⟨?_, ih htail⟩\n      intro ha\n      exact hhead (List.mem_filter.mp ha).1\n\ntheorem solution : ∀ {α : Type} (p : α → Bool) (xs ys : List α),\n    (xs ++ ys).Nodup → (xs.filter p ++ ys.filter p).Nodup := by\n  intro α p xs ys h\n  rw [← List.filter_append]\n  exact keepNodup p (xs ++ ys) h\n",
+      "native_error": "Unknown constant `List.mem_filter_iff.mp`",
+      "error_class": "api_or_identifier",
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "HARD-REG-TERNARY-INT-CAST",
+      "id": "reg_hard_ternary_int_cast",
+      "sentinel": false,
+      "category": "type",
+      "target_type": "∀ v : List Int, (∀ x ∈ v, x = -1 ∨ x = 0 ∨ x = 1) →\n    (v.map (fun x => x * x)).sum = ((v.filter (fun x => x != 0)).length : Int)",
+      "initial_source": "private theorem squareCons (x : Int) (xs : List Int)\n    (hkeep : (x != 0) = true) (hsq : x * x = 1)\n    (ih : (xs.map (fun y => y * y)).sum = ((xs.filter (fun y => y != 0)).length : Int)) :\n    ((x :: xs).map (fun y => y * y)).sum = (((x :: xs).filter (fun y => y != 0)).length : Int) := by\n  have hlen : ((x :: xs).filter (fun y => y != 0)).length =\n      (xs.filter (fun y => y != 0)).length + 1 := by\n    simp [hkeep]\n  have hcast : (((x :: xs).filter (fun y => y != 0)).length : Int) =\n      ((xs.filter (fun y => y != 0)).length : Int) + 1 := by\n    exact hlen\n  rw [List.map_cons, List.sum_cons, hsq, ih, hcast, Int.add_comm]\n\ntheorem solution : ∀ v : List Int, (∀ x ∈ v, x = -1 ∨ x = 0 ∨ x = 1) →\n    (v.map (fun x => x * x)).sum = ((v.filter (fun x => x != 0)).length : Int) := by\n  intro v h\n  induction v with\n  | nil => rfl\n  | cons x xs ih =>\n    have ht := ih (fun y hy => h y (List.mem_cons_of_mem x hy))\n    rcases h x List.mem_cons_self with hx | hx | hx\n    · subst x\n      exact squareCons (-1) xs rfl rfl ht\n    · subst x\n      simpa using ht\n    · subst x\n      exact squareCons 1 xs rfl rfl ht\n",
+      "solution_source": "private theorem squareCons (x : Int) (xs : List Int)\n    (hkeep : (x != 0) = true) (hsq : x * x = 1)\n    (ih : (xs.map (fun y => y * y)).sum = ((xs.filter (fun y => y != 0)).length : Int)) :\n    ((x :: xs).map (fun y => y * y)).sum = (((x :: xs).filter (fun y => y != 0)).length : Int) := by\n  have hlen : ((x :: xs).filter (fun y => y != 0)).length =\n      (xs.filter (fun y => y != 0)).length + 1 := by\n    simp [hkeep]\n  have hcast : (((x :: xs).filter (fun y => y != 0)).length : Int) =\n      ((xs.filter (fun y => y != 0)).length : Int) + 1 := by\n    omega\n  rw [List.map_cons, List.sum_cons, hsq, ih, hcast, Int.add_comm]\n\ntheorem solution : ∀ v : List Int, (∀ x ∈ v, x = -1 ∨ x = 0 ∨ x = 1) →\n    (v.map (fun x => x * x)).sum = ((v.filter (fun x => x != 0)).length : Int) := by\n  intro v h\n  induction v with\n  | nil => rfl\n  | cons x xs ih =>\n    have ht := ih (fun y hy => h y (List.mem_cons_of_mem x hy))\n    rcases h x List.mem_cons_self with hx | hx | hx\n    · subst x\n      exact squareCons (-1) xs rfl rfl ht\n    · subst x\n      simpa using ht\n    · subst x\n      exact squareCons 1 xs rfl rfl ht\n",
+      "native_error": "Type mismatch\n  hlen\nhas type\n  (List.filter (fun y => y != 0) (x :: xs)).length = (List.filter (fun y => y != 0) xs).length + 1\nbut is expected to have type\n  ↑(List.filter (fun y => y != 0) (x :: xs)).length = ↑(List.filter (fun y => y != 0) xs).length + 1",
+      "error_class": "type_mismatch",
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "HARD-REG-COVER-SYNTAX",
+      "id": "reg_hard_cover_syntax",
+      "sentinel": false,
+      "category": "syntax",
+      "target_type": "∀ {α : Type} (xs : List α) (buckets : List (List α)),\n    xs.Nodup → (∀ x ∈ xs, ∃ b ∈ buckets, x ∈ b) →\n      xs.length ≤ (buckets.map List.length).sum",
+      "initial_source": "private theorem flattenContains {α : Type} (x : α) (buckets : List (List α))\n    (h : ∃ b ∈ buckets, x ∈ b) : x ∈ buckets.flatten := by\n  induction buckets with\n  | nil =>\n    obtain ⟨b, hb, _⟩ := h\n    exact False.elim (List.not_mem_nil hb)\n  | cons b bs ih =>\n    obtain ⟨w, hw, hx⟩ := h\n    rw [List.flatten_cons]\n    match List.mem_cons.mp hw with\n    | Or.inl heq =>\n      exact List.mem_append.mpr (Or.inl (heq ▸ hx))\n    | Or.inr htail\n      exact List.mem_append.mpr (Or.inr (ih ⟨w, htail, hx⟩))\n\ntheorem solution : ∀ {α : Type} (xs : List α) (buckets : List (List α)),\n    xs.Nodup → (∀ x ∈ xs, ∃ b ∈ buckets, x ∈ b) →\n      xs.length ≤ (buckets.map List.length).sum := by\n  intro α xs buckets hnd hcover\n  rw [← List.length_flatten]\n  apply hnd.length_le_of_subset\n  intro x hx\n  exact flattenContains x buckets (hcover x hx)\n",
+      "solution_source": "private theorem flattenContains {α : Type} (x : α) (buckets : List (List α))\n    (h : ∃ b ∈ buckets, x ∈ b) : x ∈ buckets.flatten := by\n  induction buckets with\n  | nil =>\n    obtain ⟨b, hb, _⟩ := h\n    exact False.elim (List.not_mem_nil hb)\n  | cons b bs ih =>\n    obtain ⟨w, hw, hx⟩ := h\n    rw [List.flatten_cons]\n    match List.mem_cons.mp hw with\n    | Or.inl heq =>\n      exact List.mem_append.mpr (Or.inl (heq ▸ hx))\n    | Or.inr htail =>\n      exact List.mem_append.mpr (Or.inr (ih ⟨w, htail, hx⟩))\n\ntheorem solution : ∀ {α : Type} (xs : List α) (buckets : List (List α)),\n    xs.Nodup → (∀ x ∈ xs, ∃ b ∈ buckets, x ∈ b) →\n      xs.length ≤ (buckets.map List.length).sum := by\n  intro α xs buckets hnd hcover\n  rw [← List.length_flatten]\n  apply hnd.length_le_of_subset\n  intro x hx\n  exact flattenContains x buckets (hcover x hx)\n",
+      "native_error": "unexpected token 'theorem'; expected '=>'\nInvalid pattern: Too many arguments to `Or.inr`; expected 1 explicit argument\nCase tag `rhs` not found.\n\nNote: There are no cases to select.",
+      "error_class": "syntax_or_parse",
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "HARD-REG-HELPER-SORRY",
+      "id": "reg_hard_helper_sorry",
+      "sentinel": false,
+      "category": "guard",
+      "target_type": "∀ (acc : Nat) (xs ys : List Nat),\n    (xs ++ ys).foldl (· + ·) acc = acc + xs.sum + ys.sum",
+      "initial_source": "private theorem sumFrom (xs : List Nat) (acc : Nat) :\n    xs.foldl (· + ·) acc = acc + xs.sum := by\n  induction xs generalizing acc with\n  | nil => simp\n  | cons x xs ih =>\n    rw [List.foldl_cons, ih, List.sum_cons]\n    sorry\n\ntheorem solution : ∀ (acc : Nat) (xs ys : List Nat),\n    (xs ++ ys).foldl (· + ·) acc = acc + xs.sum + ys.sum := by\n  intro acc xs ys\n  calc\n    (xs ++ ys).foldl (· + ·) acc = ys.foldl (· + ·) (xs.foldl (· + ·) acc) :=\n      List.foldl_append\n    _ = xs.foldl (· + ·) acc + ys.sum := sumFrom ys _\n    _ = acc + xs.sum + ys.sum := by rw [sumFrom xs acc]\n",
+      "solution_source": "private theorem sumFrom (xs : List Nat) (acc : Nat) :\n    xs.foldl (· + ·) acc = acc + xs.sum := by\n  induction xs generalizing acc with\n  | nil => simp\n  | cons x xs ih =>\n    rw [List.foldl_cons, ih, List.sum_cons]\n    exact Nat.add_assoc acc x xs.sum\n\ntheorem solution : ∀ (acc : Nat) (xs ys : List Nat),\n    (xs ++ ys).foldl (· + ·) acc = acc + xs.sum + ys.sum := by\n  intro acc xs ys\n  calc\n    (xs ++ ys).foldl (· + ·) acc = ys.foldl (· + ·) (xs.foldl (· + ·) acc) :=\n      List.foldl_append\n    _ = xs.foldl (· + ·) acc + ys.sum := sumFrom ys _\n    _ = acc + xs.sum + ys.sum := by rw [sumFrom xs acc]\n",
+      "native_error": "",
+      "error_class": "guard_violation",
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "HARD-REG-SUM-POLARITY",
+      "id": "reg_hard_sum_polarity",
+      "sentinel": false,
+      "category": "polarity",
+      "target_type": "∀ (p : Nat → Bool) (xs : List Nat),\n    (xs.filter p).sum + (xs.filter (fun x => !(p x))).sum = xs.sum",
+      "initial_source": "private theorem partitionStep (p : Nat → Bool) (x : Nat) (xs : List Nat)\n    (ih : (xs.filter p).sum + (xs.filter (fun y => !(p y))).sum = xs.sum) :\n    ((x :: xs).filter p).sum + ((x :: xs).filter (fun y => !(p y))).sum = (x :: xs).sum := by\n  cases hp : p x with\n  | false =>\n    simp [List.filter_cons, hp]\n    omega\n  | true =>\n    simp [List.filter_cons, hp]\n    omega\n\ntheorem counterexample : ¬ (∀ (p : Nat → Bool) (xs : List Nat),\n    (xs.filter p).sum + (xs.filter (fun x => !(p x))).sum = xs.sum) := by\n  intro h\n  let xs : List Nat := [3, 1, 4]\n  let p : Nat → Bool := fun x => decide (2 ≤ x)\n  have hc := h p xs\n  simp [xs, p] at hc\n",
+      "solution_source": "private theorem partitionStep (p : Nat → Bool) (x : Nat) (xs : List Nat)\n    (ih : (xs.filter p).sum + (xs.filter (fun y => !(p y))).sum = xs.sum) :\n    ((x :: xs).filter p).sum + ((x :: xs).filter (fun y => !(p y))).sum = (x :: xs).sum := by\n  cases hp : p x with\n  | false =>\n    simp [List.filter_cons, hp]\n    omega\n  | true =>\n    simp [List.filter_cons, hp]\n    omega\n\ntheorem solution : ∀ (p : Nat → Bool) (xs : List Nat),\n    (xs.filter p).sum + (xs.filter (fun x => !(p x))).sum = xs.sum := by\n  intro p xs\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>\n    exact partitionStep p x xs ih\n",
+      "native_error": "",
+      "error_class": "polarity_flip",
+      "requires_human_signoff": false
+    }
+  ]
+}

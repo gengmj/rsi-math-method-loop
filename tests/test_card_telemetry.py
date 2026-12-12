@@ -2,14 +2,17 @@
 import io
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 from method_loop import __main__ as cli
-from method_loop import registry
+from method_loop import cards, registry
 
 
 class CardTelemetryTest(unittest.TestCase):
@@ -19,8 +22,17 @@ class CardTelemetryTest(unittest.TestCase):
         self.root = Path(tmp.name)
         (self.root / "methods").mkdir()
         self.lib = self.root / "methods" / "library.json"
-        shutil.copy(registry.METHODS_FILE, self.lib)
+        library = json.loads(registry.METHODS_FILE.read_text(encoding="utf-8"))
+        for card in library["methods"]:
+            card.pop("telemetry", None)
+        self.lib.write_text(json.dumps(library, ensure_ascii=False), encoding="utf-8")
         self.schema = json.loads((registry.REPO_ROOT / "methods" / "schema.json").read_text(encoding="utf-8"))
+        self.submissions = self.root / "submissions"
+
+    def _submission(self, name, **meta):
+        path = self.submissions / name / "meta.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
 
     def test_utility_and_outcome_state_transitions(self):
         methods = registry.load_methods(self.lib)
@@ -107,6 +119,67 @@ class CardTelemetryTest(unittest.TestCase):
             rc2 = cli.main(["card-telemetry", "--format", "md"])
         self.assertEqual(rc2, 0)
         self.assertIn("Utility", buf_md.getvalue())
+
+    def test_sync_card_telemetry_aggregates_and_replaces_only_matched_cards(self):
+        active, watch, deprecated, untouched, pending = [m["id"] for m in registry.load_methods(self.lib)[:5]]
+        registry.record_card_outcome(active, passed=False, sentinel_hurt=True, methods_file=self.lib)
+        old = registry.record_card_outcome(untouched, passed=True, token_delta=-100, methods_file=self.lib)
+        self._submission("01", learned_cards=[active, active, "M-UNKNOWN-99", [], None],
+                         compile_passed=True, token_delta=-90, target="9999.00001",
+                         task_id="private-task-01", errors=["Q:" + "/private/withheld failure text"])
+        self._submission("02", learned_cards=[active], compile_passed=False, status="已提交")
+        self._submission("03", learned_cards=[active, watch], compile_passed=1, status="失败",
+                         token_delta="100", sentinel_hurt=1)
+        self._submission("04", learned_cards=[watch], token_delta=True, sentinel_hurt=True)
+        for i in range(5):
+            self._submission(f"negative-{i}", learned_cards=[deprecated], status="失败", token_delta=50)
+        self._submission("pending", learned_cards=[active, pending], status="生成中", sentinel_hurt=True)
+        self._submission("not-a-list", learned_cards=pending, compile_passed=True)
+
+        summary = registry.sync_card_telemetry_from_submissions(self.submissions, self.lib)
+        rows = {c["id"]: c for c in summary["cards"]}
+        fields = ("hits", "pass_with_card", "fail_with_card", "avg_token_delta", "sentinel_hurt", "status")
+        for mid, expected in ((active, (3, 2, 1, -30.0, 0, "active")),
+                              (watch, (2, 0, 2, 0.0, 1, "watch")),
+                              (deprecated, (5, 0, 5, 50.0, 0, "deprecated"))):
+            with self.subTest(card=mid):
+                self.assertEqual(tuple(rows[mid][k] for k in fields), expected)
+        self.assertEqual(summary["tracked_cards"], 4)
+        self.assertEqual(rows[pending]["hits"], 0)
+        public_text = self.lib.read_text(encoding="utf-8")
+        data = json.loads(public_text)
+        Draft202012Validator(self.schema).validate(data)
+        methods = {m["id"]: m for m in data["methods"]}
+        self.assertEqual(methods[untouched]["telemetry"], old)
+        self.assertNotIn("telemetry", methods[pending])
+        for secret in ("9999.00001", "private-task-01", "withheld failure text"):
+            self.assertNotIn(secret, public_text)
+
+    def test_sync_same_snapshot_keeps_counts_utility_and_timestamp(self):
+        mid = registry.load_methods(self.lib)[0]["id"]
+        self._submission("sample", learned_cards=[mid], compile_passed=True, token_delta=-123)
+        with patch.object(cards, "_now", side_effect=["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"]):
+            first = registry.sync_card_telemetry_from_submissions(self.submissions, self.lib)
+            first_bytes = self.lib.read_bytes()
+            second = registry.sync_card_telemetry_from_submissions(self.submissions, self.lib)
+        self.assertEqual(first, second)
+        self.assertEqual(first_bytes, self.lib.read_bytes())
+
+    def test_cli_card_telemetry_ingests_snapshot(self):
+        mid = registry.load_methods(self.lib)[0]["id"]
+        self._submission("sample", learned_cards=[mid], status="已提交")
+        shutil.copytree(registry.REPO_ROOT / "method_loop", self.root / "method_loop",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(registry.REPO_ROOT / "methods" / "schema.json", self.lib.parent)
+        result = subprocess.run(
+            [sys.executable, "-X", "utf8", "-m", "method_loop", "card-telemetry",
+             "--ingest-submissions", str(self.submissions), "--format", "json"],
+            cwd=self.root, check=True, capture_output=True, encoding="utf-8",
+        )
+        summary = json.loads(result.stdout)
+        row = next(c for c in summary["cards"] if c["id"] == mid)
+        self.assertEqual((row["hits"], row["pass_with_card"], row["status"]), (1, 1, "active"))
+        self.assertEqual(summary, registry.summarize_card_telemetry(self.lib))
 
 
 if __name__ == "__main__":

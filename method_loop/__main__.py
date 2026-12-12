@@ -73,6 +73,7 @@ def main(argv=None):
     synth.add_argument("--out-dir", required=True, type=Path)
     ct = sub.add_parser("card-telemetry")
     ct.add_argument("--format", choices=("json", "md"), default="json")
+    ct.add_argument("--ingest-submissions", type=Path, help="Refresh aggregates from a read-only submissions snapshot")
     sync = sub.add_parser("sync")
     sync.add_argument("--source-dir", required=True)
     sync.add_argument("--offline", action="store_true")
@@ -91,7 +92,8 @@ def main(argv=None):
             print(markdown_summary(result) if args.format == "md" else
                   json.dumps(result, ensure_ascii=False, indent=2))
     elif args.cmd == "card-telemetry":
-        summary = registry.summarize_card_telemetry()
+        summary = (registry.sync_card_telemetry_from_submissions(args.ingest_submissions)
+                   if args.ingest_submissions is not None else registry.summarize_card_telemetry())
         if args.format == "md":
             lines = [
                 f"方法卡总数：{summary['total_cards']}（已记账：{summary['tracked_cards']}）",

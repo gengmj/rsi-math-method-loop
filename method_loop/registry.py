@@ -203,6 +203,33 @@ def record_verified_variant(
     return edit_library(methods_file, "schema", edit)
 
 
+def _accumulate_card_outcome(
+    prev: dict[str, Any], passed: bool, token_delta: float, sentinel_hurt: bool,
+) -> dict[str, Any]:
+    prev_hits = int(prev.get("hits") or 0)
+    hits = prev_hits + 1
+    pass_cnt = int(prev.get("pass_with_card") or 0) + int(passed)
+    fail_cnt = int(prev.get("fail_with_card") or 0) + int(not passed)
+    prev_avg = float(prev.get("avg_token_delta") or 0.0)
+    avg_delta = round((prev_avg * prev_hits + float(token_delta)) / hits, 2)
+    hurt_cnt = int(prev.get("sentinel_hurt") or 0) + int(sentinel_hurt)
+    pass_rate = pass_cnt / hits
+    if hurt_cnt >= 2 or (hits >= 5 and pass_rate < 0.25 and avg_delta > 0):
+        status = "deprecated"
+    elif hurt_cnt >= 1 or (hits >= 3 and avg_delta > 0 and pass_rate < 0.6):
+        status = "watch"
+    else:
+        status = "active"
+    return {
+        "hits": hits,
+        "pass_with_card": pass_cnt,
+        "fail_with_card": fail_cnt,
+        "avg_token_delta": avg_delta,
+        "sentinel_hurt": hurt_cnt,
+        "status": status,
+    }
+
+
 def record_card_outcome(
     method_id: str,
     passed: bool,
@@ -211,7 +238,7 @@ def record_card_outcome(
     methods_file: Path = METHODS_FILE,
 ) -> dict[str, Any] | None:
     """原子更新方法卡实测收益账本，并按确定性规则维护 active/watch/deprecated 状态。"""
-    from .cards import edit_library, _public
+    from . import cards
 
     if type(passed) is not bool or type(sentinel_hurt) is not bool:
         raise ValueError("Card outcome flags must be boolean")
@@ -223,35 +250,57 @@ def record_card_outcome(
             if m.get("id") != method_id:
                 continue
             prev = m.get("telemetry") if isinstance(m.get("telemetry"), dict) else {}
-            prev_hits = int(prev.get("hits") or 0)
-            hits = prev_hits + 1
-            pass_cnt = int(prev.get("pass_with_card") or 0) + (1 if passed else 0)
-            fail_cnt = int(prev.get("fail_with_card") or 0) + (0 if passed else 1)
-            prev_avg = float(prev.get("avg_token_delta") or 0.0)
-            avg_delta = round((prev_avg * prev_hits + float(token_delta)) / hits, 2)
-            hurt_cnt = int(prev.get("sentinel_hurt") or 0) + (1 if sentinel_hurt else 0)
-            pass_rate = pass_cnt / hits
-            if hurt_cnt >= 2 or (hits >= 5 and pass_rate < 0.25 and avg_delta > 0):
-                status = "deprecated"
-            elif hurt_cnt >= 1 or (hits >= 3 and avg_delta > 0 and pass_rate < 0.6):
-                status = "watch"
-            else:
-                status = "active"
-            telemetry = {
-                "hits": hits,
-                "pass_with_card": pass_cnt,
-                "fail_with_card": fail_cnt,
-                "avg_token_delta": avg_delta,
-                "sentinel_hurt": hurt_cnt,
-                "status": status,
-                "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            }
-            _public(telemetry)
+            telemetry = _accumulate_card_outcome(prev, passed, token_delta, sentinel_hurt)
+            telemetry["updated_at"] = cards._now()
+            cards._public(telemetry)
             m["telemetry"] = telemetry
             return telemetry
         return None
 
-    return edit_library(methods_file, "schema", edit)
+    return cards.edit_library(methods_file, "schema", edit)
+
+
+def sync_card_telemetry_from_submissions(
+    submissions_dir: Path, methods_file: Path = METHODS_FILE,
+) -> dict[str, Any]:
+    """用只读提交快照覆盖有命中的卡片账本；无命中的卡片保持原状。"""
+    from . import cards
+
+    def edit(data):
+        methods = {m["id"]: m for m in data["methods"]}
+        rollups: dict[str, dict[str, Any]] = {}
+        for path in sorted(Path(submissions_dir).glob("*/meta.json")):
+            meta = cards._read(path)
+            if meta.get("status") == "生成中":
+                continue
+            learned = meta.get("learned_cards")
+            if not isinstance(learned, list):
+                continue
+            method_ids = {mid for mid in learned if isinstance(mid, str) and mid in methods}
+            if not method_ids:
+                continue
+            passed = meta.get("compile_passed") is True or meta.get("status") == "已提交"
+            delta = meta.get("token_delta")
+            if type(delta) not in (int, float) or not math.isfinite(delta):
+                delta = 0.0
+            hurt = meta.get("sentinel_hurt") is True
+            for mid in method_ids:
+                rollups[mid] = _accumulate_card_outcome(rollups.get(mid, {}), passed, delta, hurt)
+
+        updated_at = cards._now()
+        for mid, method in methods.items():
+            if mid not in rollups:
+                continue
+            telemetry = rollups[mid]
+            previous = method.get("telemetry") or {}
+            if "updated_at" in previous and previous == dict(telemetry, updated_at=previous["updated_at"]):
+                continue
+            telemetry["updated_at"] = updated_at
+            cards._public(telemetry)
+            method["telemetry"] = telemetry
+
+    cards.edit_library(methods_file, "schema", edit)
+    return summarize_card_telemetry(methods_file)
 
 
 def summarize_card_telemetry(methods_file: Path = METHODS_FILE) -> dict[str, Any]:

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from method_loop import cards, debug_trainer as trainer
+from method_loop import cards, debug_trainer as trainer, registry
 
 
 class DebugLayerTest(unittest.TestCase):
@@ -17,14 +17,20 @@ class DebugLayerTest(unittest.TestCase):
             folder = root/"private"/"sample"
             folder.mkdir(parents=True)
             secret = "withheld synthetic review and model output"
+            library = methods/"library.json"
+            card_id = registry.load_methods(library)[0]["id"]
             (folder/"meta.json").write_text(json.dumps(dict(target="test",action="formalise",compile_passed=False,
-                status="失败",review_status="二审退回",review_issues=["硬编码 "+secret, "常数"])),encoding="utf8")
+                status="失败",review_status="二审退回",review_issues=["硬编码 "+secret, "常数"],
+                learned_cards=[card_id])),encoding="utf8")
             (folder/"runner.log").write_text("429 "+secret)
             with patch.object(cards,"METHODS",methods):
                 stats = trainer.train_debug_layer(folder.parent)
                 self.assertEqual(stats["rate_limit_failures"],1)
                 self.assertEqual(stats["review_categories"]["isolated_arithmetic"],1)
                 self.assertEqual(stats["compiled"],0)
+                telemetry = next(c for c in registry.summarize_card_telemetry(library)["cards"] if c["id"] == card_id)
+                self.assertEqual((telemetry["hits"], telemetry["fail_with_card"]), (1, 1))
+                self.assertFalse((folder.parent/".training.lock").exists())
                 first = (methods/(trainer.RF+".json")).read_bytes()
                 self.assertEqual(stats,trainer.train_debug_layer(folder.parent))
                 self.assertEqual(first,(methods/(trainer.RF+".json")).read_bytes())

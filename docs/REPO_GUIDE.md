@@ -13,20 +13,21 @@
 
 | 资产 | 事实来源 | 更新与消费者 |
 |---|---|---|
-| `lean/MethodLoop/*.lean` | 4 个模块，27 theorem、13 def；`lake build` 和公理报告 | 新增通用组件后验证并同步配对；工程师 `import MethodLoop` |
+| `lean/MethodLoop/*.lean` | 5 个模块，37 theorem、13 def；`lake build` 和公理报告 | `import MethodLoop`；[HarvestedLemmas](../lean/MethodLoop/HarvestedLemmas.lean) 包含 10 条从形式化卡点抽出的通用引理 |
 | `methods/library.json` | 8 张证明卡，含公共声明和提交产物两类锚点 | 维护必要前提、变换、失效边界；`query` 双向检索 |
 | 其它 `methods/*.json` | 12 张建模卡、7 张二审卡、4 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；不转载私有逐篇评语 |
-| `corpus/` | 43 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
+| `corpus/` | 60 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
 | `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
 | `audits/manifest.json` 等 | 当前 166 篇审计记录、通过项索引与独立成本账本 | 原始历史账本不得为新实验改数；匿名待核线索只统计 |
 | `benchmarks/` | 6 道已见微基准 | 不与未见论文留出集合混用 |
-| [`benchmarks/signed_fail_regression_tasks.json`](../benchmarks/signed_fail_regression_tasks.json) | 6 道人工签字离线重放题，每题含失败源码与参考解 | 锁定 Lean v4.36.0，无需 Mathlib；验证错误分类、真编译与公理检查 |
+| [`benchmarks/signed_fail_regression_tasks.json`](../benchmarks/signed_fail_regression_tasks.json) | 6 道已签字的离线冒烟题 | 快速检查失败归类和修正 |
+| [`benchmarks/hard_regression_tasks.json`](../benchmarks/hard_regression_tasks.json) | 6 道已签字的多步离线回归，覆盖折叠、过滤去重、三元平方和、有限覆盖、累加器与过滤求和 | 四类初稿进入 Lean v4.36.0，禁用词与极性两类在编译前拦截；六个参考解均真编译并检查公理 |
 | `experiments/round1_mvp/` | G0/G1/G2 共 18 次实测，6 条方法回写 | 依照 [ABLATION_PROTOCOL.md](ABLATION_PROTOCOL.md) 复现 |
 | `method_loop/`、`tests/` | 工具与验收实现 | `diag` 查错、`fail-synth` 产出草稿、`verify` 运行全部测试 |
 | `docs/`、`README.md` | 导览、历史报告、协议、双层自改进 SOP（[RSI_LOOP_SOP.md](RSI_LOOP_SOP.md)）与移植说明 | 人工更新事实解释，保留自动指标区 |
 
-**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 27 条公共 theorem、43 条配对是不同计数单位。
+**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest，不能用历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 37 条公共 theorem、60 条配对是不同计数单位。
 
 **证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。待核线索不是已确认论文错误。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
 
@@ -56,25 +57,25 @@
 
 | 状态 | 本轮数量 | 可做什么 |
 |---|---:|---|
-| equivalent | 27 | 对齐所有四个公共模块中的核心 theorem，作为已见 SFT/RL 种子锚点；后续训练仍需独立准入流程 |
-| drifted | 14 | 代码全部内核可接受，文字目标却错配；作为 R1 Gate 1 必过的已见语义门禁探针，不作正向训练对 |
+| equivalent | 37 | 对齐全部五个公共模块中的核心 theorem，作为已见 SFT/RL 种子锚点；后续训练仍需独立准入流程 |
+| drifted | 21 | 代码全部内核可接受，文字目标却错配；作为 R1 Gate 1 的已见语义门禁探针，不作正向训练对 |
 | inconclusive | 2 | 原创的上下文缺省/约定不明片段；编译也不能放行，隔离等待人工补全与裁定 |
 
-27 条种子的**证明**经内核验证，**自然语言解释**是本轮执行者 `opencode / openai/gpt-6.1-sol` 编写的对齐标签，不是内核证明的 NL 等价，也不是独立双人金标。16 条合成探针的权威度明确为 `deidentified_synthetic_probe`。本轮没有使用 `dual_human_adjudicated`；后续只有真实独立双人裁定并保存可公开追溯的裁定依据，才能采用该标签，机器自动通过或自动二审不能代替它。
+37 条种子的 Lean 证明经内核验证，自然语言对齐由语料作者标注。23 条合成探针使用 `deidentified_synthetic_probe`，包括 2 条待定隔离记录。采用 `dual_human_adjudicated` 须有两位独立人工裁定者，并保留可公开追溯的裁定依据。
 
-`machine_candidate_only` 只能评测或隔离，不能标为训练种子。待定记录一律隔离。未见论文必须是 `unseen_holdout`，仅用于留出评测或隔离。当前全部 43 条已在建库和调试中出现，不能据此报告未见泛化性能。
+`machine_candidate_only` 只能评测或隔离，不能标为训练种子。待定记录一律隔离。未见论文必须是 `unseen_holdout`，仅用于留出评测或隔离。当前全部 60 条已在建库和调试中出现，不能据此报告未见泛化性能。
 
-### 七类真实可编译教学对照（首批示例）
+### 七类多行漂移探针
 
 | ID | 类别 | 编译通过仍然漂移的原因 |
 |---|---|---|
-| PROBE-DRIFT-001 | isolated_arithmetic | 孤立的 1+3=4 不表达参数化奇数和 |
-| PROBE-DRIFT-002 | missing_definitions | reach 是无定义谓词，bridge 直接假定联系 |
-| PROBE-DRIFT-003 | quantifier_mismatch | ∀n∃m 被用于替代 ∃m∀n |
-| PROBE-DRIFT-004 | incomplete_witness | 两个分别存在的见证不构成共同见证 |
-| PROBE-DRIFT-005 | skipped_core_theorems | 只保留双结论中的第一项 |
-| PROBE-DRIFT-006 | convention_drift | take n 的项数约定替代零基闭区间末下标 |
-| PROBE-DRIFT-007 | junk_values | 总函数 Nat.div 在 0 处的值替代部分除法合法输入 |
+| PROBE-DRIFT-015 | missing_definitions | 图与度有定义，但自由谓词和局部前提代替了路径构造 |
+| PROBE-DRIFT-016 | quantifier_mismatch | 每条序列各有尾部阈值，代替整个序列族共享阈值 |
+| PROBE-DRIFT-017 | junk_values | 归一化除数可为 0，零商仍通过不等式 |
+| PROBE-DRIFT-018 | convention_drift | 用右开窗口求和，遗漏闭区间的右端点 |
+| PROBE-DRIFT-019 | incomplete_witness | 用两份各满足一项配额的方案代替同一份共同可行方案 |
+| PROBE-DRIFT-020 | isolated_arithmetic | 汉明距离有定义，结论只检查固定四位向量 |
+| PROBE-DRIFT-021 | skipped_core_theorems | 证明了扩桶时容量单调，省略覆盖基数主上界 |
 
 这些片段完全原创脱敏，不对应新增论文指控；部分目标特意不可成立，以显示编译成功并不证明翻译忠实。探针都在 `CorpusProbe` 中定义 `probe`，每条使用新 Lean 进程，同名不会相互影响，也不进入 `MethodLoop` 公共模块。
 
@@ -121,6 +122,10 @@ python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json -
 
 `audits/manifest.json`、`verified_pass_claims.json`、`token_cost_summary.*` 和 `experiments/round1_mvp/results.json` 是真实历史记录，本轮不改写。后续新实验应保存独立协议、数据与证据，不覆盖旧实测。README 自动区的 G0/G1/G2、真实审计表必须与优化对照 JSON 保持一致，不能用叙述性数字替换。
 
+运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 8 张证明卡均为 active，其中 2 张已记账：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
+
 ### 最小交接验收
 
 在 `lean/` 执行 `lake build`，再在根目录依次运行 `export-skill`、`corpus-check`、`verify`（均使用 `python -X utf8 -m method_loop`）。审阅 `git diff` 和 `git status -sb`；本任务仅本地修改验证，不执行推送。保留真实命令输出、退出码、语料统计和工作树状态供复核。
+
+若当前作业禁止执行任何 Git 提交，改用 `python -X utf8 -m unittest tests/test_corpus.py tests/test_lean_diag_and_synth.py -v` 验收语料与回归；`verify` 中的发布重试测试会在临时仓库创建真实提交。

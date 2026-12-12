@@ -153,7 +153,16 @@
           "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, rfl, ring, rw, simp",
           "verified_at": "2026-12-11T09:27:12Z"
         }
-      ]
+      ],
+      "telemetry": {
+        "hits": 17,
+        "pass_with_card": 16,
+        "fail_with_card": 1,
+        "avg_token_delta": 0.0,
+        "sentinel_hurt": 0,
+        "status": "active",
+        "updated_at": "2026-12-12T10:01:35Z"
+      }
     },
     {
       "id": "M-CODE-01",
@@ -374,7 +383,16 @@
           "summary": "prove · apply, cases, change, constructor, exact, exact_mod_cast, intro, linarith, nlinarith, norm_num, omega, rfl, ring, rw, simp",
           "verified_at": "2026-12-11T09:27:12Z"
         }
-      ]
+      ],
+      "telemetry": {
+        "hits": 15,
+        "pass_with_card": 15,
+        "fail_with_card": 0,
+        "avg_token_delta": 0.0,
+        "sentinel_hurt": 0,
+        "status": "active",
+        "updated_at": "2026-12-12T10:01:35Z"
+      }
     },
     {
       "id": "M-CODE-02",

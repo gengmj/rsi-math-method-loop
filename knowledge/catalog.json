@@ -153,6 +153,86 @@
       "signature": "theorem energy_reverse (s : List Int) (lags : List Nat) (h : ∀ k ∈ lags, k ≤ s.length) :\n    correlationEnergy s.reverse lags = correlationEnergy s lags"
     },
     {
+      "kind": "theorem",
+      "name": "foldr_hom_prod",
+      "full_name": "MethodLoop.HarvestedLemmas.foldr_hom_prod",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem foldr_hom_prod {α : Type u} {β : Type v} (op : α → α → α) (e : α)\n    (mul : β → β → β) (one : β) (f : α → β)\n    (he : f e = one) (hmul : ∀ x y, f (op x y) = mul (f x) (f y))\n    (xs : List α) :\n    f (xs.foldr op e) = (xs.map f).foldr mul one"
+    },
+    {
+      "kind": "theorem",
+      "name": "bounded_sum_insert",
+      "full_name": "MethodLoop.HarvestedLemmas.bounded_sum_insert",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem bounded_sum_insert (P : Nat → Prop) (p n k : Nat)\n    (hp : P p) (hpn : p ≤ n)\n    (h : ∃ xs : List Nat, xs.length ≤ k ∧ (∀ x ∈ xs, P x) ∧ xs.sum = n - p) :\n    ∃ xs : List Nat, xs.length ≤ k + 1 ∧ (∀ x ∈ xs, P x) ∧ xs.sum = n"
+    },
+    {
+      "kind": "theorem",
+      "name": "bounded_parity_sum_step",
+      "full_name": "MethodLoop.HarvestedLemmas.bounded_parity_sum_step",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem bounded_parity_sum_step (P : Nat → Prop) (p n k lo hi : Nat)\n    (hp : P p) (hodd : p % 2 = 1) (hpn : p ≤ n)\n    (hlo : lo ≤ n - p) (hhi : n - p ≤ hi)\n    (evenBase : ∀ m, lo ≤ m → m ≤ hi → m % 2 = 0 →\n      ∃ xs : List Nat, xs.length ≤ k ∧ (∀ x ∈ xs, P x) ∧ xs.sum = m)\n    (oddBase : ∀ m, lo ≤ m → m ≤ hi → m % 2 = 1 →\n      ∃ xs : List Nat, xs.length ≤ k ∧ (∀ x ∈ xs, P x) ∧ xs.sum = m) :\n    ∃ xs : List Nat, xs.length ≤ k + 1 ∧ (∀ x ∈ xs, P x) ∧ xs.sum = n"
+    },
+    {
+      "kind": "theorem",
+      "name": "scaling_auxiliary_forced",
+      "full_name": "MethodLoop.HarvestedLemmas.scaling_auxiliary_forced",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem scaling_auxiliary_forced {α : Type u} (D : α → Prop) (one : α)\n    (mul T F : α → α → α) (hOne : D one)\n    (hMul : ∀ u, D u → mul u one = u) (hT : ∀ u, D u → T u one = u)\n    (hScale : ∀ u v a, D u → D v → D a →\n      T (mul a u) (mul a v) = F a (T u v)) :\n    ∀ a u, D a → D u → F a u = T (mul a u) a"
+    },
+    {
+      "kind": "theorem",
+      "name": "nonclosed_fold_has_witness",
+      "full_name": "MethodLoop.HarvestedLemmas.nonclosed_fold_has_witness",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem nonclosed_fold_has_witness {α : Type u} (Closed : α → Prop) (zero : α)\n    (add : α → α → α) (hzero : Closed zero)\n    (hadd : ∀ x y, Closed x → Closed y → Closed (add x y))\n    (xs : List α) (h : ¬ Closed (xs.foldr add zero)) :\n    ∃ x ∈ xs, ¬ Closed x"
+    },
+    {
+      "kind": "theorem",
+      "name": "ternary_sq_sum_eq_support_length",
+      "full_name": "MethodLoop.HarvestedLemmas.ternary_sq_sum_eq_support_length",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem ternary_sq_sum_eq_support_length (v : List Int)\n    (h : ∀ x ∈ v, x = -1 ∨ x = 0 ∨ x = 1) :\n    (v.map (fun x => x * x)).sum = ((v.filter (fun x => x != 0)).length : Int)"
+    },
+    {
+      "kind": "theorem",
+      "name": "injective_tail_count_le",
+      "full_name": "MethodLoop.HarvestedLemmas.injective_tail_count_le",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem injective_tail_count_le {α : Type u} (s : List α) (t : List Nat)\n    (a f : α → Nat) (hs : s.Nodup)\n    (hinj : ∀ i ∈ s, ∀ j ∈ s, f i = f j → i = j)\n    (hmem : ∀ i ∈ s, f i ∈ t) (hdom : ∀ i ∈ s, a i ≤ f i) (x : Nat) :\n    (s.filter (fun i => decide (x ≤ a i))).length ≤\n      (t.filter (fun r => decide (x ≤ r))).length"
+    },
+    {
+      "kind": "theorem",
+      "name": "finite_cover_length_le",
+      "full_name": "MethodLoop.HarvestedLemmas.finite_cover_length_le",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem finite_cover_length_le {α : Type u} (s : List α) (buckets : List (List α))\n    (hs : s.Nodup) (hcover : ∀ x ∈ s, ∃ b ∈ buckets, x ∈ b) :\n    s.length ≤ (buckets.map List.length).sum"
+    },
+    {
+      "kind": "theorem",
+      "name": "relative_gap_nat_bound",
+      "full_name": "MethodLoop.HarvestedLemmas.relative_gap_nat_bound",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem relative_gap_nat_bound (C n p k : Nat)\n    (hc : 0 < C) (hgap : C * (n - p) ≤ n) (hcap : n ≤ C * k) :\n    n - p ≤ k"
+    },
+    {
+      "kind": "theorem",
+      "name": "eventually_above_sublevel_bounded",
+      "full_name": "MethodLoop.HarvestedLemmas.eventually_above_sublevel_bounded",
+      "module": "MethodLoop.HarvestedLemmas",
+      "file": "HarvestedLemmas.lean",
+      "signature": "theorem eventually_above_sublevel_bounded (f : Nat → Nat) (N b : Nat)\n    (htail : ∀ n, N ≤ n → b < f n) (n : Nat) (hn : f n ≤ b) :\n    n ∈ List.range N"
+    },
+    {
       "kind": "def",
       "name": "Hereditary",
       "full_name": "MethodLoop.Track1Graph.Hereditary",
@@ -350,36 +430,36 @@
     }
   },
   "paired_corpus": {
-    "total": 43,
+    "total": 60,
     "semantic_status": {
-      "drifted": 14,
-      "equivalent": 27,
+      "drifted": 21,
+      "equivalent": 37,
       "inconclusive": 2
     },
     "source_layer": {
-      "deidentified_drift_probe": 16,
-      "method_loop_kernel_seed": 27
+      "deidentified_drift_probe": 23,
+      "method_loop_kernel_seed": 37
     },
     "domain": {
-      "alg": 3,
-      "code": 7,
-      "graph": 9,
-      "nt": 13,
-      "other": 4,
-      "seq": 7
+      "alg": 7,
+      "code": 9,
+      "graph": 12,
+      "nt": 16,
+      "other": 5,
+      "seq": 11
     },
     "drift_categories": {
-      "convention_drift": 2,
-      "incomplete_witness": 2,
-      "isolated_arithmetic": 2,
-      "junk_values": 2,
-      "missing_definitions": 2,
-      "quantifier_mismatch": 2,
-      "skipped_core_theorems": 2
+      "convention_drift": 3,
+      "incomplete_witness": 3,
+      "isolated_arithmetic": 3,
+      "junk_values": 3,
+      "missing_definitions": 3,
+      "quantifier_mismatch": 3,
+      "skipped_core_theorems": 3
     },
     "label_authority": {
-      "deidentified_synthetic_probe": 16,
-      "lean_kernel_and_authored_seed": 27
+      "deidentified_synthetic_probe": 23,
+      "lean_kernel_and_authored_seed": 37
     }
   },
   "domains": {
