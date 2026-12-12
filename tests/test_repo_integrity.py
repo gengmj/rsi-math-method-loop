@@ -175,6 +175,50 @@ class PublicSnapshot(unittest.TestCase):
             with self.assertRaises(ValueError):
                 render(output)
 
+    def test_project_reconciles_private_opencode_lean_ledger(self):
+        with TemporaryDirectory() as tmp:
+            src = Path(tmp)
+
+            def save(rel, obj):
+                path = src / rel
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text(json.dumps(obj), encoding="utf-8")
+
+            state, kit = {}, []
+            for i, topic in enumerate(TOPICS):
+                pid = f"0000.{i:04d}"
+                state[pid] = {"topic": topic}
+                kit.append(dict(paper=pid, topic=topic, examples=[dict(technique=PATTERNS[topic][1])]))
+                save(f"runs/{pid}/result.json", dict(paper=pid, title="Synthetic paper",
+                                                     claims=[dict(status="untestable")]))
+            save("state.json", dict(papers=state))
+            save("paper-audit-method-kit/methods/library.json", dict(methods=kit))
+
+            bill = dict(sessions=1, cost_usd=0.1, **dict.fromkeys(METRICS, 2))
+            agy = dict(conversations=1, **dict.fromkeys(
+                ("steps", "total_tokens", "input_tokens", "cache_read_tokens", "output_tokens"), 3))
+            lean = dict(cost_usd=0.2, **dict.fromkeys(METRICS, 4))
+            usage = dict(opencode=dict(papers={"0000.0000": bill}, summary=dict(bill, paper_count=1)),
+                         agy=dict(summary=agy), opencode_lean=dict(summary=lean),
+                         workbuddy=dict(summary=dict.fromkeys(METRICS, 5)),
+                         codex=dict(summary=dict.fromkeys(METRICS, 6)))
+            public = {k: bill[k] + agy.get(k, 0) for k in METRICS}
+            usage["combined"] = {k: sum(engine["summary"].get(k, 0) for engine in usage.values())
+                                 for k in METRICS}
+            # The private total is rounded; 0.1 + 0.2 is not exactly 0.3 in binary.
+            usage["combined"]["opencode_cost_usd"] = 0.3
+            save("token_usage.json", usage)
+            output = project(src, {})
+            self.assertEqual(output["audits/token_cost_summary.json"]["combined"],
+                             dict(public, opencode_cost_usd=0.1))
+
+            for field in ("cost_usd", *METRICS):
+                with self.subTest(field=field):
+                    usage["opencode_lean"]["summary"] = dict(lean, **{field: lean[field] + 1})
+                    save("token_usage.json", usage)
+                    with self.assertRaisesRegex(ValueError, "^Ledger totals do not reconcile$"):
+                        project(src, {})
+
     def test_lean_build(self):
         subprocess.run(["lake", "build"], cwd=ROOT / "lean", timeout=240, check=True)
         names = [t["full_name"] for t in registry.index_lean_theorems()

@@ -143,17 +143,23 @@ def project(src, tasks):
     oc = metrics(usage["opencode"]["summary"], ("paper_count", "sessions", *METRICS, "cost_usd"))
     agy = metrics(usage["agy"]["summary"], ("conversations", "steps", "total_tokens", "input_tokens",
                                             "cache_read_tokens", "output_tokens"))
-    # The private dashboard now totals four engines. Verify that source total
-    # before projecting the original public OpenCode + AGY accounting scope.
+    # Verify all engines in the private dashboard while keeping the public
+    # projection scoped to OpenCode + AGY.
     source_total = metrics(usage["combined"], (*METRICS, "opencode_cost_usd"))
     extra = [metrics(usage[name]["summary"], METRICS)
-             for name in ("workbuddy", "codex") if name in usage]
+             for name in ("opencode_lean", "workbuddy", "codex") if name in usage]
+    extra_oc_cost = (metrics(usage["opencode_lean"]["summary"], ("cost_usd",))["cost_usd"]
+                     if "opencode_lean" in usage else 0.0)
     combined = {k: oc[k] + agy.get(k, 0) for k in METRICS}
     combined["opencode_cost_usd"] = oc["cost_usd"]
     if oc["paper_count"] != len(ledger) or any(
         not math.isclose(sum(r[k] for r in ledger), oc[k], abs_tol=0.000001)
         for k in ledger[0] if k != "record"
-    ) or any(source_total[k] != combined[k] + sum(e[k] for e in extra) for k in METRICS) or source_total["opencode_cost_usd"] != oc["cost_usd"]:
+    ) or any(
+        source_total[k] != combined[k] + sum(e[k] for e in extra) for k in METRICS
+    ) or not math.isclose(
+        source_total["opencode_cost_usd"], oc["cost_usd"] + extra_oc_cost, abs_tol=0.000001
+    ):
         raise ValueError("Ledger totals do not reconcile")
     cards, schema = patterns(kit, topics)
     output = {"audits/manifest.json": manifest, "audits/verified_pass_claims.json": passed,
