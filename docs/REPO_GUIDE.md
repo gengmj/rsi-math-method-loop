@@ -5,7 +5,7 @@
 本仓库把审计中可公开复用的结果沉淀为四类资产：Lean 证明、方法与调试记忆、自然语言 ↔ Lean 语义配对、可复现实测账本。
 
 - **上游 `paper-audit-desk`**：提供任务、审计标准与官方提交记录。本地审计工作区可能包含未确认内容；本仓库的整理器只投影允许公开的字段，不执行来源脚本。运行提交检查、机器二审通过和 Lean 内核确认是不同证据等级。
-- **本仓 `rsi-math-method-loop`**：`lean/` 是可导入公共库，`methods/` 是经验索引，`corpus/` 是显式分层配对，`audits/` 是统计账本。`knowledge/` 与 `skills/` 是可重建的消费接口。
+- **本仓 `rsi-math-method-loop`** 有四层：内核层 `lean/` 提供可导入证明；记忆层 `methods/` 提供经验索引，`knowledge/` 与 `skills/` 提供可重建的消费接口；语料与回归层 `corpus/`、`benchmarks/` 提供配对与重放题；证据层 `audits/`、`experiments/` 保存统计与实测账本。`method_loop/` 串接各层。
 - **下游 `RSI-Math`**：可挂载记忆、导入引理或消费语料来构建语义审计门禁；移植细节见 [PORTING_TO_RSI_MATH.md](PORTING_TO_RSI_MATH.md)。没有在本轮开展外部训练，也没有测得新的下游泛化收益。
 - **SOP 3.1 / `LEAN-NL-01`**：本轮 `R1_T01_v1` 建立 R1 Step 1 的建库底座。语料可支持后续自然语言→Lean 对齐、Lean→自然语言逆向解释以及语义门禁评测。任务单引用的提案、独立审查交接单与 `AUDIT_STANDARD.md` 未包含在当前检出树中，本导览不声称对其逐行复核；公开边界按任务单和本仓现有合规门禁落实。公开标准链接见历史审计报告。
 
@@ -15,17 +15,18 @@
 |---|---|---|
 | `lean/MethodLoop/*.lean` | 4 个模块，27 theorem、13 def；`lake build` 和公理报告 | 新增通用组件后验证并同步配对；工程师 `import MethodLoop` |
 | `methods/library.json` | 8 张证明卡，含公共声明和提交产物两类锚点 | 维护必要前提、变换、失效边界；`query` 双向检索 |
-| 其它 `methods/*.json` | 12 张建模卡、7 张二审卡、1 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；不转载私有逐篇评语 |
+| 其它 `methods/*.json` | 12 张建模卡、7 张二审卡、4 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；不转载私有逐篇评语 |
 | `corpus/` | 43 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
 | `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
 | `audits/manifest.json` 等 | 当前 166 篇审计记录、通过项索引与独立成本账本 | 原始历史账本不得为新实验改数；匿名待核线索只统计 |
 | `benchmarks/` | 6 道已见微基准 | 不与未见论文留出集合混用 |
+| [`benchmarks/signed_fail_regression_tasks.json`](../benchmarks/signed_fail_regression_tasks.json) | 6 道人工签字离线重放题，每题含失败源码与参考解 | 锁定 Lean v4.36.0，无需 Mathlib；验证错误分类、真编译与公理检查 |
 | `experiments/round1_mvp/` | G0/G1/G2 共 18 次实测，6 条方法回写 | 依照 [ABLATION_PROTOCOL.md](ABLATION_PROTOCOL.md) 复现 |
-| `method_loop/`、`tests/` | 工具与验收实现 | `python -m method_loop verify` 运行全部测试 |
+| `method_loop/`、`tests/` | 工具与验收实现 | `diag` 查错、`fail-synth` 产出草稿、`verify` 运行全部测试 |
 | `docs/`、`README.md` | 导览、历史报告、协议、双层自改进 SOP（[RSI_LOOP_SOP.md](RSI_LOOP_SOP.md)）与移植说明 | 人工更新事实解释，保留自动指标区 |
 
-**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。调试快照另有 42 份产物、12 份编译通过；它与 27 条公共 theorem、43 条配对是不同计数单位。
+**时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照，不是当前总量。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest。README 自动区完整保留原表，不能拿历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 27 条公共 theorem、43 条配对是不同计数单位。
 
 **证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。待核线索不是已确认论文错误。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
 
@@ -103,7 +104,18 @@
 
 ### 方法回流与同步
 
-`ingest --submissions-dir ../lean_submissions` 用于本地可编译产物的脱敏经验回流；公共库与单次 `Sub.S0.solution` 提交产物分开。`sync --source-dir ../audit-workspace --offline` 从只读来源重建派生快照并门禁。只维护公共字段，不把未知结果升级为确认结论。本轮保留了执行前已有的 debug_layer_stats 更新（samples=42、compile_pass_rate=12/42），仅重建关联导出文件。
+`ingest --submissions-dir ../lean_submissions` 用于本地可编译产物的脱敏经验回流；公共库与单次 `Sub.S0.solution` 提交产物分开。`sync --source-dir ../audit-workspace --offline` 从只读来源重建派生快照并门禁。只维护公共字段，不把未知结果升级为确认结论。
+
+在仓库根目录运行：
+
+```sh
+python -X utf8 -m method_loop diag candidate.lean --expected-type "∀ n : Nat, n + 0 = n" --state-file diag-state.tmp
+python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json --out-dir lean/.lake/rsi-drafts
+```
+
+`diag` 先查禁用词和可选的 `theorem solution : 类型 :=` 声明，再用本仓锁定环境编译并审查顶层 `solution` 的公理依赖。锁定类型按字面匹配（忽略注释、空白和外层括号），不做定义等价或语义判定。用 `--polarity negative` 锁定否定目标，可传原命题或显式否定式；同一任务串行复用一个 `--state-file`，当前指纹连续出现两次或累计三次即标记 `stalled`。`--no-compile` 通过时 `compile_ok` 为 `null`。退出码：0 通过、1 候选失败、2 参数或环境错误。
+
+`fail-synth` 只读取已知类别的非负计数，按频次降序、同频按类别名排序。输出 7 条语义漂移探针、6 条硬回归及清单；全部需要人工签字。内置模板是原创教学案例，不复制待核记录，也不自动并入已签字题集或配对语料。
 
 ### 历史账本与实验
 

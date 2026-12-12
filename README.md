@@ -9,6 +9,8 @@
 3. **自然语言 ↔ Lean 4 配对语料库**：`corpus/` 使用 **equivalent / drifted / inconclusive** 三态标签，为下游语义审计门禁评测、未来 SFT/RL 后训练提供分层底座。**编译通过不等于语义忠实**，作者编写的种子也不是独立人类金标。
 4. **真实审计与消融实测账本**：保留真实论文审计、G0/G1/G2 六题实测和移植文档，供复现与向 RSI-Math 迁移。历史报告为 **106 篇**快照；当前公开清单为 **166 篇**，两个时间截面不可混算。
 
+对应的四层资产是 **Lean 内核层**（`lean/`）、**记忆层**（`methods/`、`knowledge/`、`skills/`）、**语料与回归层**（`corpus/`、`benchmarks/`）和 **证据层**（`audits/`、`experiments/`）。`method_loop/` 为各层提供检索、诊断和验收入口。
+
 ## 这个库里到底有什么内容？
 
 以下是本轮建库时的真实规模；机器可读最新值见 `knowledge/catalog.json` 与 `corpus-stats`。
@@ -16,14 +18,14 @@
 | 目录 | 内容与规模 | 适用人群 / 调用方式 |
 |---|---|---|
 | [lean/](lean/) | 4 个公共模块，27 个 theorem、13 个 def；锁定 v4.36.0 | 形式化工程师：`import MethodLoop`；在 `lean/` 运行 `lake build` |
-| [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、1 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
+| [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、4 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
 | [corpus/](corpus/) | 43 对：27 equivalent、14 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 语义门禁 / 后训练研究者：读取 JSON，按家族切分；用 `corpus-check` 真实编译核验 |
 | [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
 | [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
-| [audits/](audits/) | 166 篇公开审计记录、通过项索引、Token / 费用账本与优化对照；调试快照 42 份产物、12 份编译通过 | 复现者：以原始 JSON 为准；待核线索只能作匿名统计 |
-| [benchmarks/](benchmarks/) | 6 道微基准与任务描述 | 评测者：结合消融协议复跑，不视为未见论文泛化评测 |
+| [audits/](audits/) | 166 篇公开审计记录、通过项索引、Token / 费用账本与优化对照；调试快照 496 份产物、125 份编译通过 | 复现者：以原始 JSON 为准；待核线索只能作匿名统计 |
+| [benchmarks/](benchmarks/) | 6 道微基准及另一个 [6 道已签字离线回归题集](benchmarks/signed_fail_regression_tasks.json) | 回归题验证失败归类与修复，无需 Mathlib；两组均不是未见留出集 |
 | [experiments/](experiments/) | Round 1 六题 × G0/G1/G2，共 18 次实测及 Lean 产物、6 条回写记录 | 复现者：查 `round1_mvp/results.json` 连接证明与成本 |
-| [method_loop/](method_loop/) | 检索、回流、整理、导出、同步与语料检查工具 | 工程接入：`python -m method_loop --help` |
+| [method_loop/](method_loop/) | 检索、诊断、失败草稿合成、导出、同步与语料检查工具 | 工程接入：`python -m method_loop --help` |
 | [docs/](docs/) | 全景导览、历史审计口径、消融协议、RSI-Math 移植说明 | 合作者：从 [REPO_GUIDE.md](docs/REPO_GUIDE.md) 开始 |
 
 **能直接用**：公共 Lean 声明、脱敏方法卡、Agent Skill、带用途限制的配对语料。`Sub.S0.solution` 是提交产物名，不能从 `MethodLoop` 导入。**仅作待核统计线索**：未经 Lean L2 确认的 L0/L1 记录；有限实例通过也不代替一般证明。**绝不公开**：未确认论文的点名错误指控、原文片段、反例细节、未确认脚本、本机隐私路径和凭证。
@@ -48,6 +50,8 @@ python -X utf8 -m method_loop query --action review --query "量词 边界" --fo
 python -X utf8 -m method_loop corpus-stats
 python -X utf8 -m method_loop corpus-stats --format md
 python -X utf8 -m method_loop corpus-check
+python -X utf8 -m method_loop diag candidate.lean --expected-type "∀ n : Nat, n + 0 = n" --state-file diag-state.tmp
+python -X utf8 -m method_loop fail-synth --out-dir lean/.lake/rsi-drafts
 python -X utf8 -m method_loop ingest --submissions-dir ../lean_submissions
 python -X utf8 -m method_loop export-skill
 python -X utf8 -m method_loop verify
@@ -55,6 +59,8 @@ python -X utf8 -m method_loop sync --source-dir ../audit-workspace --offline
 ```
 
 `query --action` 支持 `formalise / review / prove / refute`，用 `--error` 加入编译诊断。`corpus-stats` 只统计；`corpus-check` 检查 Schema、家族边界、脱敏、源码签名，构建公共模块并实际逐条编译探针、审查公理依赖。`export-skill` 只进行结构校验与确定性导出；完整验收仍须运行 `corpus-check` 和 `verify`。`ingest` 用于持有本地审计产物时回流；它不自动授权样本入训练集。
+
+`diag` 返回错误位置、待解目标和建议动作；`--no-compile` 只做文本预检。`fail-synth` 默认按 `audits/debug_layer_stats.json` 的聚合计数排列原创草稿，隐私扫描零命中后才写盘，仍需人工签字。
 
 **挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端技能目录，或直接引入其中的 `SKILL.md`。执行 CLI 时仍以本仓库为工作目录。
 

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "signed_off": true,
+  "signed_off_at": "2026-12-12",
+  "pool": "offline_replay_regression",
+  "provenance": "Human signed-off deidentified regression suite synthesized from aggregate kernel failure distribution.",
+  "tasks": [
+    {
+      "family_id": "SYNTH-REG-TACTIC",
+      "id": "reg_tactic_linear",
+      "sentinel": false,
+      "category": "tactic",
+      "target_type": "∀ x y : Nat, x ≤ y → x + 2 ≤ y + 2",
+      "initial_source": "theorem solution : ∀ x y : Nat, x ≤ y → x + 2 ≤ y + 2 := by intro x y h\n",
+      "solution_source": "theorem solution : ∀ x y : Nat, x ≤ y → x + 2 ≤ y + 2 := by intro x y h; omega\n",
+      "native_error": "Check.lean:1:57: error: unsolved goals\nx y : Nat\nh : x ≤ y\n⊢ x + 2 ≤ y + 2",
+      "error_class": "tactic_stall",
+      "observed_error_count": 559,
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "SYNTH-REG-API",
+      "id": "reg_api_mul_comm",
+      "sentinel": false,
+      "category": "api",
+      "target_type": "∀ a b : Nat, a * b = b * a",
+      "initial_source": "theorem solution : ∀ a b : Nat, a * b = b * a := by intro a b; exact Nat.unknown_mul_swap a b\n",
+      "solution_source": "theorem solution : ∀ a b : Nat, a * b = b * a := by intro a b; exact Nat.mul_comm a b\n",
+      "native_error": "Check.lean:1:69: error: Unknown constant `Nat.unknown_mul_swap`",
+      "error_class": "api_or_identifier",
+      "observed_error_count": 258,
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "SYNTH-REG-TYPE",
+      "id": "reg_type_nat_bool",
+      "sentinel": false,
+      "category": "type",
+      "target_type": "∀ n : Nat, n = n",
+      "initial_source": "theorem solution : ∀ n : Nat, n = n := by intro n; exact true\n",
+      "solution_source": "theorem solution : ∀ n : Nat, n = n := by intro n; rfl\n",
+      "native_error": "Check.lean:1:51: error: Type mismatch\n  true\nhas type\n  Bool\nof sort `Type` but is expected to have type\n  n = n\nof sort `Prop`",
+      "error_class": "type_mismatch",
+      "observed_error_count": 97,
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "SYNTH-REG-SYNTAX",
+      "id": "reg_syntax_incomplete",
+      "sentinel": false,
+      "category": "syntax",
+      "target_type": "∀ n : Nat, 1 * n = n",
+      "initial_source": "theorem solution : ∀ n : Nat, 1 * n = n := by intro n; exact\n",
+      "solution_source": "theorem solution : ∀ n : Nat, 1 * n = n := by intro n; exact Nat.one_mul n\n",
+      "native_error": "Check.lean:2:0: error: unexpected end of input",
+      "error_class": "syntax_or_parse",
+      "observed_error_count": 52,
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "SYNTH-REG-GUARD",
+      "id": "reg_guard_sorry",
+      "sentinel": false,
+      "category": "guard",
+      "target_type": "∀ n : Nat, n + 1 = Nat.succ n",
+      "initial_source": "theorem solution : ∀ n : Nat, n + 1 = Nat.succ n := by sorry\n",
+      "solution_source": "theorem solution : ∀ n : Nat, n + 1 = Nat.succ n := by intro n; rfl\n",
+      "native_error": "",
+      "error_class": "guard_violation",
+      "observed_error_count": 44,
+      "requires_human_signoff": false
+    },
+    {
+      "family_id": "SYNTH-REG-POLARITY",
+      "id": "reg_polarity_flip",
+      "sentinel": false,
+      "category": "polarity",
+      "target_type": "∀ n : Nat, 0 ≤ n",
+      "initial_source": "theorem counterexample : ¬ (∀ n : Nat, 0 ≤ n) := by omega\n",
+      "solution_source": "theorem solution : ∀ n : Nat, 0 ≤ n := by intro n; exact Nat.zero_le n\n",
+      "native_error": "",
+      "error_class": "polarity_flip",
+      "observed_error_count": 6,
+      "requires_human_signoff": false
+    }
+  ]
+}

@@ -9,6 +9,12 @@ from . import debug_trainer, registry, sync_and_push
 from .memory_exporter import ROOT, export_agent_skill
 
 
+class _JsonArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        print(json.dumps({"error": "parameter_or_environment", "summary": message}, ensure_ascii=False))
+        self.exit(2)
+
+
 def query(action, text, error):
     ctx = debug_trainer.retrieve_debug_context(action, text, compiler_errors=error)
     theorems = registry.retrieve_dual_entry(" ".join((text, error)).strip())["theorems"]
@@ -41,7 +47,9 @@ def markdown(result):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = sys.argv[1:] if argv is None else argv
+    parser_class = _JsonArgumentParser if argv and argv[0] in ("diag", "fail-synth") else argparse.ArgumentParser
+    parser = parser_class(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("query")
     q.add_argument("--action", required=True, choices=("formalise", "review", "prove", "refute"))
@@ -53,6 +61,16 @@ def main(argv=None):
     sub.add_parser("export-skill")
     sub.add_parser("corpus-check")
     sub.add_parser("corpus-stats").add_argument("--format", choices=("json", "md"), default="json")
+    diag = sub.add_parser("diag", help="Check a Lean candidate and report deterministic diagnostics")
+    diag.add_argument("lean_file", type=Path)
+    diag.add_argument("--expected-type")
+    diag.add_argument("--polarity", choices=("positive", "negative"), default="positive")
+    diag.add_argument("--state-file", type=Path)
+    diag.add_argument("--lean-dir", type=Path)
+    diag.add_argument("--no-compile", action="store_true", help="Run only guard and signature checks")
+    synth = sub.add_parser("fail-synth", help="Generate original drafts from aggregate counts")
+    synth.add_argument("--stats", type=Path, help="Defaults to audits/debug_layer_stats.json")
+    synth.add_argument("--out-dir", required=True, type=Path)
     ct = sub.add_parser("card-telemetry")
     ct.add_argument("--format", choices=("json", "md"), default="json")
     sync = sub.add_parser("sync")
@@ -89,6 +107,25 @@ def main(argv=None):
             print("\n".join(lines))
         else:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
+    elif args.cmd in ("diag", "fail-synth"):
+        try:
+            if args.cmd == "diag":
+                from .lean_diag import check_file
+                result = check_file(args.lean_file, expected_type=args.expected_type,
+                                    expected_polarity=args.polarity, state_file=args.state_file,
+                                    lean_dir=args.lean_dir, no_compile=args.no_compile)
+                kind = result["error_class"]
+                code = 2 if kind == "compile_unavailable" else int(kind != "ok")
+            else:
+                from .fail_synth import synthesize_drafts
+                result = synthesize_drafts(stats_path=args.stats, out_dir=args.out_dir)
+                code = 0
+        except (OSError, ValueError) as exc:
+            result = {"error": "parameter_or_environment",
+                      "summary": str(exc) if not isinstance(exc, OSError) else "Unable to access input/output"}
+            code = 2
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return code
     elif args.cmd == "verify":
         return subprocess.call([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT)
     elif args.cmd == "sync":

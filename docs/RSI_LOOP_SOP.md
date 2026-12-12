@@ -23,6 +23,8 @@
    - `pass` 经独立核验后进入公共 `MethodLoop` 候补与 `equivalent` 语料候补；
    - `fail` 与二审退回不直接丢弃：按聚合类别分布生成**原创脱敏**的 `drifted` 语义探针草稿与难例回归草稿，经零命中扫描与人工签字后入库。
 
+**本仓独立入口**（无需上游提交脚本）：用 `python -m method_loop diag candidate.lean --expected-type "目标类型" --state-file diag-state.tmp` 获取硬门禁结果与同指纹止损信号；用 `python -m method_loop fail-synth --out-dir lean/.lake/rsi-drafts` 从公开聚合统计生成待签草稿。已有的 [6 道人工签字回归题](../benchmarks/signed_fail_regression_tasks.json) 属于离线重放池，不依赖 Mathlib；本仓单测逐题验证失败分类、参考解真编译和公理依赖。
+
 ## 4. 上层闭环：元规则提案、选父采样与四道门禁
 
 每次规则变更坚持**单因子隔离**，仅允许修改三类可回滚配置：
