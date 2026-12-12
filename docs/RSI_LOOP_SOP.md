@@ -36,6 +36,7 @@
 1. **关 1 · 离线重放**：运行 `python -X utf8 -m method_loop verify` 与 `python -X utf8 -m method_loop corpus-check` 确认 0 回归、0 脱敏命中。
 2. **关 2 · 影子轮**：在本地隔离环境与旧主策略并行演练，不产生外部写入副作用。
 3. **关 3 · 元留出集**：在只读锚点上执行多 seed 冻结评测（超时与未解全入分母），要求 `sentinel_regressions == 0` 且达到 `EXPAND` 判据；命中 `STOP_LOSS` 自动回退。
+   配套评测工作区可用 `eval_diag_ablation.py --mode live --runner-config benchmarks/api_live_runner.json` 选择纯文本 HTTP 适配器 `diag_api_adapter.py`，并指定只读锚点、校验和及 seed 列表。B0/B1 固定同一模型、协议与预算，只改变诊断反馈。模型不获工具；本地评测器负责真编译与公理检查。缺少服务端用量则计账不完整，不采纳该报告；Responses 协议下 seed 仅标识评测轮次。
 4. **关 4 · 人签字**：人工核对规则 diff、消融报告与脱敏结果后合入并保留可回滚版本标签。
 
 ## 5. 远期权重级闭环衔接条件

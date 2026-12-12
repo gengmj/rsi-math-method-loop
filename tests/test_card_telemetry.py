@@ -25,6 +25,9 @@ class CardTelemetryTest(unittest.TestCase):
     def test_utility_and_outcome_state_transitions(self):
         methods = registry.load_methods(self.lib)
         target_id = methods[0]["id"]
+        for invalid in ({"passed": "false"}, {"passed": True, "token_delta": float("nan")}):
+            with self.assertRaises(ValueError):
+                registry.record_card_outcome(target_id, methods_file=self.lib, **invalid)
         self.assertEqual(registry.compute_card_utility(methods[0]), 0.0)
 
         # Positive outcome keeps card active and raises utility.

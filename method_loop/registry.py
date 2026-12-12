@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -211,6 +212,11 @@ def record_card_outcome(
 ) -> dict[str, Any] | None:
     """原子更新方法卡实测收益账本，并按确定性规则维护 active/watch/deprecated 状态。"""
     from .cards import edit_library, _public
+
+    if type(passed) is not bool or type(sentinel_hurt) is not bool:
+        raise ValueError("Card outcome flags must be boolean")
+    if type(token_delta) not in (int, float) or not math.isfinite(token_delta):
+        raise ValueError("Token delta must be a finite number")
 
     def edit(data):
         for m in data.get("methods") or []:
