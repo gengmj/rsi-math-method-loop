@@ -130,5 +130,41 @@
     ],
     "evidence_count": 8,
     "verified_at": "2026-12-11T07:24:45Z"
+  },
+  {
+    "id": "RF-TPROD-CONVERGENCE",
+    "category": "junk_values",
+    "title": "无限乘积未证收敛即取 tprod",
+    "symptom_pattern": "对未证 Multipliable 的函数族直接使用 ∏' 并把结果当作真实乘积",
+    "rule": "先证 Multipliable 或用有限支集排除无限项，再引用 tprod 等式",
+    "anti_pattern": "把 Mathlib 对不可乘族的默认返回值 1 当作真实乘积",
+    "fix_strategy": "用 Real.log 级数 Summable 与 Real.hasProd_exp 建立 Multipliable，再取严格正性",
+    "keywords": [
+      "tprod",
+      "Multipliable",
+      "junk_values",
+      "Euler product",
+      "无限乘积"
+    ],
+    "evidence_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "RF-ASYMPTOTIC-QUANTIFIERS",
+    "category": "quantifier_mismatch",
+    "title": "固定参数渐近冒充慢增长量词",
+    "symptom_pattern": "规格要求存在 w(N)→∞，而证明只对每个固定 W 给出渐近估计",
+    "rule": "核对量词顺序：先对固定参数证渐近，再用有限对角选择构造慢增长见证",
+    "anti_pattern": "把嵌套量词 ∀W ∃N 偷换为 ∃w ∀W，或反之",
+    "fix_strategy": "在有限阈值集合上取最大 N 构造单调 w(N)，以匹配原量词而不弱化规格",
+    "keywords": [
+      "quantifier_mismatch",
+      "asymptotic",
+      "slow growth",
+      "diagonal selection",
+      "量词"
+    ],
+    "evidence_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
   }
 ]

@@ -715,6 +715,190 @@
         "status": "active",
         "updated_at": "2026-12-13T00:00:00Z"
       }
+    },
+    {
+      "id": "M-NT-06",
+      "track": "track3_mathlib2_bridge",
+      "name": "有限支集外欧拉积可乘性与 tprod 插入拆积",
+      "bottleneck_pattern": "定义中素数集 P : Set ℕ 未限定有限而质量/权重公式含无限乘积 ∏' p : P, f p；若未证 Multipliable，Mathlib 的 tprod 会静默返回默认值 1 造成 junk_values 漂移并阻断比值消元。",
+      "core_transformation": "利用有限正整数顶点集推出除有限个素数外指数全为 0；取 Real.log 后用 0 < log((1-x)⁻¹^k) ≤ 2kx 与 Real.summable_nat_rpow_inv 证对数级数 Summable，再由 Real.hasProd_exp 得 Multipliable 与严格正性，并用 Equiv.Set.insert 拆分单素数插入乘积。",
+      "required_hypotheses": [
+        "顶点集为有限正整数集且质量严格为正",
+        "尾项衰减指数 s > 1（如 31/30）",
+        "单素数因子恒严格为正"
+      ],
+      "failure_conditions": [
+        "顶点集为空时指数不受约束，尾项可能发散导致 tprod 退化为默认值 1",
+        "衰减指数 s ≤ 1 时欧拉积发散"
+      ],
+      "variant_directions": [
+        "将欧拉积收敛模板泛化至任意 p^{-s} (s>1) 乘性权重",
+        "用于图/数论混合证明中对无限索引集做单元素插入拆积"
+      ],
+      "lean_theorems": [
+        "primeFactors_summable_log",
+        "primeFactors_multipliable",
+        "primeFactors_tprod_pos",
+        "specialGraph_tprod"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "tprod",
+        "Multipliable",
+        "Euler product",
+        "无限乘积",
+        "欧拉积",
+        "rpow",
+        "Real.log",
+        "Set.insert",
+        "GCD graph",
+        "quality",
+        "junk_values",
+        "p-adic",
+        "prime"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "duffin-schaeffer-gcd-core:lemma-6.7d-lemma-11.1",
+          "lean_theorem": "primeFactors_tprod (lemma 6.7(d)) & specialGraph_tprod (lemma 11.1)",
+          "summary": "duffin-schaeffer-gcd-core: lemma 6.7(d) & lemma 11.1 (Lean 4.36.0, standard axioms only)",
+          "verified_at": "2026-12-13T00:00:00Z"
+        }
+      ],
+      "telemetry": {
+        "hits": 0,
+        "pass_with_card": 0,
+        "fail_with_card": 0,
+        "avg_token_delta": 0.0,
+        "sentinel_hurt": 0,
+        "status": "active",
+        "updated_at": "2026-12-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "M-GRAPH-03",
+      "track": "track1_graph",
+      "name": "加权二部图低度点删点、Bernoulli 幂次质量不减与转置对称剥离",
+      "bottleneck_pattern": "需要在加权图/二部图中反复删去低度顶点以获得全局高最小度子图，同时保持边密度与高次幂质量不降，并避免左右两侧代码重复。",
+      "core_transformation": "先对左侧写删单点引理（edgeMass_erase_left），用 Bernoulli 不等式 one_add_mul_le_pow 证 (1 + x/k)^k ≥ 1 + x 保质量不减；构造对合转置图 transposeGraph 一次性复用证明右侧情形；再对 |V|+|W| 做强归纳 Nat.strong_induction_on 一次闭环终止。",
+      "required_hypotheses": [
+        "顶点集有限且非负权",
+        "初始边密度 δ > 0",
+        "删点阈值系数与质量幂次满足 (1 - c) * k ≥ 1（如 c=9/10, k=10）"
+      ],
+      "failure_conditions": [
+        "边权允许为负时删低度点可能使剩余边权非正",
+        "删点阈值过高超过 1 - 1/k 时质量可能下降"
+      ],
+      "variant_directions": [
+        "用于 Ramsey / 极值图论中最小度清理、子图剥离与稠密子图提取",
+        "将二部转置对合推广到对称关系图与超图"
+      ],
+      "lean_theorems": [
+        "deletion_numeric",
+        "delete_low_left",
+        "transposeGraph",
+        "prove_claim_2",
+        "prove_claim_3"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "graph",
+        "bipartite",
+        "high degree",
+        "peeling",
+        "deletion",
+        "Bernoulli",
+        "one_add_mul_le_pow",
+        "transpose",
+        "strong induction",
+        "subgraph",
+        "density",
+        "quality",
+        "Ramsey",
+        "extremal",
+        "图论",
+        "删点",
+        "剥离",
+        "诱导子图"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "duffin-schaeffer-gcd-core:lemma-10.1-lemma-8.5",
+          "lean_theorem": "deletion_numeric (lemma 10.1) & transposeGraph (lemma 8.5)",
+          "summary": "duffin-schaeffer-gcd-core: lemma 10.1 & lemma 8.5 (Lean 4.36.0, standard axioms only)",
+          "verified_at": "2026-12-13T00:00:00Z"
+        }
+      ],
+      "telemetry": {
+        "hits": 0,
+        "pass_with_card": 0,
+        "fail_with_card": 0,
+        "avg_token_delta": 0.0,
+        "sentinel_hurt": 0,
+        "status": "active",
+        "updated_at": "2026-12-13T00:00:00Z"
+      }
+    },
+    {
+      "id": "M-GRAPH-04",
+      "track": "track1_graph",
+      "name": "有限划分示性求和与鸽巢取块诱导子图密度界",
+      "bottleneck_pattern": "将顶点集划分为 I × J 块后需要证明至少存在一块诱导子图保留了 1/(IJ) 比例的边权与密度，且必须兼容允许空块的印刷版划分定义。",
+      "core_transformation": "用互不相交覆盖给出逐点示性函数求和等于 1（partition_indicator_sum），推出总边权等于全部诱导块边权之和，再由 Finset.exists_le_of_sum_le 一次取出正边权见证块 (i, j) 并由子集质量单调性得密度与质量界。",
+      "required_hypotheses": [
+        "I ≥ 1 且 J ≥ 1（或由正边权自动推出划分非空）",
+        "划分块两两不相交且并集覆盖原顶点集",
+        "边权非负且总边权严格为正"
+      ],
+      "failure_conditions": [
+        "若允许划分块重叠则和式变为上界而非等式，须改用并集计数界",
+        "若总边权为 0 则无法保证存在正密度见证块"
+      ],
+      "variant_directions": [
+        "用于图容器引理（graph container）、Ramsey 分块计数与概率集中后选块"
+      ],
+      "lean_theorems": [
+        "partition_indicator_sum",
+        "partition_edgeMass",
+        "prove_claim_5"
+      ],
+      "lean_counterexamples": [],
+      "keywords": [
+        "partition",
+        "pigeonhole",
+        "induced subgraph",
+        "Finset.exists_le_of_sum_le",
+        "container",
+        "clique",
+        "independent set",
+        "Ramsey",
+        "graph",
+        "density",
+        "weighted",
+        "划分",
+        "鸽巢",
+        "容器",
+        "团",
+        "诱导子图"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "duffin-schaeffer-gcd-core:lemma-11.2",
+          "lean_theorem": "partition_edgeMass (lemma 11.2)",
+          "summary": "duffin-schaeffer-gcd-core: lemma 11.2 (Lean 4.36.0, standard axioms only)",
+          "verified_at": "2026-12-13T00:00:00Z"
+        }
+      ],
+      "telemetry": {
+        "hits": 0,
+        "pass_with_card": 0,
+        "fail_with_card": 0,
+        "avg_token_delta": 0.0,
+        "sentinel_hurt": 0,
+        "status": "active",
+        "updated_at": "2026-12-13T00:00:00Z"
+      }
     }
   ]
 }

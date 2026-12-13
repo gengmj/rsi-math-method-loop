@@ -93,6 +93,8 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **数值检验代替命题**（6 份）：保留实例与原定义的联系。从参数化定义推导待比较的两侧
 - **量词范围错位**（6 份）：核对量词顺序和指标边界。逐一对齐绑定变量、依赖与界限
 - **核心结论遗漏**（5 份）：逐条核对主定理与依赖。对照全文补齐主结论及其分支
+- **固定参数渐近冒充慢增长量词**（1 份）：核对量词顺序：先对固定参数证渐近，再用有限对角选择构造慢增长见证。在有限阈值集合上取最大 N 构造单调 w(N)，以匹配原量词而不弱化规格
+- **无限乘积未证收敛即取 tprod**（1 份）：先证 Multipliable 或用有限支集排除无限项，再引用 tprod 等式。用 Real.log 级数 Summable 与 Real.hasProd_exp 建立 Multipliable，再取严格正性
 
 ## Mathlib v4.36.0：建模模式与符号
 
@@ -141,6 +143,15 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-NT-05 · 印刷版边界参数退化快筛（空积=1 vs 空和=0 与重复计数排查）**：形式化前先取最小边界参数做快筛：如 m = 1 使 Δ = 1 时空积 = 1 与空和 = 0 的差别；公差为正与 k = 1 的去重；N ≥ 2 时上/下相对密度的方向。一旦与命题冲突即构造 refute_claim_k，而不是偷偷加强前提。
   前提：先核对论文全局约定与脚注（如是否默认 m ≥ 2 或素数模约定），再判断边界是否属于真反例。；区分空积单位 1 与空和零元 0 的定义。；计数类命题需先排除重复计数的退化参数。
   失效边界：未核对全局假设而把论文默认的 m ≥ 2 或素数模约定当作反例，会误报。；混用空积/空和约定会伪造等式或错误否定命题。
+- **M-NT-06 · 有限支集外欧拉积可乘性与 tprod 插入拆积**：利用有限正整数顶点集推出除有限个素数外指数全为 0；取 Real.log 后用 0 < log((1-x)⁻¹^k) ≤ 2kx 与 Real.summable_nat_rpow_inv 证对数级数 Summable，再由 Real.hasProd_exp 得 Multipliable 与严格正性，并用 Equiv.Set.insert 拆分单素数插入乘积。
+  前提：顶点集为有限正整数集且质量严格为正；尾项衰减指数 s > 1（如 31/30）；单素数因子恒严格为正
+  失效边界：顶点集为空时指数不受约束，尾项可能发散导致 tprod 退化为默认值 1；衰减指数 s ≤ 1 时欧拉积发散
+- **M-GRAPH-03 · 加权二部图低度点删点、Bernoulli 幂次质量不减与转置对称剥离**：先对左侧写删单点引理（edgeMass_erase_left），用 Bernoulli 不等式 one_add_mul_le_pow 证 (1 + x/k)^k ≥ 1 + x 保质量不减；构造对合转置图 transposeGraph 一次性复用证明右侧情形；再对 |V|+|W| 做强归纳 Nat.strong_induction_on 一次闭环终止。
+  前提：顶点集有限且非负权；初始边密度 δ > 0；删点阈值系数与质量幂次满足 (1 - c) * k ≥ 1（如 c=9/10, k=10）
+  失效边界：边权允许为负时删低度点可能使剩余边权非正；删点阈值过高超过 1 - 1/k 时质量可能下降
+- **M-GRAPH-04 · 有限划分示性求和与鸽巢取块诱导子图密度界**：用互不相交覆盖给出逐点示性函数求和等于 1（partition_indicator_sum），推出总边权等于全部诱导块边权之和，再由 Finset.exists_le_of_sum_le 一次取出正边权见证块 (i, j) 并由子集质量单调性得密度与质量界。
+  前提：I ≥ 1 且 J ≥ 1（或由正边权自动推出划分非空）；划分块两两不相交且并集覆盖原顶点集；边权非负且总边权严格为正
+  失效边界：若允许划分块重叠则和式变为上界而非等式，须改用并集计数界；若总边权为 0 则无法保证存在正密度见证块
 
 ## Lean 4.36：从诊断找修复卡
 
@@ -148,6 +159,9 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - `tactic failed`（9 次）：根据剩余目标调整策略
 - `type mismatch`（8 次）：对齐参数类型、强制转换与实例
 - `unknown module`（5 次）：在锁定依赖的工程中运行 lake env lean，并核对导入模块。
+- `Lean 4.36.0 linter deprecation or renamed constant`（1 次）：先用 #check 确认 Lean 4.36.0 与当前 Mathlib 的现行名称，再整体替换弃用或重命名的常量与定理，避免 unknown identifier 与 linter 警告升级为错误。
+- `tprod silently returns default value 1 for non-Multipliable family`（1 次）：先证 Multipliable（有限支集外欧拉积用 Real.log 级数 Summable 与 Real.hasProd_exp），再引用 tprod 乘法等式，避免把默认返回值 1 当作真实乘积。
+- `official whole-package guard violation: encoding or import protocol`（1 次）：源码以 UTF-8 无 BOM 写入，整包一次性交 formalise；只从 Mathlib 导入，禁止 import MethodLoop 与 Mathlib2、sorry、native_decide 等守卫禁令，逐条编号结论配 prove_claim_k 或 refute_claim_k 或 open。
 
 ## 按任务取回最小上下文
 

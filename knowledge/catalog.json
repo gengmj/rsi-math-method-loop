@@ -490,7 +490,7 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 12,
+      "count": 15,
       "file": "methods/library.json",
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },
@@ -500,12 +500,12 @@
       "summary": "排除明确二审退回样本的建模模式与符号"
     },
     "review_fidelity_cards": {
-      "count": 7,
+      "count": 9,
       "file": "methods/review_fidelity_cards.json",
       "summary": "提交前语义自检与 misformal 巡检的漂移规则"
     },
     "error_fix_cards": {
-      "count": 4,
+      "count": 7,
       "file": "methods/error_fix_cards.json",
       "summary": "本地编译诊断与修复提示"
     },

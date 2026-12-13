@@ -46,5 +46,50 @@
       "type mismatch"
     ],
     "verified_at": "2026-12-11T11:30:13Z"
+  },
+  {
+    "id": "EF-TPROD-JUNK-DEFAULT",
+    "category": "other",
+    "error_signature": "tprod silently returns default value 1 for non-Multipliable family",
+    "fix_pattern": "先证 Multipliable（有限支集外欧拉积用 Real.log 级数 Summable 与 Real.hasProd_exp），再引用 tprod 乘法等式，避免把默认返回值 1 当作真实乘积。",
+    "keywords": [
+      "tprod",
+      "Multipliable",
+      "junk_values",
+      "Euler product",
+      "default value"
+    ],
+    "hit_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "EF-UTF8-PACKAGE-PROTOCOL",
+    "category": "guard_violation",
+    "error_signature": "official whole-package guard violation: encoding or import protocol",
+    "fix_pattern": "源码以 UTF-8 无 BOM 写入，整包一次性交 formalise；只从 Mathlib 导入，禁止 import MethodLoop 与 Mathlib2、sorry、native_decide 等守卫禁令，逐条编号结论配 prove_claim_k 或 refute_claim_k 或 open。",
+    "keywords": [
+      "UTF-8",
+      "BOM",
+      "official package",
+      "guard_violation",
+      "import protocol"
+    ],
+    "hit_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "EF-LEAN436-LINTER-DEPRECATIONS",
+    "category": "api_rename",
+    "error_signature": "Lean 4.36.0 linter deprecation or renamed constant",
+    "fix_pattern": "先用 #check 确认 Lean 4.36.0 与当前 Mathlib 的现行名称，再整体替换弃用或重命名的常量与定理，避免 unknown identifier 与 linter 警告升级为错误。",
+    "keywords": [
+      "Lean 4.36.0",
+      "deprecation",
+      "api_rename",
+      "unknown identifier",
+      "#check"
+    ],
+    "hit_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
   }
 ]
