@@ -410,7 +410,7 @@
     "rate_limit_failures": 41,
     "review_fidelity_cards": 7,
     "method_cards": 8,
-    "formalisation_cards": 12,
+    "formalisation_cards": 3,
     "error_fix_cards": 4,
     "compile_pass_rate": 0.25201612903225806,
     "review_categories": {
@@ -465,7 +465,7 @@
   "domains": {
     "alg": {
       "audited_papers": 8,
-      "modelling_cards": 2
+      "modelling_cards": 5
     },
     "code": {
       "audited_papers": 15,
@@ -473,11 +473,11 @@
     },
     "graph": {
       "audited_papers": 38,
-      "modelling_cards": 2
+      "modelling_cards": 3
     },
     "nt": {
       "audited_papers": 46,
-      "modelling_cards": 1
+      "modelling_cards": 2
     },
     "other": {
       "audited_papers": 49,
@@ -490,24 +490,24 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 8,
+      "count": 12,
       "file": "methods/library.json",
-      "summary": "证明变换、必要前提与失效边界"
+      "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },
     "formalisation_patterns": {
-      "count": 12,
+      "count": 17,
       "file": "methods/formalisation_patterns.json",
-      "summary": "已编译的建模模式与符号"
+      "summary": "排除明确二审退回样本的建模模式与符号"
     },
     "review_fidelity_cards": {
       "count": 7,
       "file": "methods/review_fidelity_cards.json",
-      "summary": "二审发现的语义偏移与修复策略"
+      "summary": "提交前语义自检与 misformal 巡检的漂移规则"
     },
     "error_fix_cards": {
       "count": 4,
       "file": "methods/error_fix_cards.json",
-      "summary": "编译诊断与修复提示"
+      "summary": "本地编译诊断与修复提示"
     },
     "audit_patterns": {
       "count": 6,

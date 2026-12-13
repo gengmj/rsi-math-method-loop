@@ -1,16 +1,30 @@
 ---
 name: lean-audit-memory
-description: 在论文形式化、语义二审、证明或证伪时检索已编译的 MethodLoop 声明与审计经验。
+description: 为官方整篇审计包提供提交前语义自检、内联证明骨架与本地预检。
 ---
 
 # Lean 审计记忆
 
 先核对目标的定义、量词和前提，再选引理。编译通过只验证 Lean 声明，不验证它忠实于论文。
+
+## 官方审计包提交红线（2026-12-12）
+
+- 一次交整篇 `formalise` 审计包：每条编号结论都写成 `def claim_k : Prop := …`，或在 `skipped` 点名 `label` 并写具体原因；漏一条会退回整包。全部跳过可用 `claims: []`，不交 Lean 文件。
+- 每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，二者择一；没有附证的写至少 15 个非空白字符的 `open`，交代卡在哪、试了哪些反例，且 `open` 不超过三分之一。
+- 遵守 `as_printed`：保留印刷版的漏项和错误常数，在 `plain` 另注疑似笔误；严禁以有限特例替代一般全称命题 `∀`。版本由领取时记录；提交上报 `--model` / `--effort`，未解可用 `stuck` 登记。
+- 提交前运行 `python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean`。无本地 Mathlib 时先加 `--no-compile` 做静态检查；要真编译，用 `--lean-dir` 指向已有 Mathlib 的锁定环境。
+
+## 角色分工与复用边界
+
+官方不再收人工 `review`、单独第二版或 `equiv`：`desk-ai` 去注释盲审，不读作者 `plain`，独立 readback 并核对八项 Checklist；再盲写第二版，用 Lean 内核证明 `↔`。成立和证伪都须过等价；平台还做异构双模型 `differ` 仲裁、按原文 Python 重算，并提供 `misformal` 举报渠道。
+本仓 `query --action review` 仅用于提交前本地语义自检与 `misformal` 巡检。
+官方 CI 不接受 `import MethodLoop.*`、`import MethodLoop` 或 `Mathlib2.*`；官方提交只从 Mathlib 导入，借鉴声明与证明骨架时内联必要的辅助引理。
+
 训练快照：496 份产物，125 份编译通过，119 份已提交。
 
-## 可导入的 Lean 声明
+## 本地 Lean 声明索引
 
-使用 `import MethodLoop`；完整签名见 `knowledge/catalog.json`。
+`import MethodLoop` 只用于本仓本地开发和复现；完整签名见 `knowledge/catalog.json`。
 - `MethodLoop.AuditedTheorems.bounded_witness_obstruction` · theorem
 - `MethodLoop.AuditedTheorems.xor_weight_overlap_identity` · theorem
 - `MethodLoop.AuditedTheorems.ternary_even_weight_not_closed` · theorem
@@ -70,7 +84,7 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；
 `python -m method_loop corpus-stats` 只输出统计。详见 `docs/REPO_GUIDE.md`。
 
-## 二审：先查高频语义偏移
+## 提交前自检：先查高频语义偏移
 
 - **对象没有定义**（9 份）：显式编码核心对象及构造关系。先形式化定义，再在结论中引用它
 - **约定不一致**（8 份）：固定论文的方向、归一化和索引。在类型或定义中明确约定并检查边界
@@ -82,12 +96,12 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 
 ## Mathlib v4.36.0：建模模式与符号
 
-- 检查边界输入及空类型，区分合法实例与空真。（6 张卡）；同组卡中记录的符号：Nat、Rat、Real、Real.exp
-- 用 Fin 类型编码指标范围，区分维数与最大下标。（4 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、List、Matrix、Matrix.det、Matrix.mulVec、Nat、Nat.Prime、Polynomial、Rat、Real、Set、Set.range、SimpleGraph、Submodule.span、ZMod
-- 为分母单列非零条件，核对除法在零点的约定。（3 张卡）；同组卡中记录的符号：Fin、Finset、Fintype、Int、List、Matrix、Matrix.mulVec、Nat、Nat.Prime、Rat、Real、Set、SimpleGraph、ZMod
-- 逆元在零点也有值；用非零前提限定域上参数。（2 张卡）；同组卡中记录的符号：Field、Fin、Finset、Int、Matrix、Matrix.det、Nat、Polynomial、Rat、Real、Set、Set.range、SimpleGraph、Submodule.span
-- 用显式存在见证表达不等条件，检查前提何时为空。（1 张卡）；同组卡中记录的符号：Group
+- 用 Fin 类型编码指标范围，区分维数与最大下标。（9 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Group、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Polynomial、Real、Real.exp、Set、Set.range、SimpleGraph、Submodule.span、ZMod
+- 检查边界输入及空类型，区分合法实例与空真。（8 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Polynomial、Real、Real.exp、Set、Set.range、SimpleGraph、Submodule.span、ZMod
+- 为分母单列非零条件，核对除法在零点的约定。（5 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、Nat、Polynomial、Real、Set、Set.range、ZMod
+- 用显式存在见证表达不等条件，检查前提何时为空。（3 张卡）；同组卡中记录的符号：Fin、Finset、Fintype、Group、Int、Matrix、Nat、Real、Real.exp、Set、SimpleGraph
 - 用群乘法与逆元明确共轭方向，保留因子次序。（1 张卡）；同组卡中记录的符号：Group
+- 逆元在零点也有值；用非零前提限定域上参数。（1 张卡）；同组卡中记录的符号：Field
 
 ## 证明方法与失效边界
 
@@ -115,6 +129,18 @@ description: 在论文形式化、语义二审、证明或证伪时检索已编�
 - **M-ALG-02 · 有限和的秩上界**：将二项次可加界沿有限分解累加。
   前提：零元秩为零且两项合并满足次可加性。
   失效边界：秩函数的次可加性须在目标结构中另证。
+- **M-NT-02 · 实变量除数卷积替代围道主项提取（Selberg 筛对角化与径向互素拆分）**：把围道主项提取替换为实变量 Möbius/Dirichlet 卷积：用 ∑_{r|(d,e)} φ(r) = (d,e) 将 gcd 约束对角化，再做径向拆分 d = r*m 使 r 与 m 互素（把坏素数 p | Δ 分离出来），将截断几何级数拆成参考核加 O_m(p^{-2}) 修正核，最后用调和和卷积极限收尾。
+  前提：除数/卷积对象绝对收敛，或可重排为有限和；坏素数集合 p | Δ 需单独列出。；对角化恒等式 ∑_{r|(d,e)} φ(r) = (d,e) 与径向互素拆分 d = r*m 在整数上成立。；截断参数与几何级数公比满足收敛或可求和条件。
+  失效边界：非绝对收敛的振荡相位（如带 e(nα) 的指数和）不能仅用有限实除数卷积替代。；需要临界线零点分布密度的输入无法由实数除数恒等式推出。
+- **M-NT-03 · 固定参数渐近 + 有限对角选择回推慢增长量词**：先对每个固定 W 证明定量渐近，再用有限对角选择（在有限多个阈值或参数上取所需的最大 N）构造单调递增的 w(N)，在不弱化冻结规格的前提下见证慢增长量词。
+  前提：固定 W 的渐近在每一条有限参数轨道上有一致的误差控制。；选择集有限，或可约化为有限个约束，从而能逐点取最大。；需要慢增长的辅助量可单调化而不破坏既有估计。
+  失效边界：若论文要求显式有效增长率（如 w(N) = c log log N），仅证明存在性慢增长无法给出所需显式界。；若固定参数估计的误差常数依赖 W 且不可控，有限对角选择无法闭合。
+- **M-NT-04 · CRT 局部密度平移与截断区间解数误差 ≤ 1**：用 CRT 把既约剩余类平移回标准仿射形式 Wx + b；当 [d,e] | Wx + b 且 gcd(W,[d,e]) = 1 时，任意半开整数区间上的解数等于 length / [d,e] 相差不超过 1（不互素时为 0），并显式处理实数端点的取整。
+  前提：gcd(W,[d,e]) = 1 的互素分支与 gcd(W,[d,e]) > 1 的非互素分支必须分开处理。；区间取半开形式，端点 floor/ceil 的取整约定固定且一致。；CRT 平移保持模 W 的既约性。
+  失效边界：漏掉 gcd(W,[d,e]) > 1 分支会把无解情形误计为有解，产生假等式。；忽略端点 ±1 取整误差会写出无效不等式或错误上界。
+- **M-NT-05 · 印刷版边界参数退化快筛（空积=1 vs 空和=0 与重复计数排查）**：形式化前先取最小边界参数做快筛：如 m = 1 使 Δ = 1 时空积 = 1 与空和 = 0 的差别；公差为正与 k = 1 的去重；N ≥ 2 时上/下相对密度的方向。一旦与命题冲突即构造 refute_claim_k，而不是偷偷加强前提。
+  前提：先核对论文全局约定与脚注（如是否默认 m ≥ 2 或素数模约定），再判断边界是否属于真反例。；区分空积单位 1 与空和零元 0 的定义。；计数类命题需先排除重复计数的退化参数。
+  失效边界：未核对全局假设而把论文默认的 m ≥ 2 或素数模约定当作反例，会误报。；混用空积/空和约定会伪造等式或错误否定命题。
 
 ## Lean 4.36：从诊断找修复卡
 
