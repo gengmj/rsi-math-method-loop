@@ -191,5 +191,43 @@
     ],
     "evidence_count": 2,
     "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "RF-INVALID-SKIP",
+    "category": "skipped_core_theorems",
+    "title": "把尚未形式化的核心结论列为跳过",
+    "symptom_pattern": "核心结论因自建对象或渐近量词尚未编码而被列入 skipped",
+    "rule": "skipped 仅用于 Mathlib 确实缺失必要的基础数学定义；自建对象或渐近量词尚未形式化不构成跳过理由",
+    "anti_pattern": "把本次形式化尚未完成误当成 Mathlib 缺失基础定义",
+    "fix_strategy": "先补齐自建对象和渐近量词的形式化，再逐条提交对应命题；违规跳过在覆核中按漏条扣减覆盖率，并退回整包",
+    "keywords": [
+      "skipped",
+      "核心结论",
+      "基础定义",
+      "自建对象",
+      "渐近量词",
+      "覆盖率"
+    ],
+    "evidence_count": 0,
+    "verified_at": "2026-12-13T13:46:09Z"
+  },
+  {
+    "id": "RF-EXTRA-HYPOTHESIS",
+    "category": "quantifier_mismatch",
+    "title": "把局部限制静默移入主定理",
+    "symptom_pattern": "主定理新增只在辅助引理中出现的参数限制或更窄的指标起点",
+    "rule": "严格区分全局约定与局部假设；不得把辅助引理的局部参数限制或缩窄的起始指标静默加入主定理前提",
+    "anti_pattern": "为直接套用辅助引理而缩小主定理的参数域或提高指标下界",
+    "fix_strategy": "按全局约定恢复主定理的量词范围；在调用辅助引理时证明局部前提，并单独处理该引理未覆盖的边界情形",
+    "keywords": [
+      "主定理",
+      "局部假设",
+      "全局约定",
+      "辅助引理",
+      "参数限制",
+      "起始指标"
+    ],
+    "evidence_count": 0,
+    "verified_at": "2026-12-13T13:46:09Z"
   }
 ]

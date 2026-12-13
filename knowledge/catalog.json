@@ -500,7 +500,7 @@
       "summary": "排除明确二审退回样本的建模模式与符号"
     },
     "review_fidelity_cards": {
-      "count": 10,
+      "count": 12,
       "file": "methods/review_fidelity_cards.json",
       "summary": "提交前语义自检与 misformal 巡检的漂移规则"
     },

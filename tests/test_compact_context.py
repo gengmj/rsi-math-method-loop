@@ -46,7 +46,14 @@ class CompactContextTest(unittest.TestCase):
 
         reviews = load("methods/review_fidelity_cards.json")
         validate("methods/review_fidelity_cards_schema.json", reviews)
-        self.assertEqual(len(reviews), 10)
+        self.assertEqual(len(reviews), 12)
+        self.assertEqual(
+            [(card["id"], card["category"]) for card in reviews[-2:]],
+            [
+                ("RF-INVALID-SKIP", "skipped_core_theorems"),
+                ("RF-EXTRA-HYPOTHESIS", "quantifier_mismatch"),
+            ],
+        )
         review_ids = {card["id"] for card in reviews}
         for card_id in ("RF-TPROD-CONVERGENCE", "RF-ASYMPTOTIC-QUANTIFIERS",
                         "RF-OMITTED-NONTRIVIAL-HYPOTHESIS"):
@@ -111,6 +118,34 @@ class CompactContextTest(unittest.TestCase):
         self.assertEqual(noise["mode"], "v4_gated")
         self.assertTrue(noise["abstained"])
         self.assertTrue(all(not ids for ids in noise["selected_ids"].values()))
+
+    def test_english_stop_words_do_not_admit_unrelated_harvests(self):
+        algebra = "associated_quotient_iff_radical_colon"
+        gaussian = "gaussian_mgf"
+        entries = [
+            dict(
+                name=algebra,
+                standalone_certified=True,
+                statement_nl=(
+                    "For any entry in the index, record the tags of the entry if it exists: "
+                    "commutative ring, ideal, associated prime, colon, radical."
+                ),
+            ),
+            dict(name=gaussian, standalone_certified=True,
+                 statement_nl="A tail bound for gaussianReal using mgf_id_gaussianReal."),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lemmas.json"
+            path.write_text(json.dumps(entries), encoding="utf-8")
+            for query, expected in (
+                ("the graph has no triangle of this size", []),
+                ("for any matrix in the basis, show that the inverse exists", []),
+                ("commutative ring ideal associated prime colon radical", [algebra]),
+                ("gaussianReal mgf_id_gaussianReal tail bound", [gaussian]),
+            ):
+                with self.subTest(query=query):
+                    bundle = cc.build_context_bundle(query, harvested_json=str(path))
+                    self.assertEqual(bundle["selected_ids"]["lemmas"], expected)
 
     def test_legacy_and_cli(self):
         bundle = cc.build_context_bundle("unmatchedxyz", legacy_v3=True)

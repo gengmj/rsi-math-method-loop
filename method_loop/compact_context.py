@@ -190,6 +190,18 @@ def _render_lemma_legacy(entry: dict) -> str:
 
 
 GENERIC_STOP_TOKENS = frozenset({
+    # English prose glue does not count as evidence of mathematical relevance.
+    "a", "an", "the", "and", "or", "but", "if", "iff", "as", "at", "by", "for",
+    "of", "in", "on", "to", "with", "from", "into", "is", "are", "was", "were",
+    "be", "been", "being", "has", "have", "had", "no", "not", "it", "its",
+    "they", "their", "we", "our", "all", "any", "each", "every", "some", "let",
+    "then", "that", "these", "those", "this", "such", "where", "when", "which",
+    "only", "also", "than", "over", "under", "between", "there", "new", "still",
+    # Generic mathematical scaffolding is not a topic match either.
+    "exist", "exists", "given", "define", "defined", "holds", "obeys", "implies",
+    "true", "false", "corollary", "claim", "functions", "numbers", "value", "values",
+    "equal", "equals", "result", "using", "show", "satisfies", "satisfying",
+    "following", "stated", "printed",
     "graph", "edge", "edges", "bound", "bounds", "measure", "finite", "card",
     "set", "sum", "theorem", "lemma", "proposition", "proof", "real", "nat",
     "number", "function", "inequality", "图", "图论", "边", "界", "集", "和",
