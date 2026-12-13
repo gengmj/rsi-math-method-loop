@@ -24,6 +24,10 @@ DOMAIN_TRACKS = {
     "nt": {"track3_mathlib2_nt", "track3_mathlib2_bridge"},
     "alg": {"track3_mathlib2_nt", "track3_mathlib2_bridge"},
     "seq": {"track2_coding"},
+    "ai": {"track3_mathlib2_bridge"},
+    "prob": {"track3_mathlib2_bridge"},
+    "analysis": {"track3_mathlib2_bridge"},
+    "comb": {"track1_graph"},
     "other": set(),
 }
 
@@ -35,6 +39,14 @@ RF_FIELDS = (
     "id", "title", "keywords", "symptom_pattern", "rule", "anti_pattern", "fix_strategy",
 )
 EF_FIELDS = ("id", "category", "error_signature", "keywords", "fix_pattern")
+
+# Index mathematical content only, including aliases used by older harvests.
+# Provenance, certification diagnostics and cross-entry references are not topics.
+LEMMA_FIELDS = (
+    "name", "full_name", "domain", "statement_nl", "method_hint", "code",
+    "signature", "statement", "lean", "summary", "idea", "description",
+    "conclusion", "keywords", "keywords_en",
+)
 
 OFFICIAL_RULES = (
     "## 官方整包铁律（UTF-8 与协议）",
@@ -170,7 +182,14 @@ def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
             continue
         if certified_only and entry.get("standalone_certified") is not True:
             continue
-        text = " ".join(str(v) for v in entry.values() if isinstance(v, str))
+        parts = []
+        for field in LEMMA_FIELDS:
+            value = entry.get(field)
+            if isinstance(value, str):
+                parts.append(value)
+            elif isinstance(value, list):
+                parts.extend(item for item in value if isinstance(item, str))
+        text = " ".join(parts)
         ranked.append((len(query_tokens & _tokens(text)), entry))
     ranked.sort(key=lambda pair: -pair[0])
     return [entry for score, entry in ranked if score >= min_score][:3]

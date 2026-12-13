@@ -4,6 +4,7 @@ import json
 import unittest
 import tempfile
 import io
+import itertools
 from contextlib import redirect_stdout
 from unittest.mock import patch
 from pathlib import Path
@@ -146,6 +147,108 @@ class CompactContextTest(unittest.TestCase):
                 with self.subTest(query=query):
                     bundle = cc.build_context_bundle(query, harvested_json=str(path))
                     self.assertEqual(bundle["selected_ids"]["lemmas"], expected)
+
+    def test_english_mathematical_method_queries(self):
+        for query, domain, expected in (
+            ("bipartite matching incidence degree", "graph", "M-GRAPH-02"),
+            ("prime modular reduction linear recurrence", "nt", "M-NT-01"),
+            ("totient divisor convolution coprime", "nt", "M-NT-02"),
+            ("matrix rank subadditivity decomposition", "alg", "M-ALG-02"),
+            ("polynomial recurrence Nat.stirlingSecond", "comb", "M-COMB-01"),
+            ("convex simplex endpoint maximum", "analysis", "M-CONV-01"),
+            ("normal distribution gaussianReal mgf", "prob", "M-PROB-01"),
+            ("relative entropy probability kernel", "ai", "M-PROB-02"),
+        ):
+            with self.subTest(query=query):
+                bundle = cc.build_context_bundle(query, domain=domain)
+                self.assertIn(expected, bundle["selected_ids"]["methods"])
+                self.assertEqual(bundle["thresholds"]["methods"], 2)
+                self.assertEqual(bundle["thresholds"]["lemmas"], 2)
+
+    def test_bilingual_lemma_keywords_cover_english_topics(self):
+        # Chinese descriptions cannot supply the English admission evidence.
+        cases = (
+            ("spectral_bound", ["spectral graph", "eigenvalue", "quadratic form"],
+             "spectral graph eigenvalue quadratic form"),
+            ("fraction_count", ["totient", "Nat.totient", "reduced fraction"],
+             "totient reduced fraction"),
+            ("prime_pair", ["prime", "Nat.Prime", "additive decomposition"],
+             "prime additive decomposition"),
+            ("matrix_rank", ["matrix rank", "subadditivity", "Matrix.rank"],
+             "matrix rank subadditivity"),
+            ("polynomial_coprime", ["polynomial", "IsCoprime", "Polynomial.eval"],
+             "polynomial coprime IsCoprime"),
+            ("convex_endpoint", ["convex", "simplex", "ConvexOn"],
+             "convex simplex endpoint"),
+            ("gaussian_tail", ["normal distribution", "mgf", "gaussianReal"],
+             "normal distribution mgf"),
+        )
+        entries = [
+            dict(name=name, standalone_certified=True, statement_nl="数学结论",
+                 keywords_en=keywords)
+            for name, keywords, _ in cases
+        ]
+        noise = ("quokka narwhal", "travel luggage hotel booking",
+                 "the and for with", "graph bound measure finite")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lemmas.json"
+            path.write_text(json.dumps(entries), encoding="utf-8")
+            for name, _, query in cases:
+                with self.subTest(query=query):
+                    bundle = cc.build_context_bundle(query, harvested_json=str(path))
+                    self.assertIn(name, bundle["selected_ids"]["lemmas"])
+            for query in noise:
+                with self.subTest(query=query):
+                    bundle = cc.build_context_bundle(query, harvested_json=str(path))
+                    self.assertTrue(bundle["abstained"])
+
+    def test_harvest_indexes_mathematical_strings_and_string_lists(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lemmas.json"
+            values = ("distinctive mathematical", ["distinctive", "mathematical"])
+            tokens = {"distinctive", "mathematical"}
+            options = dict(certified_only=True, min_score=2)
+            for field, value in itertools.product(cc.LEMMA_FIELDS, values):
+                with self.subTest(field=field, value=value):
+                    entry = {"standalone_certified": True, field: value}
+                    path.write_text(json.dumps([entry]), encoding="utf-8")
+                    matches = cc._harvest_lemmas(path, tokens, **options)
+                    self.assertEqual(matches, [entry])
+
+    def test_harvest_metadata_never_supplies_admission_evidence(self):
+        excluded = (
+            "id", "paper", "source_target", "runner", "model", "verified_at",
+            "certified_at", "certified_lean_version", "standalone_error_summary",
+            "standalone_axioms", "standalone_guard_errors", "cross_entry_refs",
+            "unknown_metadata",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lemmas.json"
+            values = ("quokka narwhal", ["quokka", "narwhal"])
+            for field, value in itertools.product(excluded, values):
+                with self.subTest(field=field, value=value):
+                    entry = dict(name="mathematical_fact", standalone_certified=True)
+                    entry.update(keywords_en=["quadratic form"], **{field: value})
+                    path.write_text(json.dumps([entry]), encoding="utf-8")
+                    bundle = cc.build_context_bundle("quokka narwhal", harvested_json=str(path))
+                    self.assertTrue(bundle["abstained"])
+            entry = {
+                "name": "mathematical_fact", "standalone_certified": True,
+                "keywords_en": [{"provenance": "quokka narwhal"}, 123, None],
+            }
+            path.write_text(json.dumps([entry]), encoding="utf-8")
+            self.assertTrue(cc.build_context_bundle("quokka narwhal", harvested_json=str(path))["abstained"])
+
+    def test_new_domains_order_only_relevant_tracks(self):
+        tracks = {card["track"] for card in load("methods/library.json")["methods"]}
+        for domain, expected in (
+            ("ai", "track3_mathlib2_bridge"), ("prob", "track3_mathlib2_bridge"),
+            ("analysis", "track3_mathlib2_bridge"), ("comb", "track1_graph"),
+        ):
+            with self.subTest(domain=domain):
+                self.assertEqual(cc.DOMAIN_TRACKS[domain], {expected})
+                self.assertLessEqual(cc.DOMAIN_TRACKS[domain], tracks)
+                self.assertTrue(cc.build_context_bundle("quokka narwhal", domain=domain)["abstained"])
 
     def test_legacy_and_cli(self):
         bundle = cc.build_context_bundle("unmatchedxyz", legacy_v3=True)

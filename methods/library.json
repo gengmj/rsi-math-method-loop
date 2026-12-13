@@ -36,7 +36,15 @@
         "增广图",
         "删边",
         "见证",
-        "超限构造"
+        "超限构造",
+        "hereditary property",
+        "edge deletion",
+        "bounded witness",
+        "List.drop",
+        "List.length_drop",
+        "suffix extraction",
+        "hereditary obstruction",
+        "deletion monotonicity"
       ],
       "proven_variants": [
         {
@@ -209,7 +217,15 @@
         "even weight",
         "编码",
         "汉明重量",
-        "异或"
+        "异或",
+        "binary codeword",
+        "bitwise xor",
+        "weight parity",
+        "coordinate overlap",
+        "synchronized induction",
+        "List Bool",
+        "List.length",
+        "binary alphabet"
       ],
       "proven_variants": [
         {
@@ -261,7 +277,15 @@
         "prime",
         "p3_thm1",
         "递归求和",
-        "模算术"
+        "模算术",
+        "linear recurrence",
+        "prefix sum",
+        "modular reduction",
+        "recurrence induction",
+        "even-indexed subsequence",
+        "Nat.mod",
+        "Nat.sub",
+        "Nat.Prime"
       ],
       "proven_variants": [
         {
@@ -302,7 +326,17 @@
         "matching",
         "incidence",
         "degree",
-        "handshake"
+        "handshake",
+        "uniform matching",
+        "incidence counting",
+        "degree sum",
+        "endpoint multiplicity",
+        "disjoint edges",
+        "List.flatten",
+        "List.Nodup",
+        "List.Perm",
+        "List.length_flatten",
+        "parity"
       ],
       "proven_variants": [
         {
@@ -433,7 +467,15 @@
       "keywords": [
         "weight",
         "ratio",
-        "scaling"
+        "scaling",
+        "positive scaling",
+        "cross multiplication",
+        "relative weight",
+        "integer weight",
+        "strict comparison",
+        "Nat.mul_lt_mul_right",
+        "Nat.mul_assoc",
+        "code length"
       ],
       "proven_variants": []
     },
@@ -460,7 +502,17 @@
       "keywords": [
         "correlation",
         "reversal",
-        "energy"
+        "energy",
+        "aperiodic autocorrelation",
+        "sign sequence",
+        "overlapping windows",
+        "negation invariance",
+        "reversal invariance",
+        "correlation energy",
+        "List.zipWith",
+        "List.take_reverse",
+        "List.drop_reverse",
+        "List.sum_reverse"
       ],
       "proven_variants": [
         {
@@ -492,7 +544,16 @@
       "keywords": [
         "restriction",
         "monotonicity",
-        "independence"
+        "independence",
+        "relation contraction",
+        "coefficient detection",
+        "test family inclusion",
+        "certificate restriction",
+        "low-degree independence",
+        "higher-degree relation",
+        "contrapositive reduction",
+        "predicate implication",
+        "Classical.byContradiction"
       ],
       "proven_variants": []
     },
@@ -516,7 +577,15 @@
       "keywords": [
         "rank",
         "subadditivity",
-        "decomposition"
+        "decomposition",
+        "subadditive rank",
+        "rank estimate",
+        "List.foldr",
+        "List.map",
+        "Nat.add_le_add_left",
+        "decomposition induction",
+        "zero-rank identity",
+        "finite rank accumulation"
       ],
       "proven_variants": []
     },
@@ -557,7 +626,17 @@
         "除数卷积",
         "互素拆分",
         "对角化",
-        "围道主项"
+        "围道主项",
+        "Nat.totient",
+        "Nat.gcd",
+        "Nat.Coprime",
+        "Nat.divisors",
+        "ArithmeticFunction",
+        "arithmetic convolution",
+        "coprime factorization",
+        "geometric kernel",
+        "summable error",
+        "divisor diagonalization"
       ],
       "proven_variants": [],
       "telemetry": {
@@ -605,7 +684,15 @@
         "渐近",
         "对角选择",
         "慢增长",
-        "量词"
+        "量词",
+        "Filter.Tendsto",
+        "Filter.atTop",
+        "Filter.Eventually",
+        "threshold sequence",
+        "finite maximum",
+        "uniform error control",
+        "monotone threshold",
+        "unbounded auxiliary parameter"
       ],
       "proven_variants": [],
       "telemetry": {
@@ -652,7 +739,17 @@
         "局部密度",
         "截断区间",
         "解数",
-        "互素"
+        "互素",
+        "Nat.ModEq",
+        "Int.ModEq",
+        "Nat.Coprime",
+        "Nat.lcm",
+        "ZMod",
+        "arithmetic progression",
+        "half-open interval",
+        "residue counting",
+        "Int.floor",
+        "Int.ceil"
       ],
       "proven_variants": [],
       "telemetry": {
@@ -703,7 +800,16 @@
         "空积",
         "空和",
         "退化",
-        "反例"
+        "反例",
+        "Finset.prod_empty",
+        "Finset.sum_empty",
+        "List.prod_nil",
+        "List.sum_nil",
+        "List.dedup",
+        "multiplicative identity",
+        "additive identity",
+        "parameter degeneracy",
+        "duplicate counting"
       ],
       "proven_variants": [],
       "telemetry": {
@@ -750,7 +856,16 @@
         "quality",
         "junk_values",
         "p-adic",
-        "prime"
+        "prime",
+        "Summable",
+        "HasProd",
+        "Real.hasProd_exp",
+        "Real.summable_nat_rpow_inv",
+        "Equiv.Set.insert",
+        "logarithmic convergence",
+        "positive factors",
+        "summable prime tail",
+        "multiplicative weight"
       ],
       "proven_variants": [
         {
@@ -809,7 +924,15 @@
         "图论",
         "删点",
         "剥离",
-        "诱导子图"
+        "诱导子图",
+        "weighted bipartite graph",
+        "minimum degree",
+        "vertex peeling",
+        "involutive transpose",
+        "nonnegative edge weight",
+        "Nat.strong_induction_on",
+        "Finset.erase",
+        "induced density"
       ],
       "proven_variants": [
         {
@@ -865,7 +988,15 @@
         "鸽巢",
         "容器",
         "团",
-        "诱导子图"
+        "诱导子图",
+        "Set.indicator",
+        "Finset.sum_comm",
+        "Finset.sum_le_sum",
+        "disjoint partition",
+        "partition indicator",
+        "positive block witness",
+        "block density",
+        "weighted edge mass"
       ],
       "proven_variants": [
         {
@@ -918,7 +1049,15 @@
         "分数次幂",
         "尾和",
         "图论",
-        "容器"
+        "容器",
+        "geometric decay",
+        "geometric tail",
+        "integer exponent",
+        "rational approximation",
+        "dyadic slice",
+        "symmetric involution",
+        "Real.rpow",
+        "Finset.sum_le_sum"
       ],
       "proven_variants": [
         {
@@ -973,7 +1112,15 @@
         "独立集",
         "团",
         "边数",
-        "图论"
+        "图论",
+        "small-set sparsity",
+        "edge decomposition",
+        "monotone potential",
+        "density increment",
+        "weighted arithmetic-geometric mean",
+        "candidate comparison",
+        "Finset.card",
+        "Nat.strong_induction_on"
       ],
       "proven_variants": [
         {
@@ -1026,7 +1173,15 @@
         "尾和",
         "巨幂",
         "指数",
-        "反例"
+        "反例",
+        "inverse square tail",
+        "reciprocal difference",
+        "finite telescoping",
+        "exponent comparison",
+        "power monotonicity",
+        "pow_le_pow_right₀",
+        "Finset.sum_range_succ",
+        "summable majorant"
       ],
       "proven_variants": [
         {
@@ -1083,7 +1238,17 @@
         "单纯形",
         "对数凸",
         "极值",
-        "弦割线"
+        "弦割线",
+        "convex combination",
+        "endpoint maximum",
+        "secant inequality",
+        "probability simplex",
+        "coordinate bound",
+        "Finset.sum_le_sum",
+        "Finset.sum_mul",
+        "Finset.prod_pos",
+        "Real.log_prod",
+        "Real.log_le_log_iff"
       ],
       "telemetry": {
         "hits": 0,
@@ -1131,7 +1296,16 @@
         "高斯",
         "矩母函数",
         "尾概率",
-        "似然比"
+        "似然比",
+        "normal distribution",
+        "moment generating function",
+        "exponential moment",
+        "subgaussian tail",
+        "variance parameter",
+        "affine exponential integral",
+        "integrable_exp_mul_gaussianReal",
+        "ProbabilityTheory.mgf_id_gaussianReal",
+        "Real.exp"
       ],
       "telemetry": {
         "hits": 0,
@@ -1176,7 +1350,16 @@
         "KL散度",
         "自适应复合",
         "概率核",
-        "对数矩"
+        "对数矩",
+        "relative entropy",
+        "discrete distribution",
+        "common positive support",
+        "conditional expectation",
+        "sequential composition",
+        "kernel binding",
+        "Real.log_le_sub_one_of_pos",
+        "Real.log_div",
+        "Finset.sum_le_sum"
       ],
       "telemetry": {
         "hits": 0,
@@ -1221,7 +1404,17 @@
         "商映射",
         "斯特林数",
         "划分数",
-        "组合计数"
+        "组合计数",
+        "finite set partition",
+        "quotient bijection",
+        "equivalence relation",
+        "factorial weight",
+        "polynomial recurrence",
+        "generating polynomial",
+        "Finset.sum_range_succ",
+        "Nat.factorial",
+        "Quotient",
+        "Setoid.comap"
       ],
       "telemetry": {
         "hits": 0,
