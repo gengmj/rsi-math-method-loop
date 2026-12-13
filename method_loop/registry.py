@@ -271,19 +271,34 @@ def sync_card_telemetry_from_submissions(
         rollups: dict[str, dict[str, Any]] = {}
         for path in sorted(Path(submissions_dir).glob("*/meta.json")):
             meta = cards._read(path)
-            if meta.get("status") == "生成中":
-                continue
-            learned = meta.get("learned_cards")
-            if not isinstance(learned, list):
-                continue
-            method_ids = {mid for mid in learned if isinstance(mid, str) and mid in methods}
+            if "card_telemetry_outcome" in meta:
+                outcome = meta["card_telemetry_outcome"]
+                if (not isinstance(outcome, dict) or type(outcome.get("passed")) is not bool
+                        or not isinstance(outcome.get("cards"), list)):
+                    continue
+                passed = outcome["passed"]
+                method_ids = {mid for mid in outcome["cards"] if isinstance(mid, str) and mid in methods}
+            else:
+                if (meta.get("status") == "生成中" or
+                        meta.get("compile_status") in ("未配置官方工程", "编译不可用")):
+                    continue
+                method_ids = set()
+                for key in ("telemetry_updated", "learned_cards"):
+                    ids = meta.get(key)
+                    if isinstance(ids, list):
+                        method_ids = {mid for mid in ids if isinstance(mid, str) and mid in methods}
+                        if method_ids:
+                            break
+                passed = (meta.get("review_passed") is not False and
+                          ((meta.get("compile_passed") is True and meta.get("guard_passed") is not False)
+                           or meta.get("status") == "已提交"))
+                outcome = meta
             if not method_ids:
                 continue
-            passed = meta.get("compile_passed") is True or meta.get("status") == "已提交"
-            delta = meta.get("token_delta")
+            delta = outcome.get("token_delta")
             if type(delta) not in (int, float) or not math.isfinite(delta):
                 delta = 0.0
-            hurt = meta.get("sentinel_hurt") is True
+            hurt = outcome.get("sentinel_hurt") is True
             for mid in method_ids:
                 rollups[mid] = _accumulate_card_outcome(rollups.get(mid, {}), passed, delta, hurt)
 

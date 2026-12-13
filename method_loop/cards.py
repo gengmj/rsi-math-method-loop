@@ -68,18 +68,21 @@ def _identity(pattern, value):
 
 def extract_formalisation_card(paper, src, formal, domain=""):
     _identity(PAPER, paper)
+    if formal["claims"] == []:
+        return None
     src = _code(src)
     symbols = _terms(src, SYMBOLS)
     imports = sorted(set(re.findall(r"(?m)^import (Mathlib(?:\.[A-Za-z][A-Za-z0-9_]*)*)[ \t]*$", src)))
-    checks = {k for c in formal["claims"] for k,v in c["checklist"].items() if v}
-    junk = " ".join(str(c["checklist"].get("junk_values","")) for c in formal["claims"])
+    checklists = [c.get("checklist") or {} for c in formal["claims"]]
+    checks = {k for checklist in checklists for k, v in checklist.items() if v}
+    junk = " ".join(str(checklist.get("junk_values", "")) for checklist in checklists)
     if not domain:
         domain = ("graph" if "SimpleGraph" in symbols else "nt" if {"ZMod","Nat.Prime"} & set(symbols)
                   else "alg" if {"Group","Field","Ring","Matrix"} & set(symbols) else "other")
     patterns = []
     if "conventions" in checks:
-        if "Group" in symbols and "⁻¹" in src and any("共轭" in str(c["checklist"].get("conventions","")) or
-                "conjug" in str(c["checklist"].get("conventions","")).lower() for c in formal["claims"]):
+        conventions = [str(c.get("conventions", "")) for c in checklists]
+        if "Group" in symbols and "⁻¹" in src and any("共轭" in c or "conjug" in c.lower() for c in conventions):
             patterns.append("用群乘法与逆元明确共轭方向，保留因子次序。")
         if "Fin" in symbols:
             patterns.append("用 Fin 类型编码指标范围，区分维数与最大下标。")
@@ -137,6 +140,8 @@ def edit_library(path, schema, edit):
 
 
 def upsert_formalisation_card(card, path=None):
+    if card is None:
+        return None
     _public(card)
     def edit(rows):
         for i, old in enumerate(rows):
@@ -250,14 +255,20 @@ def card_stats():
                 error_fix_cards=len(_read(METHODS/(EF+".json"))))
 
 
-def backfill_from_submissions(submissions_dir, *, on_verified=None):
+def backfill_from_submissions(submissions_dir, *, on_verified=None, require_review_passed=False):
     by_paper, verified = {}, []
     for path in sorted(Path(submissions_dir).glob("*/meta.json"),key=lambda p:(p.stat().st_mtime_ns,p.name,str(p))):
         m = _read(path)
         if not (m.get("action")=="formalise" and m.get("guard_passed") is True and m.get("compile_passed") is True):
             continue
-        src = path.with_name("formal.lean").read_text(encoding="utf-8-sig")
+        if m.get("review_passed") is False or m.get("review_status") == "二审退回":
+            continue
+        if require_review_passed and m.get("review_passed") is not True:
+            continue
         formal = _read(path.with_name("formal.json"))
+        if formal["claims"] == []:
+            continue
+        src = path.with_name("formal.lean").read_text(encoding="utf-8-sig")
         # The stored compiled snapshot must agree with both current files.
         snapshot = "```json\n"+json.dumps(formal,ensure_ascii=False,indent=2)+"\n```\n\n```lean\n"+src.rstrip()+"\n```\n"
         if (path.with_name("submission.md").read_text(encoding="utf-8-sig") != snapshot or

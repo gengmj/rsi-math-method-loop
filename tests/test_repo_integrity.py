@@ -38,8 +38,14 @@ class PublicSnapshot(unittest.TestCase):
         stats = load("audits/debug_layer_stats.json")
         Draft202012Validator(stats_schema).validate(stats)
         rules = load("methods/review_fidelity_cards.json")
-        self.assertCountEqual(stats["review_categories"], [r["category"] for r in rules])
-        self.assertEqual(stats["review_categories"], {r["category"]:r["evidence_count"] for r in rules})
+        self.assertCountEqual(stats["review_categories"], {r["category"] for r in rules})
+        self.assertEqual(stats["review_fidelity_cards"], len(rules))
+        # The specialist cards carry their own evidence counts, not the category totals.
+        specialist_ids = {"RF-TPROD-CONVERGENCE", "RF-ASYMPTOTIC-QUANTIFIERS",
+                          "RF-OMITTED-NONTRIVIAL-HYPOTHESIS"}
+        self.assertEqual(stats["review_categories"], {
+            r["category"]: r["evidence_count"] for r in rules if r["id"] not in specialist_ids
+        })
         learned._public(load("audits/debug_layer_stats.json"), SOURCE)
         cards = load("methods/audit_patterns.json")
         self.assertCountEqual([r["topic"] for r in cards], TOPICS)

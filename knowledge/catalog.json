@@ -408,10 +408,10 @@
     "repaired_approved": 0,
     "submitted": 119,
     "rate_limit_failures": 41,
-    "review_fidelity_cards": 7,
-    "method_cards": 8,
-    "formalisation_cards": 3,
-    "error_fix_cards": 4,
+    "review_fidelity_cards": 10,
+    "method_cards": 18,
+    "formalisation_cards": 16,
+    "error_fix_cards": 9,
     "compile_pass_rate": 0.25201612903225806,
     "review_categories": {
       "isolated_arithmetic": 6,
@@ -473,7 +473,7 @@
     },
     "graph": {
       "audited_papers": 38,
-      "modelling_cards": 3
+      "modelling_cards": 2
     },
     "nt": {
       "audited_papers": 46,
@@ -495,7 +495,7 @@
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },
     "formalisation_patterns": {
-      "count": 17,
+      "count": 16,
       "file": "methods/formalisation_patterns.json",
       "summary": "排除明确二审退回样本的建模模式与符号"
     },

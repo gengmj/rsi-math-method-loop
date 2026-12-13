@@ -15,10 +15,10 @@ ROOT = registry.REPO_ROOT
 CATALOG = "knowledge/catalog.json"
 SKILL = "skills/lean-audit-memory/SKILL.md"
 BANKS = {
-    "proof_methods": ("library", "证明变换、必要前提与失效边界"),
-    "formalisation_patterns": ("formalisation_patterns", "已编译的建模模式与符号"),
-    "review_fidelity_cards": ("review_fidelity_cards", "二审发现的语义偏移与修复策略"),
-    "error_fix_cards": ("error_fix_cards", "编译诊断与修复提示"),
+    "proof_methods": ("library", "可内联借鉴的证明骨架、必要前提与失效边界"),
+    "formalisation_patterns": ("formalisation_patterns", "排除明确二审退回样本的建模模式与符号"),
+    "review_fidelity_cards": ("review_fidelity_cards", "提交前语义自检与 misformal 巡检的漂移规则"),
+    "error_fix_cards": ("error_fix_cards", "本地编译诊断与修复提示"),
     "audit_patterns": ("audit_patterns", "历史归档：各方向的审计步骤与适用边界"),
 }
 
@@ -50,11 +50,29 @@ def _snapshot(root):
 def _skill(c, banks):
     stats = c["debug_metrics"]
     lines = ["---", "name: lean-audit-memory",
-             "description: 在论文形式化、语义二审、证明或证伪时检索已编译的 MethodLoop 声明与审计经验。",
+             "description: 为官方整篇审计包提供提交前语义自检、内联证明骨架与本地预检。",
              "---", "", "# Lean 审计记忆", "",
              "先核对目标的定义、量词和前提，再选引理。编译通过只验证 Lean 声明，不验证它忠实于论文。",
+             "", "## 官方审计包提交红线（2026-12-12）", "",
+             "- 一次交整篇 `formalise` 审计包：每条编号结论都写成 `def claim_k : Prop := …`，"
+             "或在 `skipped` 点名 `label` 并写具体原因；漏一条会退回整包。全部跳过可用 `claims: []`，不交 Lean 文件。",
+             "- 每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，二者择一；"
+             "没有附证的写至少 15 个非空白字符的 `open`，交代卡在哪、试了哪些反例，且 `open` 不超过三分之一。",
+             "- 遵守 `as_printed`：保留印刷版的漏项和错误常数，在 `plain` 另注疑似笔误；"
+             "严禁以有限特例替代一般全称命题 `∀`。版本由领取时记录；提交上报 `--model` / `--effort`，未解可用 `stuck` 登记。",
+             "- 提交前运行 `python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean`。"
+             "无本地 Mathlib 时先加 `--no-compile` 做静态检查；要真编译，用 `--lean-dir` 指向已有 Mathlib 的锁定环境。",
+             "", "## 角色分工与复用边界", "",
+             "官方不再收人工 `review`、单独第二版或 `equiv`：`desk-ai` 去注释盲审，"
+             "不读作者 `plain`，独立 readback 并核对八项 Checklist；再盲写第二版，用 Lean 内核证明 `↔`。"
+             "成立和证伪都须过等价；平台还做异构双模型 `differ` 仲裁、按原文 Python 重算，并提供 `misformal` 举报渠道。",
+             "本仓 `query --action review` 仅用于提交前本地语义自检与 `misformal` 巡检。",
+             "官方 CI 不接受 `import MethodLoop.*`、`import MethodLoop` 或 `Mathlib2.*`；"
+             "官方提交只从 Mathlib 导入，借鉴声明与证明骨架时内联必要的辅助引理。",
+             "",
              f"训练快照：{stats['samples']} 份产物，{stats['compiled']} 份编译通过，{stats['submitted']} 份已提交。",
-             "", "## 可导入的 Lean 声明", "", "使用 `import MethodLoop`；完整签名见 `knowledge/catalog.json`。"]
+             "", "## 本地 Lean 声明索引", "",
+             "`import MethodLoop` 只用于本仓本地开发和复现；完整签名见 `knowledge/catalog.json`。"]
     for t in c["theorems"]:
         lines.append(f"- `{t['full_name']}` · {t['kind']}")
     paired = c["paired_corpus"]
@@ -65,7 +83,7 @@ def _skill(c, banks):
               "按 family_id 整组切分；当前均为已见种子或调试样例，不可宣称未见泛化成绩。",
               "运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；",
               "`python -m method_loop corpus-stats` 只输出统计。详见 `docs/REPO_GUIDE.md`。",
-              "", "## 二审：先查高频语义偏移", ""]
+              "", "## 提交前自检：先查高频语义偏移", ""]
     for r in sorted(banks["review_fidelity_cards"], key=lambda r: (-r["evidence_count"], r["id"])):
         lines.append(f"- **{r['title']}**（{r['evidence_count']} 份）：{r['rule']}。{r['fix_strategy']}")
     lines += ["", "## Mathlib v4.36.0：建模模式与符号", ""]

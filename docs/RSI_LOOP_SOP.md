@@ -8,6 +8,14 @@
 2. **语义与编译解耦**：编译通过不等于自然语言语义忠实；语义语料严格区分 `equivalent / drifted / inconclusive` 三态，未定样例一律隔离。
 3. **公开边界与脱敏**：任何进入公共资产池的文档、卡片、探针与轨迹须通过零命中脱敏与反向扫描检查，不发布未确认 L0/L1 待核线索原文、反例或私有路径。
 
+### 2026-12-12 官方提交接口
+
+本仓在生成侧做事前防漂移、内联引理复用和 NL ↔ Lean 语义门禁评测。完成一个论文任务时，一次交整篇 `formalise`：每条编号结论都要有 `claim_k` 或有点名及具体理由的 `skipped`，全部跳过才可不交 Lean。每条命题在同文件附 `prove_claim_k` 或 `refute_claim_k`，未附者写至少 15 个非空白字符的 `open` 交代卡点与已试反例，未解占比不得超过三分之一。照 `as_printed` 保留原文漏项和错误常数，疑似笔误另注在 `plain`；不以有限特例替代全称 `∀`。
+
+生成完先对照原文，用 `query --action review` 检索漂移规则，再运行 `python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean`；没有本地 Mathlib 就先加 `--no-compile`，或指定已有 Mathlib 的 `--lean-dir` 真编译。官方只能导入 Mathlib，不能导入 `MethodLoop`、`MethodLoop.*` 或 `Mathlib2.*`，需内联必要的辅助引理。提交上报 `--model` / `--effort`，试证未解可用 `stuck` 登记。
+
+官方 CI 的 `desk-ai` 承担去注释盲审（LaTeX + 纯 Lean，独立 readback、八项 Checklist）、盲写第二版、内核证明 `↔`（成立与证伪均须通过）、异构双模型 `differ` 仲裁、按原文 Python 重算与 `misformal` 处理。不再提交人工 `review`、单独第二版或 `equiv`；本地 review 检索保留给提交前自检和 `misformal` 巡检。
+
 ## 2. Step 0：不可写元留出锚点（Meta Holdout）
 
 - 按论文或定理 `family_id` 整组切分三池：**建库池**、**离线重放池**、**只读元留出锚点池**（含简单哨兵题检测退化）。
@@ -17,11 +25,11 @@
 ## 3. 下层闭环：日常执行、熔断与双路回流
 
 1. **受控执行 + 确定性诊断**：每轮编译结合行号回映射、错误分类、极性反转检测与同指纹死循环止损，避免无效重试。
-2. **双门禁验收**：硬门禁为守卫 + 锁定内核真编译 + 公理白名单；软门禁为独立语义复审与漂移规则核对。
+2. **双门禁验收**：硬门禁为整包结构 + 守卫 + 锁定内核真编译 + 公理白名单；语义门禁为提交前独立读回与漂移规则核对，官方盲审由平台执行。
 3. **连续失败熔断**：区分外围基础设施故障（限流、网关异常、超时）与真实内核/门禁故障；后者连续命中阈值自动暂停队列，阻断无效消耗。
 4. **双路注册（`pass` 沉淀 + `fail` 合成）**：
    - `pass` 经独立核验后进入公共 `MethodLoop` 候补与 `equivalent` 语料候补；
-   - `fail` 与二审退回不直接丢弃：按聚合类别分布生成**原创脱敏**的 `drifted` 语义探针草稿与难例回归草稿，经零命中扫描与人工签字后入库。
+   - `fail` 与明确二审退回的产物不抽取建模卡；根据聚合类别分布生成**原创脱敏**的 `drifted` 语义探针草稿与难例回归草稿，经零命中扫描与人工签字后入库。
 
 **本仓独立入口**（无需上游提交脚本）：用 `python -m method_loop diag candidate.lean --expected-type "目标类型" --state-file diag-state.tmp` 获取硬门禁结果与同指纹止损信号；用 `python -m method_loop fail-synth --out-dir lean/.lake/rsi-drafts` 从公开聚合统计生成待签草稿。已有的 [6 道人工签字回归题](../benchmarks/signed_fail_regression_tasks.json) 属于离线重放池，不依赖 Mathlib；本仓单测逐题验证失败分类、参考解真编译和公理依赖。
 

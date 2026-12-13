@@ -1,6 +1,9 @@
 """Deterministic diagnostics for trusted Lean sources in the local Lake project."""
+from bisect import bisect_right
+from collections import Counter
 import hashlib
 import json
+from os import PathLike
 from pathlib import Path
 import re
 import subprocess
@@ -28,6 +31,51 @@ _AXIOM_REPORT = re.compile(
 )
 _AXIOM_LINE = re.compile(r"^'[^'\n]+' (?:depends on axioms:|does not depend on any axioms)", re.M)
 _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+_LINE_COMMENT = re.compile(r"[^\r\n]*")
+
+OPEN_SHARE = 3
+OPEN_MIN = 15
+MAX_PACKAGE_BYTES = 2 * 1024 * 1024
+PACKAGE_LEAN_VERSION = "4.36.0"
+
+# The submission guard scans raw text, including comments. This is separate
+# from the older diagnostic guard for local solution drafts.
+_OFFICIAL_TOKENS = (
+    '"', '«', '»', 'simproc', 'builtin_', 'native', 'bv_decide', 'ofReduce',
+    'reduceNat', 'reduceBool', '_root_', 'RealWorld', 'BaseIO', 'include_str',
+    'notation', 'polyrith', 'initialize', 'run_cmd', 'run_tac', 'run_elab',
+    'run_meta', 'by_elab', 'implemented_by', 'extern', '`(', '$(', '%[',
+    'register_', 'declare_', 'lcProof', 'lcUnreachable', 'binder_predicate',
+    'unif_hint', 'add_decl_doc', 'unseal', 'compile_inductive', 'irreducible_def',
+)
+_OFFICIAL_WORDS = re.compile(
+    r"(?<![\w.])(?:Lean|System|IO|Elab|Meta|Lake|FS|Process|EIO|elab|macro|syntax|"
+    r"attribute|axiom|opaque|unsafe|partial|sorry|admit|infix|prefix|postfix|namespace|"
+    r"section|end|export|import)(?!\w)"
+)
+_OFFICIAL_SUBSTRINGS = re.compile("|".join(map(re.escape, _OFFICIAL_TOKENS)))
+_OFFICIAL_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f"
+                               r"\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
+_OFFICIAL_OPTION = re.compile(
+    r"set_option\s+(?:maxRecDepth|maxHeartbeats|synthInstance\.maxSize|"
+    r"synthInstance\.maxHeartbeats)\s+\d+\s+in\b"
+)
+_OFFICIAL_ATTRIBUTE = re.compile(r"@\[(?:local\s+)?simp\]")
+_IMPORT_LINE = re.compile(r"^(\s*import\s+)(\S+)\s*$")
+_MODULE_NAME = re.compile(r"[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
+_CLAIM_NAME = re.compile(r"claim_[0-9]+")
+_ATTACHED = re.compile(r"(prove|refute)_(claim_[0-9]+)")
+_PACKAGE_AXIOM_REPORT = re.compile(
+    r"^'(AuditPkg\.[A-Za-z_0-9]+)' (?:depends on axioms:\s*\[([^\]]*)\]|"
+    r"does not depend on any axioms)[ \t]*$", re.M
+)
+_VAGUE_SKIPS = {
+    "其余", "其余结果", "其他结果", "剩余结果", "全部结果", "略", "跳过", "不做", "未做",
+    "超出范围", "超出审计范围", "不在范围内", "只验算了有限范围", "仅验算了有限范围",
+    "只检查了有限范围", "时间不够", "时间不足", "时间有限", "没有时间", "没时间",
+    "out of scope", "time", "not enough time", "no time", "time constraints",
+    "time limit", "other results", "remaining results", "only checked finite cases",
+}
 
 _CLASSES = (
     ("compile_unavailable", r"unknown module prefix|unknown toolchain|no default toolchain|"
@@ -77,7 +125,7 @@ def mask_comments(src):
                     out[i] = " "
                 i += 1
         elif src.startswith("--", i):
-            end = i + len(re.match(r"[^\r\n]*", src[i:])[0])
+            end = _LINE_COMMENT.match(src, i).end()
             out[i:end] = " " * (end - i)
             i = end
         elif (literal := _LITERAL.match(src, i)):
@@ -368,3 +416,295 @@ def check_file(path, expected_type=None, expected_polarity="positive", state_fil
         raise ValueError("Source and diagnostic state must be different files")
     return check_source(path.read_text(encoding="utf-8-sig"), expected_type, expected_polarity,
                         state_file, lean_dir, no_compile, timeout)
+
+
+def strip_comments(src: str) -> str:
+    """Return blind-read source with nested comments blanked, preserving coordinates."""
+    return mask_comments(src)
+
+
+def _import_preamble(src):
+    imports, offset = [], 0
+    for line in src.split("\n"):
+        if line.strip():
+            match = _IMPORT_LINE.fullmatch(line)
+            if not match:
+                break
+            imports.append((match[2], offset + len(match[1])))
+        offset += len(line) + 1
+    return imports, min(offset, len(src))
+
+
+def official_guard_detailed(src: str, allowed_audit=(), *,
+                            require_mathlib_import=True) -> list[dict]:
+    """Apply the submission guard to raw text, with 1-based source coordinates."""
+    if len(src.encode("utf-8")) > MAX_PACKAGE_BYTES:
+        return [dict(line=1, col=1, snippet=src.split("\n", 1)[0][:160],
+                     rule="size", message="Lean source exceeds 2 MiB")]
+
+    imports, body_start = _import_preamble(src)
+    issues = []
+
+    def report(offset, rule, message):
+        issues.append((offset, rule, message))
+
+    if require_mathlib_import and not imports:
+        report(0, "import", "Start with import Mathlib or an allowed module, one import per line")
+    for module, offset in imports:
+        root = module.split(".", 1)[0]
+        if (not _MODULE_NAME.fullmatch(module) or root in {"MethodLoop", "Mathlib2"} or
+                not (root == "Mathlib" or module in allowed_audit)):
+            report(offset, "import", "Only Mathlib modules and explicitly allowed Audit modules may be imported")
+
+    for pattern, rule, message, allowed in (
+        (_OFFICIAL_CONTROL, "control", "Forbidden control or invisible character", None),
+        (_OFFICIAL_SUBSTRINGS, None, "Forbidden Lean token", None),
+        (_OFFICIAL_WORDS, None, "Forbidden Lean word", None),
+        (re.compile(r"#[A-Za-z_]{3,}"), None, "Forbidden Lean # command", None),
+        (re.compile(r"set_option\b"), "set_option", "Only approved local numeric options followed by in are allowed",
+         _OFFICIAL_OPTION),
+        (re.compile(r"@\["), "attribute", "Only @[simp] and @[local simp] are allowed", _OFFICIAL_ATTRIBUTE),
+    ):
+        start = 0 if pattern is _OFFICIAL_CONTROL else body_start
+        for match in pattern.finditer(src, start):
+            if allowed is None or not allowed.match(src, match.start()):
+                report(match.start(), rule or match[0], f"{message}: {match[0]!r}")
+
+    starts = [0, *(m.end() for m in re.finditer("\n", src))]
+    rows = []
+    for offset, rule, message in sorted(issues):
+        line = bisect_right(starts, offset)
+        end = starts[line] - 1 if line < len(starts) else len(src)
+        rows.append(dict(line=line, col=offset - starts[line - 1] + 1,
+                         snippet=src[starts[line - 1]:min(end, starts[line - 1] + 160)].rstrip("\r"),
+                         rule=rule, message=message))
+    return rows
+
+
+def _package_code(src):
+    return _LITERAL.sub(lambda m: _blank(m[0]), strip_comments(src))
+
+
+def _attached_proofs(code):
+    return [parts.groups() for decl in _DECL.finditer(code)
+            if decl[1] == "theorem" and (parts := _ATTACHED.fullmatch(decl[2]))]
+
+
+def attached_proofs(src: str) -> list[tuple[str, str]]:
+    """List (prove/refute, claim name) pairs in source order, including duplicates."""
+    return _attached_proofs(_package_code(src))
+
+
+def _nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _vague_skip(why):
+    pieces = re.split(r"[，,。.!！:：;；、/／？?…]+", why.casefold())
+    reasons = [s for p in pieces if (s := " ".join(p.split()).strip(" -·'\"“”‘’()（）"))]
+    return not reasons or all(s in _VAGUE_SKIPS or s.replace(" ", "") in _VAGUE_SKIPS for s in reasons)
+
+
+def _inspect_package(meta, code):
+    problems, names, open_claims = [], set(), set()
+    if not isinstance(meta, dict):
+        problems.append("formal.json must contain a JSON object")
+        meta = {}
+    claims = meta.get("claims")
+    if not isinstance(claims, list):
+        problems.append("claims must be a list")
+        claims = []
+    skipped = meta.get("skipped", [])
+    if not isinstance(skipped, list):
+        problems.append("skipped must be a list")
+        skipped = []
+    if not claims and not skipped:
+        problems.append("An empty claims list requires a nonempty skipped list")
+    for i, row in enumerate(skipped, 1):
+        if not isinstance(row, dict) or not all(_nonblank(row.get(k)) for k in ("label", "why")):
+            problems.append(f"skipped[{i}] needs a nonempty label and why")
+        elif _vague_skip(row["why"]):
+            problems.append(f"skipped[{i}] needs a specific reason, not a blanket excuse")
+
+    attached = _attached_proofs(code)
+    counts = Counter(name for _, name in attached)
+    for i, row in enumerate(claims, 1):
+        name = row.get("name") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not _CLAIM_NAME.fullmatch(name):
+            problems.append(f"claims[{i}] needs a name of the form claim_N")
+            continue
+        if name in names:
+            problems.append(f"Duplicate claim name: {name}")
+        names.add(name)
+        for key in ("label", "original", "plain"):
+            if not _nonblank(row.get(key)):
+                problems.append(f"{name} needs a nonempty {key}")
+        if not counts[name]:
+            open_claims.add(name)
+            explanation = row.get("open")
+            if not isinstance(explanation, str) or len("".join(explanation.split())) < OPEN_MIN:
+                problems.append(f"{name} needs an attached proof/refutation or open with at least {OPEN_MIN} non-whitespace characters")
+    for name, count in counts.items():
+        if name not in names:
+            problems.append(f"Attached proof/refutation for undeclared {name}")
+        if count > 1:
+            problems.append(f"{name} has more than one attached proof/refutation")
+    if OPEN_SHARE * len(open_claims) > len(claims):
+        problems.append(f"Open claims exceed 1/{OPEN_SHARE} ({len(open_claims)}/{len(claims)})")
+
+    if claims:
+        header = re.compile(r"\s*:\s*Prop\s*:=")
+        defs = Counter()
+        for match in _DECL.finditer(code):
+            if match[1] == "def" and _CLAIM_NAME.fullmatch(name := match[2]):
+                defs[name] += 1
+                if not header.match(code, match.end()):
+                    problems.append(f"{name} must be defined as def {name} : Prop :=")
+        for name in sorted(names - defs.keys()):
+            problems.append(f"Missing Lean definition: {name}")
+        for name in sorted(defs.keys() - names):
+            problems.append(f"Lean definition not listed in claims: {name}")
+        for name, count in defs.items():
+            if count > 1:
+                problems.append(f"Duplicate Lean definition: {name}")
+
+    sizes = dict(claims_count=len(claims), attached_count=len(attached), open_count=len(open_claims),
+                 max_open_allowed=len(claims) // OPEN_SHARE, skipped_count=len(skipped))
+    return problems, sizes, sorted(names), attached
+
+
+def package_problems(meta: dict, src: str) -> list[str]:
+    """Check the package's coverage within its JSON and Lean source, without compiling."""
+    return _inspect_package(meta, _package_code(src))[0]
+
+
+def wrap(module, imports, body):
+    """Wrap a validated body in the audit namespace with implicit variables disabled."""
+    head = "".join(f"import {m}\n" for m in imports)
+    return f"{head}\nset_option autoImplicit false\n\nnamespace {module}\n\n{body}\n\nend {module}\n"
+
+
+def _compile_package(src, names, attached, project, timeout):
+    imports, start = _import_preamble(src)
+    modules = [name for name, _ in imports]
+    body = src[start:]
+    source = wrap("AuditPkg", modules, body)
+    queries, expected = [], []
+    for name in names:
+        decl = f"AuditPkg.{name}"
+        queries += [f"#check ({decl} : Prop)", f"#print axioms {decl}"]
+        expected.append(decl)
+    for action, name in attached:
+        decl = f"AuditPkg.{action}_{name}"
+        polarity = "¬ " if action == "refute" else ""
+        # Do not let elaboration silently supply extra implicit/instance hypotheses.
+        queries += [f"example : {polarity}AuditPkg.{name} := @{decl}", f"#print axioms {decl}"]
+        expected.append(decl)
+    source += "\n".join(queries) + "\n"
+
+    def failure(kind, message):
+        return kind, [_diagnostic(kind, message)], {}
+
+    options = dict(cwd=project, capture_output=True, encoding="utf-8",
+                   errors="replace", timeout=timeout)
+    command = ["lake", "env", "lean"]
+    try:
+        if not any((project / name).is_file() for name in ("lakefile.toml", "lakefile.lean")):
+            return failure("compile_unavailable", "No Lake project found in the Lean directory")
+        version = subprocess.run(command + ["--version"], stdin=subprocess.DEVNULL, **options)
+        if version.returncode or not re.search(
+            rf"(?m)^Lean \(version {re.escape(PACKAGE_LEAN_VERSION)}(?=[,\s)])", version.stdout
+        ):
+            return failure("compile_unavailable", f"Lean v{PACKAGE_LEAN_VERSION} is required")
+        proc = subprocess.run(command + ["--stdin"], input=source, **options)
+    except subprocess.TimeoutExpired:
+        return failure("timeout_or_heartbeats", "Lean package check timed out")
+    except OSError:
+        return failure("compile_unavailable", "Unable to access the Lean project or run Lake")
+
+    output = _clean_output(proc.stdout + "\n" + proc.stderr)
+    # Map only the submitted body back to the user's file, not generated queries.
+    body_line = src.count("\n", 0, start) + 1
+    wrapped_body_line = len(modules) + 6
+    rows, _ = parse_diagnostics(output, line_offset=wrapped_body_line - body_line)
+    lines = src.split("\n")
+    for row in rows:
+        line = row["line"]
+        if line is not None and body_line <= line <= len(lines):
+            row["snippet"] = lines[line - 1].rstrip("\r")[:80]
+        else:
+            row.update(line=None, col=None)
+    if rows or proc.returncode:
+        kind = rows[0]["kind"] if rows else _classify_message(output, "compile_failed")
+        if kind == "compile_unavailable":
+            return failure(kind, "Lean dependencies are unavailable; check the local Lake environment")
+        return kind, rows or [_diagnostic(kind, "Lean exited without a source diagnostic")], {}
+
+    reports = {}
+    for match in _PACKAGE_AXIOM_REPORT.finditer(output):
+        reports.setdefault(match[1], []).append((match[2] or "").split(","))
+    axioms, errors = {}, []
+    kind = "axiom_violation"
+    for decl in expected:
+        entries = reports.get(decl, [])
+        if len(entries) != 1:
+            errors.append(_diagnostic(kind, f"Expected exactly one axiom report for {decl}"))
+            continue
+        used = axioms[decl] = sorted({a.strip() for a in entries[0] if a.strip()})
+        if bad := set(used) - AXIOMS:
+            errors.append(_diagnostic(kind, f"{decl} uses disallowed axioms: {', '.join(sorted(bad))}"))
+    return (kind if errors else "ok"), errors, axioms
+
+
+def check_package(meta_path_or_dict, lean_path_or_src=None, *, lean_dir=None,
+                  no_compile=False, timeout=600, require_mathlib_import=True) -> dict:
+    """Preflight a trusted audit package. Use Path for an unambiguous Lean filename.
+
+    The no-import switch is for Lean Core fixtures, not official submissions.
+    Numbered-result coverage and as_printed fidelity still need the paper.
+    """
+    result = dict(ok=False, gate_ok=False, compile_ok=None, error_class="ok",
+                  claims_count=0, attached_count=0, open_count=0, max_open_allowed=0,
+                  skipped_count=0, problems=[], diagnostics=[], axioms={}, summary="")
+    try:
+        meta = (json.loads(Path(meta_path_or_dict).read_text(encoding="utf-8-sig"))
+                if isinstance(meta_path_or_dict, (str, PathLike)) else meta_path_or_dict)
+        if isinstance(lean_path_or_src, PathLike) or (
+            isinstance(lean_path_or_src, str) and "\n" not in lean_path_or_src
+            and "\r" not in lean_path_or_src and lean_path_or_src.endswith(".lean")
+        ):
+            src = Path(lean_path_or_src).read_bytes().decode("utf-8")
+        else:
+            src = "" if lean_path_or_src is None else lean_path_or_src
+        if not isinstance(src, str):
+            raise ValueError("Expected a Lean path or source string")
+        if timeout <= 0:
+            raise ValueError("Expected a positive timeout")
+    except OSError:
+        return dict(result, error_class="parameter_or_environment",
+                    summary="Unable to read the JSON metadata or Lean input")
+    except (TypeError, ValueError):
+        return dict(result, error_class="parameter_or_environment",
+                    summary="Expected valid UTF-8 JSON, UTF-8 Lean source, and a positive timeout")
+
+    has_claims = isinstance(meta, dict) and isinstance(meta.get("claims"), list) and bool(meta["claims"])
+    if src or has_claims:
+        result["diagnostics"] = official_guard_detailed(src, require_mathlib_import=require_mathlib_import)
+    # Do not parse an oversized file after the guard has already rejected it.
+    code = "" if any(d["rule"] == "size" for d in result["diagnostics"]) else _package_code(src)
+    problems, sizes, names, attached = _inspect_package(meta, code)
+    result.update(sizes, problems=problems)
+    if result["diagnostics"]:
+        return dict(result, error_class="guard_violation", summary="Official Lean text guard failed")
+    if problems:
+        return dict(result, error_class="package_invalid", summary="Audit package structure failed")
+    result["gate_ok"] = True
+    if not names:
+        return dict(result, ok=True, summary="All numbered results recorded as skipped; no Lean compilation")
+    if no_compile:
+        return dict(result, ok=True, summary="Static audit package checks passed; no Lean compilation")
+    project = Path(lean_dir) if lean_dir is not None else REPO_ROOT / "lean"
+    kind, rows, axioms = _compile_package(src, names, attached, project.resolve(), timeout)
+    ok = kind == "ok"
+    return dict(result, ok=ok, compile_ok=ok, error_class=kind, diagnostics=rows, axioms=axioms,
+                summary="Lean kernel and axiom checks passed" if ok else f"Lean package check failed: {kind}")

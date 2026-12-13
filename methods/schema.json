@@ -23,6 +23,13 @@
           "lean_counterexamples",
           "keywords"
         ],
+        "anyOf": [
+          { "properties": { "lean_theorems": { "minItems": 1 } } },
+          {
+            "required": ["proven_variants"],
+            "properties": { "proven_variants": { "minItems": 1 } }
+          }
+        ],
         "properties": {
           "id": { "type": "string", "pattern": "^M-[A-Z0-9]+-[0-9]+$" },
           "track": { "type": "string", "enum": ["track1_graph", "track2_coding", "track3_mathlib2_nt", "track3_mathlib2_bridge", "official"] },
@@ -32,7 +39,11 @@
           "required_hypotheses": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
           "failure_conditions": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
           "variant_directions": { "type": "array", "items": { "type": "string" } },
-          "lean_theorems": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "lean_theorems": {
+            "description": "Public Lean declarations, or the submission declaration for an official card. May be empty if a proven variant is recorded instead.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "lean_counterexamples": { "type": "array", "items": { "type": "string" } },
           "keywords": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
           "proven_variants": {

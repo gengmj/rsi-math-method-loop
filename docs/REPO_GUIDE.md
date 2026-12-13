@@ -4,18 +4,25 @@
 
 本仓库把审计中可公开复用的结果沉淀为四类资产：Lean 证明、方法与调试记忆、自然语言 ↔ Lean 语义配对、可复现实测账本。
 
-- **上游 `paper-audit-desk`**：提供任务、审计标准与官方提交记录。本地审计工作区可能包含未确认内容；本仓库的整理器只投影允许公开的字段，不执行来源脚本。运行提交检查、机器二审通过和 Lean 内核确认是不同证据等级。
+- **上游 `paper-audit-desk`**：提供任务、审计标准、官方提交记录与 CI 托管的 `desk-ai`。本仓库服务于生成侧：事前防漂移、提供可内联的证明骨架以及 NL ↔ Lean 语义评测语料。整理器只投影允许公开的字段，不执行来源脚本。
 - **本仓 `rsi-math-method-loop`** 有四层：内核层 `lean/` 提供可导入证明；记忆层 `methods/` 提供经验索引，`knowledge/` 与 `skills/` 提供可重建的消费接口；语料与回归层 `corpus/`、`benchmarks/` 提供配对与重放题；证据层 `audits/`、`experiments/` 保存统计与实测账本。`method_loop/` 串接各层。
 - **下游 `RSI-Math`**：可挂载记忆、导入引理或消费语料来构建语义审计门禁；移植细节见 [PORTING_TO_RSI_MATH.md](PORTING_TO_RSI_MATH.md)。没有在本轮开展外部训练，也没有测得新的下游泛化收益。
 - **SOP 3.1 / `LEAN-NL-01`**：本轮 `R1_T01_v1` 建立 R1 Step 1 的建库底座。语料可支持后续自然语言→Lean 对齐、Lean→自然语言逆向解释以及语义门禁评测。任务单引用的提案、独立审查交接单与 `AUDIT_STANDARD.md` 未包含在当前检出树中，本导览不声称对其逐行复核；公开边界按任务单和本仓现有合规门禁落实。公开标准链接见历史审计报告。
+
+### 整篇审计包如何交接（2026-12-12）
+
+1. 按领取版本盘点论文编号结论：每条写为 `def claim_k : Prop := …` 或在 `skipped` 里给出 `label` 和具体 `why`，漏一条整包退回。全部跳过时交 `claims: []` 和逐条理由，不交 Lean 文件；`formal.json` 不再要求 `version`。
+2. 按 `as_printed` 建模，保留原有漏项、错误常数，在 `plain` 另注疑似笔误；不能用有限特例替代 `∀`。每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，两者不并存；未附证的用至少 15 个非空白字符的 `open` 交代卡点和已试反例，且 `3 × open 数 ≤ 命题数`。
+3. 先用 `query --action review` 本地自检，再用 `package-check` 查结构与文本守卫；有本地 Mathlib 时加上内核与公理检查。官方禁止导入 `MethodLoop`、`MethodLoop.*` 或 `Mathlib2.*`：本地可导入 MethodLoop 复现，提交时从 Mathlib 导入并内联辅助引理。提交上报 `--model` / `--effort`，试证未解可用 `stuck` 登记。
+4. 一次提交给官方。CI 的 `desk-ai` 只看 LaTeX 和去注释 Lean，独立 readback 并核对八项 Checklist；再盲写第二版，成立和证伪都要经过 Lean 内核 `↔` 等价。平台负责异构双模型 `differ` 仲裁与按原文 Python 重算，并接受 `misformal` 举报。参与者不再提交人工 `review`、单独第二版或 `equiv`；冻结的未解命题只由原形式化者补交 `prove` / `refute`。本仓的 review 检索也可用于 `misformal` 巡检。
 
 ## 2. 资产地图与证据口径
 
 | 资产 | 事实来源 | 更新与消费者 |
 |---|---|---|
 | `lean/MethodLoop/*.lean` | 5 个模块，37 theorem、13 def；`lake build` 和公理报告 | `import MethodLoop`；[HarvestedLemmas](../lean/MethodLoop/HarvestedLemmas.lean) 包含 10 条从形式化卡点抽出的通用引理 |
-| `methods/library.json` | 8 张证明卡，含公共声明和提交产物两类锚点 | 维护必要前提、变换、失效边界；`query` 双向检索 |
-| 其它 `methods/*.json` | 12 张建模卡、7 张二审卡、4 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；不转载私有逐篇评语 |
+| `methods/library.json` | 18 张证明卡，覆盖公共声明和提交产物 | 维护必要前提、变换、失效边界；公共声明参与 `query` 双向检索，局部引理仅作复用参考 |
+| 其它 `methods/*.json` | 16 张建模卡、10 张二审卡（7 类）、9 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；明确二审退回的产物不抽取建模卡 |
 | `corpus/` | 60 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
 | `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
@@ -24,7 +31,7 @@
 | [`benchmarks/signed_fail_regression_tasks.json`](../benchmarks/signed_fail_regression_tasks.json) | 6 道已签字的离线冒烟题 | 快速检查失败归类和修正 |
 | [`benchmarks/hard_regression_tasks.json`](../benchmarks/hard_regression_tasks.json) | 6 道已签字的多步离线回归，覆盖折叠、过滤去重、三元平方和、有限覆盖、累加器与过滤求和 | 四类初稿进入 Lean v4.36.0，禁用词与极性两类在编译前拦截；六个参考解均真编译并检查公理 |
 | `experiments/round1_mvp/` | G0/G1/G2 共 18 次实测，6 条方法回写 | 依照 [ABLATION_PROTOCOL.md](ABLATION_PROTOCOL.md) 复现 |
-| `method_loop/`、`tests/` | 工具与验收实现 | `diag` 查错、`fail-synth` 产出草稿、`verify` 运行全部测试 |
+| `method_loop/`、`tests/` | 工具与验收实现 | `package-check` 预检整篇审计包、`diag` 查单份草稿、`fail-synth` 产出草稿、`verify` 运行全部测试 |
 | `docs/`、`README.md` | 导览、历史报告、协议、双层自改进 SOP（[RSI_LOOP_SOP.md](RSI_LOOP_SOP.md)）与移植说明 | 人工更新事实解释，保留自动指标区 |
 
 **时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest，不能用历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 37 条公共 theorem、60 条配对是不同计数单位。
@@ -47,7 +54,7 @@
 | `lean_module` | 种子为 `{module, full_name}` 对象，精确对应 registry 索引；独立片段为 null |
 | `compiled` | 表示真实编译证据，绝不表示文字对齐；种子有构建模块依据，探针逐条独立编译 |
 | `semantic_status` | 严格三态 equivalent / drifted / inconclusive，含义见下表 |
-| `drift_categories` | 来自 7 张 review_fidelity_cards 的类别；drifted 至少一项，equivalent 必须空数组；待定样例可无已确定类别 |
+| `drift_categories` | 来自 `review_fidelity_cards` 的 7 个唯一类别；drifted 至少一项，equivalent 必须空数组；待定样例可无已确定类别 |
 | `label_authority` | `lean_kernel_and_authored_seed` / `deidentified_synthetic_probe` / `dual_human_adjudicated` / `machine_candidate_only` |
 | `audit_rationale` | 对齐依据、漂移位置或无法判定的原因，说明用途限制 |
 | `usage_role` | `sft_rl_seed_anchor` / `r1_gate_drift_probe` / `eval_only_holdout` / `quarantined_inconclusive` |
@@ -110,9 +117,12 @@
 在仓库根目录运行：
 
 ```sh
+python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean --no-compile
 python -X utf8 -m method_loop diag candidate.lean --expected-type "∀ n : Nat, n + 0 = n" --state-file diag-state.tmp
 python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json --out-dir lean/.lake/rsi-drafts
 ```
+
+`package-check` 的文本守卫连注释也检查。去掉 `--no-compile`，并用 `--lean-dir` 指向已有 Mathlib 的 Lean v4.36.0 Lake 工程，可真编译并检查每条命题和附证的类型及公理。本仓默认 Lean 工程只有 Core；全部跳过时无需 `--lean`，也不运行编译。JSON 退出码：0 通过、1 结构/文本/编译检查失败、2 参数或环境不可用。静态通过时 `compile_ok` 为 `null`。只在本地编译可信稿件；逐条原文对照和官方盲审仍是独立验收步骤。
 
 `diag` 先查禁用词和可选的 `theorem solution : 类型 :=` 声明，再用本仓锁定环境编译并审查顶层 `solution` 的公理依赖。锁定类型按字面匹配（忽略注释、空白和外层括号），不做定义等价或语义判定。用 `--polarity negative` 锁定否定目标，可传原命题或显式否定式；同一任务串行复用一个 `--state-file`，当前指纹连续出现两次或累计三次即标记 `stalled`。`--no-compile` 通过时 `compile_ok` 为 `null`。退出码：0 通过、1 候选失败、2 参数或环境错误。
 
@@ -122,7 +132,7 @@ python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json -
 
 `audits/manifest.json`、`verified_pass_claims.json`、`token_cost_summary.*` 和 `experiments/round1_mvp/results.json` 是真实历史记录，本轮不改写。后续新实验应保存独立协议、数据与证据，不覆盖旧实测。README 自动区的 G0/G1/G2、真实审计表必须与优化对照 JSON 保持一致，不能用叙述性数字替换。
 
-运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 8 张证明卡均为 active，其中 2 张已记账：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
+运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 18 张证明卡中有 2 张有命中记录：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
 
 ### 最小交接验收
 

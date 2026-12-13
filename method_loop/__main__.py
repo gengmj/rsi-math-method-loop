@@ -48,7 +48,8 @@ def markdown(result):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    parser_class = _JsonArgumentParser if argv and argv[0] in ("diag", "fail-synth") else argparse.ArgumentParser
+    parser_class = (_JsonArgumentParser if argv and argv[0] in ("diag", "fail-synth", "package-check")
+                    else argparse.ArgumentParser)
     parser = parser_class(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("query")
@@ -68,6 +69,11 @@ def main(argv=None):
     diag.add_argument("--state-file", type=Path)
     diag.add_argument("--lean-dir", type=Path)
     diag.add_argument("--no-compile", action="store_true", help="Run only guard and signature checks")
+    package = sub.add_parser("package-check", help="Preflight a whole-paper audit package")
+    package.add_argument("--meta", required=True, type=Path)
+    package.add_argument("--lean", type=Path, help="Lean source (omit for all-skipped packages)")
+    package.add_argument("--lean-dir", type=Path, help="Local Lake project with the locked toolchain and Mathlib")
+    package.add_argument("--no-compile", action="store_true", help="Run only package structure and text checks")
     synth = sub.add_parser("fail-synth", help="Generate original drafts from aggregate counts")
     synth.add_argument("--stats", type=Path, help="Defaults to audits/debug_layer_stats.json")
     synth.add_argument("--out-dir", required=True, type=Path)
@@ -109,6 +115,11 @@ def main(argv=None):
             print("\n".join(lines))
         else:
             print(json.dumps(summary, ensure_ascii=False, indent=2))
+    elif args.cmd == "package-check":
+        from .lean_diag import check_package
+        result = check_package(args.meta, args.lean, lean_dir=args.lean_dir, no_compile=args.no_compile)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 2 if result["error_class"] in {"parameter_or_environment", "compile_unavailable"} else int(not result["ok"])
     elif args.cmd in ("diag", "fail-synth"):
         try:
             if args.cmd == "diag":

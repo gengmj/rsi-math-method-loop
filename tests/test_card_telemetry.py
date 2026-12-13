@@ -165,6 +165,38 @@ class CardTelemetryTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first_bytes, self.lib.read_bytes())
 
+    def test_terminal_receipts_rebuild_the_online_ledger(self):
+        mid, other = [m["id"] for m in registry.load_methods(self.lib)[:2]]
+        for i, (passed, delta, hurt) in enumerate([(True, -30, False), (False, 10, True)]):
+            registry.record_card_outcome(mid, passed, delta, hurt, self.lib)
+            self._submission(str(i), status="已提交", compile_passed=True, learned_cards=[other],
+                             card_telemetry_outcome=dict(cards=[mid, mid], passed=passed,
+                                                         token_delta=delta, sentinel_hurt=hurt))
+        online = registry.summarize_card_telemetry(self.lib)
+        row = next(c for c in online["cards"] if c["id"] == mid)
+        self.assertEqual((row["hits"], row["pass_with_card"], row["fail_with_card"]), (2, 1, 1))
+        saved = self.lib.read_bytes()
+        self.assertEqual(registry.sync_card_telemetry_from_submissions(self.submissions, self.lib), online)
+        self.assertEqual(self.lib.read_bytes(), saved)
+        # Start from an empty ledger too: a no-op sync would otherwise pass.
+        data = json.loads(saved)
+        for method in data["methods"]:
+            method.pop("telemetry", None)
+        self.lib.write_text(json.dumps(data), encoding="utf-8")
+        self.assertEqual(registry.sync_card_telemetry_from_submissions(self.submissions, self.lib), online)
+
+    def test_legacy_rejections_and_unavailable_compiler(self):
+        mid, other = [m["id"] for m in registry.load_methods(self.lib)[:2]]
+        for i, status in enumerate(("待审核", "已提交")):
+            self._submission(str(i), status=status, compile_passed=True, review_passed=False,
+                             telemetry_updated=[mid], learned_cards=[other])
+        for i, status in enumerate(("未配置官方工程", "编译不可用")):
+            self._submission(f"skip-{i}", compile_status=status, learned_cards=[mid])
+        summary = registry.sync_card_telemetry_from_submissions(self.submissions, self.lib)
+        rows = {c["id"]: c for c in summary["cards"]}
+        self.assertEqual((rows[mid]["pass_with_card"], rows[mid]["fail_with_card"]), (0, 2))
+        self.assertEqual(rows[other]["hits"], 0)
+
     def test_cli_card_telemetry_ingests_snapshot(self):
         mid = registry.load_methods(self.lib)[0]["id"]
         self._submission("sample", learned_cards=[mid], status="已提交")

@@ -99,10 +99,10 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 
 ## Mathlib v4.36.0：建模模式与符号
 
-- 用 Fin 类型编码指标范围，区分维数与最大下标。（9 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Group、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Polynomial、Real、Real.exp、Set、Set.range、SimpleGraph、Submodule.span、ZMod
 - 检查边界输入及空类型，区分合法实例与空真。（8 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Polynomial、Real、Real.exp、Set、Set.range、SimpleGraph、Submodule.span、ZMod
+- 用 Fin 类型编码指标范围，区分维数与最大下标。（8 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Group、Int、Matrix、Matrix.det、Matrix.mulVec、Nat、Polynomial、Real、Real.exp、Set、Set.range、SimpleGraph、Submodule.span、ZMod
 - 为分母单列非零条件，核对除法在零点的约定。（5 张卡）；同组卡中记录的符号：Field、Fin、Finset、Fintype、Int、Nat、Polynomial、Real、Set、Set.range、ZMod
-- 用显式存在见证表达不等条件，检查前提何时为空。（3 张卡）；同组卡中记录的符号：Fin、Finset、Fintype、Group、Int、Matrix、Nat、Real、Real.exp、Set、SimpleGraph
+- 用显式存在见证表达不等条件，检查前提何时为空。（2 张卡）；同组卡中记录的符号：Fin、Group、Int、Matrix、Nat、Real
 - 用群乘法与逆元明确共轭方向，保留因子次序。（1 张卡）；同组卡中记录的符号：Group
 - 逆元在零点也有值；用非零前提限定域上参数。（1 张卡）；同组卡中记录的符号：Field
 
@@ -113,7 +113,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
   失效边界：一旦 P 不满足删边单调性（例如要求总边数恰好等于某常数、或删边破坏连通性/正则性/下界约束），仅排除尺寸 = k + 1 无法推出尺寸 > k 全不成立（见反例 non_hereditary_counterexample）。
 - **M-CODE-01 · 二元码字逐位同步归纳与异或重量分解**：对第一个列表 u 做结构归纳并同时对第二个列表 v 分情况（利用 u.length = v.length 消去 nil/cons 不匹配分支），在首字符 (a, b) 上做 4 种 Bool 穷举（cases a <;> cases b）并配合 omega 直接闭合线性整数恒等式。
   前提：两码字长度相等（u.length = v.length）；字母表为二元域 GF(2)（Bool，满足 1 + 1 = 0 的异或抵消律）
-  失效边界：推广到三元及以上有限域（q ≥ 3，如 ternaryAdd / ternaryWeight）时，偶汉明重量封闭性失效！反例：u = [1, 1], v = [1, 2] 均重 2，逐位模 3 和为 [2, 0] 重 1（奇数）。遇到非二元线性码的重量奇偶命题，务必先做小参数反例快筛。
+  失效边界：推广到三元及以上有限域（q ≥ 3，如 ternaryAdd、ternaryWeight）时，偶汉明重量封闭性失效！反例：u = [1, 1], v = [1, 2] 均重 2，逐位模 3 和为 [2, 0] 重 1（奇数）。遇到非二元线性码的重量奇偶命题，务必先做小参数反例快筛。
 - **M-NT-01 · 递推求和闭式消去 + 有限模边界快筛（RSI-Math p3_thm1 同族）**：对上标 n 做简单数学归纳，利用递归定义把新一项并入 fib 的相邻两项递推关系（fib (k+2) = fib (k+1) + fib k），消去求和号得到闭式后再取模；对于带模条件的全称命题，先用 Python 在 p ∈ {2, 3, 5, 7, 11, 13} 暴力验算，有反例直接用 Lean 的 decide 构造反例证伪。
   前提：严格核对求和下标是 0-based（fib 0 = 0）还是 1-based（差 1 是最常见误报源）；涉及减法（fib (n+2) - 1）在 Nat 上需先证 fib (n+2) ≥ 1 以防 Nat 截断减法陷阱
   失效边界：Fibonacci 模 p 性质在退化素数 p = 2, 3, 5 上常出现例外（如 fib_sum_mod5_counterexample：sumFib 4 % 5 = 2 ≠ 1，以及 RSI-Math arXiv:2504.09938 的 p > 5 前提）；忽略小素数边界会直接导致假全称命题。
@@ -138,7 +138,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-NT-03 · 固定参数渐近 + 有限对角选择回推慢增长量词**：先对每个固定 W 证明定量渐近，再用有限对角选择（在有限多个阈值或参数上取所需的最大 N）构造单调递增的 w(N)，在不弱化冻结规格的前提下见证慢增长量词。
   前提：固定 W 的渐近在每一条有限参数轨道上有一致的误差控制。；选择集有限，或可约化为有限个约束，从而能逐点取最大。；需要慢增长的辅助量可单调化而不破坏既有估计。
   失效边界：若论文要求显式有效增长率（如 w(N) = c log log N），仅证明存在性慢增长无法给出所需显式界。；若固定参数估计的误差常数依赖 W 且不可控，有限对角选择无法闭合。
-- **M-NT-04 · CRT 局部密度平移与截断区间解数误差 ≤ 1**：用 CRT 把既约剩余类平移回标准仿射形式 Wx + b；当 [d,e] | Wx + b 且 gcd(W,[d,e]) = 1 时，任意半开整数区间上的解数等于 length / [d,e] 相差不超过 1（不互素时为 0），并显式处理实数端点的取整。
+- **M-NT-04 · CRT 局部密度平移与截断区间解数误差 ≤ 1**：用 CRT 把既约剩余类平移回标准仿射形式 Wx + b；当 [d,e] | Wx + b 且 gcd(W,[d,e]) = 1 时，任意半开整数区间上的解数与 length ÷ [d,e] 相差不超过 1（不互素时为 0），并显式处理实数端点的取整。
   前提：gcd(W,[d,e]) = 1 的互素分支与 gcd(W,[d,e]) > 1 的非互素分支必须分开处理。；区间取半开形式，端点 floor/ceil 的取整约定固定且一致。；CRT 平移保持模 W 的既约性。
   失效边界：漏掉 gcd(W,[d,e]) > 1 分支会把无解情形误计为有解，产生假等式。；忽略端点 ±1 取整误差会写出无效不等式或错误上界。
 - **M-NT-05 · 印刷版边界参数退化快筛（空积=1 vs 空和=0 与重复计数排查）**：形式化前先取最小边界参数做快筛：如 m = 1 使 Δ = 1 时空积 = 1 与空和 = 0 的差别；公差为正与 k = 1 的去重；N ≥ 2 时上/下相对密度的方向。一旦与命题冲突即构造 refute_claim_k，而不是偷偷加强前提。
@@ -165,7 +165,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 
 ## Lean 4.36：从诊断找修复卡
 
-- `unsolved goals / don't know how to synthesize placeholder`（68 次）：用显式 have 拆分子目标并标明实数/自然数类型转换，避免大证明块中串联匿名 ?_ 与 <;> ring。
+- `unsolved goals; don't know how to synthesize placeholder`（68 次）：用显式 have 拆分子目标并标明实数/自然数类型转换，避免大证明块中串联匿名 ?_ 与 <;> ring。
 - `type mismatch`（59 次）：对齐参数类型、强制转换与实例
 - `maximum recursion depth has been reached`（21 次）：用有理整数次幂替代嵌套 Real.rpow，拆分过长 simp/field_simp 链，必要时局部使用官方守卫白名单内的 set_option maxRecDepth 20000 in。
 - `unsolved goals`（10 次）：根据剩余目标调整策略

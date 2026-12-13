@@ -4,12 +4,20 @@
 
 把数学审计中可公开、可复现的成果变成下一次任务能直接使用的资产，核心用途有四项：
 
-1. **公共 Lean 定理库**：Lean **v4.36.0** 下的 `MethodLoop`，可直接 `import MethodLoop` 复用证明与定义。
+1. **公共 Lean 定理库**：Lean **v4.36.0** 下，本地用 `import MethodLoop` 复现证明；向官方提交时借鉴声明与证明骨架，并内联所需辅助引理。
 2. **Agent 方法与调试记忆外挂**：`methods/` 保存建模、证明、二审与报错修复经验；`skills/lean-audit-memory/` 可挂载或作为上下文读取，CLI 支持检索。
 3. **自然语言 ↔ Lean 4 配对语料库**：`corpus/` 使用 **equivalent / drifted / inconclusive** 三态标签，为下游语义审计门禁评测、未来 SFT/RL 后训练提供分层底座。**编译通过不等于语义忠实**，作者编写的种子也不是独立人类金标。
 4. **真实审计与消融实测账本**：保留真实论文审计、G0/G1/G2 六题实测和移植文档，供复现与向 RSI-Math 迁移。历史报告为 **106 篇**快照；当前公开清单为 **166 篇**，两个时间截面不可混算。
 
 对应的四层资产是 **Lean 内核层**（`lean/`）、**记忆层**（`methods/`、`knowledge/`、`skills/`）、**语料与回归层**（`corpus/`、`benchmarks/`）和 **证据层**（`audits/`、`experiments/`）。`method_loop/` 为各层提供检索、诊断和验收入口。
+
+## 官方审计包：一次提交，平台复核（2026-12-12）
+
+- **逐条覆盖整篇论文**：每条编号结论写成 `def claim_k : Prop := …`，或在 `skipped` 点名并说明具体原因。漏一条整包退回。全部跳过时用 `claims: []`，不交 Lean 文件。
+- **证明、证伪或登记未解**：同文件附 `prove_claim_k` 或 `refute_claim_k`，最多一个；未附证则用至少 15 个非空白字符的 `open` 说明卡点和已试反例，且未解数不超过命题总数的三分之一。版本由领取时记录，提交上报 `--model` / `--effort`，未解可用 `stuck` 登记；命题冻结后，原形式化者可补交 `prove` / `refute`。
+- **忠实于印刷版**：有限特例不能替代全称命题 `∀`。按 `as_printed` 保留漏项和错误常数，疑似笔误单独写进 `plain`。官方输入只导入 Mathlib，不得导入 `MethodLoop`、`MethodLoop.*` 或 `Mathlib2.*`。
+
+官方不再收人工 `review`、单独第二版或 `equiv`。CI 的 `desk-ai` 去注释盲审，只看 LaTeX 和纯 Lean，独立 readback 并核对八项 Checklist；随后盲写第二版，成立和证伪都须通过内核 `↔` 等价。平台另有异构双模型 `differ` 仲裁、按原文 Python 重算和 `misformal` 举报。本仓负责**生成侧事前防漂移、内联复用和 NL ↔ Lean 语义评测**；本地 `query --action review` 用于提交前自检与 `misformal` 巡检。
 
 ## 这个库里到底有什么内容？
 
@@ -18,7 +26,7 @@
 | 目录 | 内容与规模 | 适用人群 / 调用方式 |
 |---|---|---|
 | [lean/](lean/) | 5 个公共模块，37 个 theorem、13 个 def；锁定 v4.36.0 | `import MethodLoop`；[HarvestedLemmas](lean/MethodLoop/HarvestedLemmas.lean) 提供折叠、加性分解、尺度刚性和有限计数引理 |
-| [methods/](methods/) | 8 张证明方法卡、12 张建模卡、7 张语义二审卡、4 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent / 审核者：`query` 按任务、关键词与报错检索 |
+| [methods/](methods/) | 18 张证明方法卡、16 张建模卡、10 张语义二审卡（7 类）、9 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent：`query` 按任务、关键词与报错检索 |
 | [corpus/](corpus/) | 60 对：37 equivalent、21 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 读取 JSON，按家族切分；用 `corpus-check` 检查 37 条种子锚点及 23 条独立探针的编译与公理依赖 |
 | [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
 | [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
@@ -51,6 +59,7 @@ python -X utf8 -m method_loop corpus-stats
 python -X utf8 -m method_loop corpus-stats --format md
 python -X utf8 -m method_loop corpus-check
 python -X utf8 -m method_loop card-telemetry --format md
+python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean --no-compile
 python -X utf8 -m method_loop diag candidate.lean --expected-type "∀ n : Nat, n + 0 = n" --state-file diag-state.tmp
 python -X utf8 -m method_loop fail-synth --out-dir lean/.lake/rsi-drafts
 python -X utf8 -m method_loop ingest --submissions-dir ../lean_submissions
@@ -63,7 +72,9 @@ python -X utf8 -m method_loop sync --source-dir ../audit-workspace --offline
 
 `diag` 返回错误位置、待解目标和建议动作；`--no-compile` 只做文本预检。`fail-synth` 默认按 `audits/debug_layer_stats.json` 的聚合计数排列原创草稿，隐私扫描零命中后才写盘，仍需人工签字。
 
-`card-telemetry` 当前有 2/8 张证明卡已记账：`M-GRAPH-01` 17 次命中、16 次通过、1 次失败；`M-GRAPH-02` 15 次命中、15 次通过。两张卡共 32 次卡片命中；同一任务可使用多张卡，不能把命中数当作独立任务数。
+`package-check` 检查整包结构、提交文本守卫；去掉 `--no-compile` 后还检查每条命题和附带证明的类型及公理。仓库自带的是 Lean Core 工程；真编译官方包时，用 `--lean-dir` 指向已有 Mathlib 的 Lean v4.36.0 Lake 工程。全跳过时只传 `--meta`。本地通过后仍需对照原文核对编号覆盖与语义，等待官方复核。
+
+`card-telemetry` 当前有 2/18 张证明卡有命中记录：`M-GRAPH-01` 17 次命中、16 次通过、1 次失败；`M-GRAPH-02` 15 次命中、15 次通过。两张卡共 32 次卡片命中；同一任务可使用多张卡，不能把命中数当作独立任务数。
 
 **挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端技能目录，或直接引入其中的 `SKILL.md`。执行 CLI 时仍以本仓库为工作目录。
 

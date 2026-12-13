@@ -180,14 +180,14 @@
       "id": "M-CODE-01",
       "track": "track2_coding",
       "name": "二元码字逐位同步归纳与异或重量分解",
-      "bottleneck_pattern": "涉及两个等长码字（List Bool）的按位运算（xorVec）与汉明重量（hammingWeight / commonOnes）之间的精确恒等式或奇偶守恒。",
+      "bottleneck_pattern": "涉及两个等长码字（List Bool）的按位运算（xorVec）与汉明重量及共同为 1 的位数（hammingWeight、commonOnes）之间的精确恒等式或奇偶守恒。",
       "core_transformation": "对第一个列表 u 做结构归纳并同时对第二个列表 v 分情况（利用 u.length = v.length 消去 nil/cons 不匹配分支），在首字符 (a, b) 上做 4 种 Bool 穷举（cases a <;> cases b）并配合 omega 直接闭合线性整数恒等式。",
       "required_hypotheses": [
         "两码字长度相等（u.length = v.length）",
         "字母表为二元域 GF(2)（Bool，满足 1 + 1 = 0 的异或抵消律）"
       ],
       "failure_conditions": [
-        "推广到三元及以上有限域（q ≥ 3，如 ternaryAdd / ternaryWeight）时，偶汉明重量封闭性失效！反例：u = [1, 1], v = [1, 2] 均重 2，逐位模 3 和为 [2, 0] 重 1（奇数）。遇到非二元线性码的重量奇偶命题，务必先做小参数反例快筛。"
+        "推广到三元及以上有限域（q ≥ 3，如 ternaryAdd、ternaryWeight）时，偶汉明重量封闭性失效！反例：u = [1, 1], v = [1, 2] 均重 2，逐位模 3 和为 [2, 0] 重 1（奇数）。遇到非二元线性码的重量奇偶命题，务必先做小参数反例快筛。"
       ],
       "variant_directions": [
         "若需把奇偶守恒升级为精确重量公式（用于推导二元码内积与自正交性），把模 2 等式替换为精确计数恒等式：hammingWeight (xorVec u v) + 2 * commonOnes u v = hammingWeight u + hammingWeight v。"
@@ -230,7 +230,7 @@
       "id": "M-NT-01",
       "track": "track3_mathlib2_nt",
       "name": "递推求和闭式消去 + 有限模边界快筛（RSI-Math p3_thm1 同族）",
-      "bottleneck_pattern": "需要证明递归数列前缀和（如 sumFib / sumFibEven / sumFibOdd）的闭式恒等式，或判断某模 p 余数结论是否对所有素数成立。",
+      "bottleneck_pattern": "需要证明递归数列前缀和（如 sumFib、sumFibEven、sumFibOdd）的闭式恒等式，或判断某模 p 余数结论是否对所有素数成立。",
       "core_transformation": "对上标 n 做简单数学归纳，利用递归定义把新一项并入 fib 的相邻两项递推关系（fib (k+2) = fib (k+1) + fib k），消去求和号得到闭式后再取模；对于带模条件的全称命题，先用 Python 在 p ∈ {2, 3, 5, 7, 11, 13} 暴力验算，有反例直接用 Lean 的 decide 构造反例证伪。",
       "required_hypotheses": [
         "严格核对求和下标是 0-based（fib 0 = 0）还是 1-based（差 1 是最常见误报源）",
@@ -240,7 +240,7 @@
         "Fibonacci 模 p 性质在退化素数 p = 2, 3, 5 上常出现例外（如 fib_sum_mod5_counterexample：sumFib 4 % 5 = 2 ≠ 1，以及 RSI-Math arXiv:2504.09938 的 p > 5 前提）；忽略小素数边界会直接导致假全称命题。"
       ],
       "variant_directions": [
-        "对于奇偶下标分离求和（sumFibEven / sumFibOdd），同样按 n 归纳，展开 fib (2*n + 3) = fib (2*n + 2) + fib (2*n + 1) 即可一步闭合。"
+        "对于奇偶下标分离求和（sumFibEven、sumFibOdd），同样按 n 归纳，展开 fib (2*n + 3) = fib (2*n + 2) + fib (2*n + 1) 即可一步闭合。"
       ],
       "lean_theorems": [
         "MethodLoop.Track3Mathlib2Bridge.fib_sum_identity",
@@ -623,7 +623,7 @@
       "track": "track3_mathlib2_nt",
       "name": "CRT 局部密度平移与截断区间解数误差 ≤ 1",
       "bottleneck_pattern": "需要在模 W 的既约剩余类上计数，却要回到标准 Wx + 1 形式，并在任意截断整数区间上控制 [d,e] | Wx + b 的解数。",
-      "core_transformation": "用 CRT 把既约剩余类平移回标准仿射形式 Wx + b；当 [d,e] | Wx + b 且 gcd(W,[d,e]) = 1 时，任意半开整数区间上的解数等于 length / [d,e] 相差不超过 1（不互素时为 0），并显式处理实数端点的取整。",
+      "core_transformation": "用 CRT 把既约剩余类平移回标准仿射形式 Wx + b；当 [d,e] | Wx + b 且 gcd(W,[d,e]) = 1 时，任意半开整数区间上的解数与 length ÷ [d,e] 相差不超过 1（不互素时为 0），并显式处理实数端点的取整。",
       "required_hypotheses": [
         "gcd(W,[d,e]) = 1 的互素分支与 gcd(W,[d,e]) > 1 的非互素分支必须分开处理。",
         "区间取半开形式，端点 floor/ceil 的取整约定固定且一致。",
@@ -735,12 +735,7 @@
         "将欧拉积收敛模板泛化至任意 p^{-s} (s>1) 乘性权重",
         "用于图/数论混合证明中对无限索引集做单元素插入拆积"
       ],
-      "lean_theorems": [
-        "primeFactors_summable_log",
-        "primeFactors_multipliable",
-        "primeFactors_tprod_pos",
-        "specialGraph_tprod"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "tprod",
@@ -760,7 +755,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-6.7d-lemma-11.1",
-          "lean_theorem": "primeFactors_tprod (lemma 6.7(d)) & specialGraph_tprod (lemma 11.1)",
+          "lean_theorem": "primeFactors_tprod (lemma 6.7(d)) & specialGraph_tprod (lemma 11.1)；局部辅助引理：primeFactors_summable_log、primeFactors_multipliable、primeFactors_tprod_pos",
           "summary": "duffin-schaeffer-gcd-core: lemma 6.7(d) & lemma 11.1 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
@@ -791,16 +786,10 @@
         "删点阈值过高超过 1 - 1/k 时质量可能下降"
       ],
       "variant_directions": [
-        "用于 Ramsey / 极值图论中最小度清理、子图剥离与稠密子图提取",
+        "用于 Ramsey 理论与极值图论中的最小度清理、子图剥离与稠密子图提取",
         "将二部转置对合推广到对称关系图与超图"
       ],
-      "lean_theorems": [
-        "deletion_numeric",
-        "delete_low_left",
-        "transposeGraph",
-        "prove_claim_2",
-        "prove_claim_3"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "graph",
@@ -825,7 +814,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-10.1-lemma-8.5",
-          "lean_theorem": "deletion_numeric (lemma 10.1) & transposeGraph (lemma 8.5)",
+          "lean_theorem": "deletion_numeric (lemma 10.1) & transposeGraph (lemma 8.5)；同一产物中的局部声明：delete_low_left、prove_claim_2、prove_claim_3",
           "summary": "duffin-schaeffer-gcd-core: lemma 10.1 & lemma 8.5 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
@@ -858,11 +847,7 @@
       "variant_directions": [
         "用于图容器引理（graph container）、Ramsey 分块计数与概率集中后选块"
       ],
-      "lean_theorems": [
-        "partition_indicator_sum",
-        "partition_edgeMass",
-        "prove_claim_5"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "partition",
@@ -885,7 +870,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-11.2",
-          "lean_theorem": "partition_edgeMass (lemma 11.2)",
+          "lean_theorem": "partition_edgeMass (lemma 11.2)；同一产物中的局部声明：prove_claim_5",
           "summary": "duffin-schaeffer-gcd-core: lemma 11.2 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
@@ -904,7 +889,7 @@
       "id": "M-GRAPH-05",
       "track": "track1_graph",
       "name": "有理几何权替代分数次幂与不平衡切片尾和归约",
-      "bottleneck_pattern": "在图切片/计数尾和论证中，原文使用 2^{-|k-l|/20} 等分数次幂导致 Lean 展开 Real.rpow 触发深递归或类型不匹配。",
+      "bottleneck_pattern": "在图切片/计数尾和论证中，原文使用 2^{-(|k-l| ÷ 20)} 等分数次幂导致 Lean 展开 Real.rpow 触发深递归或类型不匹配。",
       "core_transformation": "在有限支集上用纯有理几何权 (31/32)^d 替代分数次幂，结合对称对合转置一次拿下双向引理，全程使用整数次幂与 norm_num 完成交叉估计。",
       "required_hypotheses": [
         "求和支集有限（如顶点最大值的自然数上界）",
@@ -914,14 +899,9 @@
         "若目标不等式常数紧贴临界值，放宽有理底数可能不足以闭合最终界"
       ],
       "variant_directions": [
-        "用于 Ramsey / 极值图论切片计数与概率尾和归约，消除不必要的小数次幂"
+        "用于 Ramsey 理论与极值图论中的切片计数和概率尾和归约，消除不必要的小数次幂"
       ],
-      "lean_theorems": [
-        "unbalanced_cross",
-        "unbalanced_transpose",
-        "prove_claim_6",
-        "prove_claim_7"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "unbalanced",
@@ -943,7 +923,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-11.3-lemma-11.4",
-          "lean_theorem": "unbalanced_cross & unbalanced_transpose (Lemma 11.3 & Lemma 11.4)",
+          "lean_theorem": "unbalanced_cross & unbalanced_transpose (Lemma 11.3 & Lemma 11.4)；同一产物中的局部声明：prove_claim_6、prove_claim_7",
           "summary": "duffin-schaeffer-1907.04593: Lemma 11.3 & Lemma 11.4 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
@@ -974,13 +954,7 @@
       "variant_directions": [
         "直接迁移至图容器引理（graph container）、独立集计数指纹编码与 Ramsey 伪随机图边数下界"
       ],
-      "lean_theorems": [
-        "prove_claim_8",
-        "prove_claim_9",
-        "prove_claim_13",
-        "prove_claim_17",
-        "prove_claim_18"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "smallSetEdges",
@@ -1004,7 +978,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-11.5-12.2-14.1",
-          "lean_theorem": "prove_claim_8/9/13/17/18 (Lemmas 11.5-11.6, 12.2, 14.1 & Props 8.1-8.2)",
+          "lean_theorem": "prove_claim_8、prove_claim_9、prove_claim_13、prove_claim_17、prove_claim_18 (Lemmas 11.5-11.6, 12.2, 14.1 & Props 8.1-8.2)",
           "summary": "duffin-schaeffer-1907.04593: Lemmas 11.5-11.6, 12.2, 14.1 & Props 8.1-8.2 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
@@ -1035,12 +1009,7 @@
       "variant_directions": [
         "用于大阈值概率界（如 n^{-m}、2^{40}）与巨常数不等式验证，避免 norm_num 展开超大幂"
       ],
-      "lean_theorems": [
-        "reciprocal_square_finite_tail",
-        "small_prime_power_budget",
-        "prove_claim_15",
-        "prove_claim_16"
-      ],
+      "lean_theorems": [],
       "lean_counterexamples": [],
       "keywords": [
         "reciprocal square",
@@ -1062,7 +1031,7 @@
       "proven_variants": [
         {
           "task_id": "duffin-schaeffer-gcd-core:lemma-13.2-prop-8.3",
-          "lean_theorem": "reciprocal_square_finite_tail & small_prime_power_budget (Lemma 13.2 & Prop 8.3)",
+          "lean_theorem": "reciprocal_square_finite_tail & small_prime_power_budget (Lemma 13.2 & Prop 8.3)；同一产物中的局部声明：prove_claim_15、prove_claim_16",
           "summary": "duffin-schaeffer-1907.04593: Lemma 13.2 & Prop 8.3 (Lean 4.36.0, standard axioms only)",
           "verified_at": "2026-12-13T00:00:00Z"
         }
