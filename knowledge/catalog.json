@@ -490,7 +490,7 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 18,
+      "count": 22,
       "file": "methods/library.json",
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },

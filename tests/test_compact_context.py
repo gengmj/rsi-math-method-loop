@@ -28,10 +28,11 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 18)
+        self.assertEqual(len(methods), 22)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
-                        "M-GRAPH-05", "M-GRAPH-06", "M-NT-07"):
+                        "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
+                        "M-CONV-01", "M-PROB-01", "M-PROB-02", "M-COMB-01"):
             self.assertIn(card_id, method_ids)
 
         errors = load("methods/error_fix_cards.json")
@@ -96,6 +97,20 @@ class CompactContextTest(unittest.TestCase):
         ):
             bundle = cc.build_context_bundle(query)
             self.assertIn(expected, bundle["selected_ids"]["methods"])
+
+    def test_v4_gated_bridge_precision_and_abstention(self):
+        prob = cc.build_context_bundle("gaussianReal mgf_id_gaussianReal tail bound")
+        self.assertEqual(prob["mode"], "v4_gated")
+        self.assertIn("M-PROB-01", prob["selected_ids"]["methods"])
+
+        conv = cc.build_context_bundle("ConvexOn simplex Real.log product")
+        self.assertEqual(conv["mode"], "v4_gated")
+        self.assertIn("M-CONV-01", conv["selected_ids"]["methods"])
+
+        noise = cc.build_context_bundle("zebra xylophone quokka narwhal")
+        self.assertEqual(noise["mode"], "v4_gated")
+        self.assertTrue(noise["abstained"])
+        self.assertTrue(all(not ids for ids in noise["selected_ids"].values()))
 
     def test_legacy_and_cli(self):
         bundle = cc.build_context_bundle("unmatchedxyz", legacy_v3=True)

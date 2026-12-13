@@ -162,6 +162,18 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-NT-07 · 有限倒数平方尾和裂项相消与巨幂预算指数对比**：用 1/n^2 ≤ 1/(n-1) - 1/n 配合 Finset.sum_Ico 裂项一步得到 1/(M-1) 上界；巨幂比较一律降到指数层用单调性 pow_le_pow_right₀ 证明，绝不展开巨数。
   前提：自然数下界 M ≥ 2；底数 ≥ 1 以便应用指数单调性
   失效边界：对一次倒数和 ∑ 1/p 不可直接套用倒数平方裂项，须改用显式素数估计或检查印刷版常数是否有反例
+- **M-CONV-01 · 单纯形凸函数和与对数凸乘积的端点极值化**：先由 ∑ x_j = 1 ∧ x_j ≥ 0 推出每个坐标 x_j ∈ [0, 1]，逐点对区间端点 0 与 1 应用 ConvexOn.2 得到 f(x_j) ≤ (1 - x_j) f(0) + x_j f(1)，再求和化简；对数凸乘积则先取 Real.log 归约到凸和再用 Real.log_le_log_iff 回推。
+  前提：k ≥ 1 且坐标非负、总和为 1；f 在闭区间 [0, 1] 上凸（或 F > 0 且 log ∘ F 在 [0, 1] 上凸）
+  失效边界：若允许 F(t) ≤ 0 则 Real.log 退化为默认值 0 导致对数归约失效；若 k = 0 则空和为 0 而 (k-1)f(0)+f(1) 出现自然数/实数边界错位
+- **M-PROB-01 · 高斯测度指数仿射矩母函数与尾概率 Chernoff 归约**：直接调用 Mathlib 的 ProbabilityTheory.mgf_id_gaussianReal 与 integrable_exp_mul_gaussianReal 完成指数仿射积分闭式计算，再用 measure_ge_le_exp_mul_mgf 在最优参数 t = a/v 处一步导出高斯尾概率上界 exp(-a^2/(2v))。
+  前提：方差参数 v : NNReal 严格为正（0 < v）；尾阈值 a ≥ 0 以保证 Chernoff 乘子 t = a/v ≥ 0
+  失效边界：当 v = 0 时 gaussianReal 退化为 Dirac 测度，a/v 出现除零默认值；未提供 integrable_exp_mul_gaussianReal 时无法应用 Chernoff 界
+- **M-PROB-02 · 有限支撑 KL 散度非负性与自适应随机核对数矩可加复合**：KL 非负性用 Real.log_le_sub_one_of_pos 对比值 Q(r)/P(r) 逐点放缩并求和消元；自适应多步协议以递归概率核绑定（bind）表示，对深度做归纳并用条件期望与逐层一致对数矩上界将总对数矩拆为各层之和。
+  前提：输出空间有限且两分布具共同严格正支撑（避免 0/0 与 log 0）；每步条件核均满足同一对数矩上界且输出可测
+  失效边界：若允许 Q(r) = 0 而 P(r) > 0，则实数除法与 Real.log 0 = 0 会产生默认值漂移；缺少共同正支撑前提时不可直接用 Real.log_div
+- **M-COMB-01 · 有限等价类商映射双射与 Stirling 第二类数多项式递推**：通过等价类商映射（pullback / comap）建立粗细划分间的块基数双射，并用 Mathlib 的 Nat.stirlingSecond 递推 S(m+1, j+1) = (j+1)S(m, j+1) + S(m, j) 配合 Finset.sum_range_succ 做多项式移位合并。
+  前提：底集为非空有限类型（Fintype）；边界项 j = 0 与 j > m 的 Stirling 零值需单独对齐
+  失效边界：自然数下标 j - 1 在 j = 0 时截断为 0，必须先剥离 j = 0 边界项再套递推
 
 ## Lean 4.36：从诊断找修复卡
 
