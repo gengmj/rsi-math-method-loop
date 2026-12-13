@@ -42,6 +42,9 @@ OFFICIAL_RULES = (
     "或在 `skipped` 点名 `label` 并写具体理由；漏一条退回整包。",
     "2. 每条附 `prove_claim_k` 或 `refute_claim_k`；无证者写 ≥15 字符 `open` 且不超过三分之一；遵守 `as_printed`。",
     "3. 源码 UTF-8 无 BOM，只从 Mathlib 导入，禁止 `import MethodLoop` 与 `Mathlib2`、`sorry`、`native_decide` 等；提交前跑 `package-check`。",
+    "4. 反例快筛优先：遇带显式常数或指数的不等式（如 Hoeffding–Azuma、浓度界、边界参数），"
+    "先代 `k=1` 或最小合法参数心算检验；若印刷版不成立且无 `junk_values`，"
+    "优先写出简洁的 `theorem refute_claim_k : ¬ claim_k`。",
 )
 
 
@@ -101,6 +104,10 @@ def _method_bonus(domain):
     return bonus
 
 
+def _error_bonus(card: dict) -> int:
+    return min(int(card.get("hit_count") or 0), 80) // 20
+
+
 def _select_methods(cards, query_tokens, domain):
     ranked = _rank(cards, query_tokens, METHOD_FIELDS, _method_bonus(domain))
     positive = [card for score, card in ranked if score > 0][:4]
@@ -117,8 +124,8 @@ def _select_methods(cards, query_tokens, domain):
     return chosen
 
 
-def _select_top(cards, query_tokens, fields, limit):
-    return [card for _, card in _rank(cards, query_tokens, fields)][:limit]
+def _select_top(cards, query_tokens, fields, limit, bonus=None):
+    return [card for _, card in _rank(cards, query_tokens, fields, bonus)][:limit]
 
 
 def _render_method(card: dict) -> str:
@@ -216,7 +223,7 @@ def build_context(query: str, domain: str | None = None, max_bytes: int = 5000,
 
     selected_methods = _select_methods(methods, query_tokens, domain)
     selected_review = _select_top(review_cards, query_tokens, RF_FIELDS, 4)
-    selected_errors = _select_top(error_cards, query_tokens, EF_FIELDS, 3)
+    selected_errors = _select_top(error_cards, query_tokens, EF_FIELDS, 3, _error_bonus)
     harvested = _harvest_lemmas(harvested_json, query_tokens)
 
     header = "# 轻量方法上下文"

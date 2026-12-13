@@ -39,7 +39,7 @@
     "id": "EF-HISTORY-TYPE-MISMATCH",
     "category": "type_coercion",
     "error_signature": "type mismatch",
-    "hit_count": 8,
+    "hit_count": 59,
     "fix_pattern": "对齐参数类型、强制转换与实例",
     "keywords": [
       "type_coercion",
@@ -90,6 +90,38 @@
       "#check"
     ],
     "hit_count": 1,
+    "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "EF-MAX-REC-DEPTH",
+    "category": "tactic_failure",
+    "error_signature": "maximum recursion depth has been reached",
+    "fix_pattern": "用有理整数次幂替代嵌套 Real.rpow，拆分过长 simp/field_simp 链，必要时局部使用官方守卫白名单内的 set_option maxRecDepth 20000 in。",
+    "keywords": [
+      "maximum recursion depth",
+      "maxRecDepth",
+      "Real.rpow",
+      "deep recursion",
+      "tactic_failure",
+      "simp chain"
+    ],
+    "hit_count": 21,
+    "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "EF-UNSOLVED-GOALS-PLACEHOLDER",
+    "category": "tactic_failure",
+    "error_signature": "unsolved goals / don't know how to synthesize placeholder",
+    "fix_pattern": "用显式 have 拆分子目标并标明实数/自然数类型转换，避免大证明块中串联匿名 ?_ 与 <;> ring。",
+    "keywords": [
+      "unsolved goals",
+      "placeholder",
+      "synthesize placeholder",
+      "have",
+      "type coercion",
+      "tactic_failure"
+    ],
+    "hit_count": 68,
     "verified_at": "2026-12-13T00:00:00Z"
   }
 ]

@@ -166,5 +166,30 @@
     ],
     "evidence_count": 1,
     "verified_at": "2026-12-13T00:00:00Z"
+  },
+  {
+    "id": "RF-OMITTED-NONTRIVIAL-HYPOTHESIS",
+    "category": "junk_values",
+    "title": "漏写非平凡前提或印刷常数笔误",
+    "symptom_pattern": "命题漏掉正分母/非零等前提使 0/0=0 等退化情形意外成立，或印刷版显式常数/指数本身写错",
+    "rule": "先区分两类缺口：漏写正分母等退化前提时在 plain 标注缺口；印刷版显式常数或指数写错时用最小参数构造无除零反例",
+    "anti_pattern": "把退化默认值 0/0=0 当作命题真值，或为迎合印刷版错误常数而偷偷加强前提",
+    "fix_strategy": "漏写前提在 plain 说明；确属印刷笔误则取 k=1 或最小合法参数构造反例，直接写 theorem refute_claim_k : ¬ claim_k（如 Hoeffding-Azuma 系数错位）",
+    "keywords": [
+      "junk_values",
+      "denominator",
+      "positive",
+      "zero division",
+      "Hoeffding",
+      "Azuma",
+      "exponent",
+      "constant",
+      "refute_claim_k",
+      "漏写",
+      "正分母",
+      "反例"
+    ],
+    "evidence_count": 2,
+    "verified_at": "2026-12-13T00:00:00Z"
   }
 ]
