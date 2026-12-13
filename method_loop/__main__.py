@@ -5,8 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from . import debug_trainer, registry, sync_and_push
-from .memory_exporter import ROOT, export_agent_skill
+from . import registry
+from .registry import REPO_ROOT as ROOT
 
 
 class _JsonArgumentParser(argparse.ArgumentParser):
@@ -16,6 +16,7 @@ class _JsonArgumentParser(argparse.ArgumentParser):
 
 
 def query(action, text, error):
+    from . import debug_trainer
     ctx = debug_trainer.retrieve_debug_context(action, text, compiler_errors=error)
     theorems = registry.retrieve_dual_entry(" ".join((text, error)).strip())["theorems"]
     fields = {
@@ -61,6 +62,7 @@ def main(argv=None):
     sub.add_parser("verify")
     sub.add_parser("export-skill")
     sub.add_parser("corpus-check")
+    sub.add_parser("confidence-eval").add_argument("--format", choices=("json", "md"), default="json")
     sub.add_parser("corpus-stats").add_argument("--format", choices=("json", "md"), default="json")
     diag = sub.add_parser("diag", help="Check a Lean candidate and report deterministic diagnostics")
     diag.add_argument("lean_file", type=Path)
@@ -88,6 +90,11 @@ def main(argv=None):
     if args.cmd == "query":
         result = query(args.action, args.query, args.error)
         print(json.dumps(result, ensure_ascii=False) if args.format == "json" else markdown(result))
+    elif args.cmd == "confidence-eval":
+        from .confidence_tier import corpus_markdown, evaluate_corpus_tiers
+        result = evaluate_corpus_tiers()
+        print(corpus_markdown(result) if args.format == "md" else json.dumps(result, indent=2))
+        return int(not result["stop_loss_passed"])
     elif args.cmd in ("corpus-check", "corpus-stats"):
         from .corpus_builder import markdown_summary, summarize_corpus, validate_corpus
         if args.cmd == "corpus-check":
@@ -142,10 +149,13 @@ def main(argv=None):
     elif args.cmd == "verify":
         return subprocess.call([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT)
     elif args.cmd == "sync":
+        from . import sync_and_push
         return sync_and_push.main(["--source-dir", args.source_dir] +
                                   [f for f, on in (("--offline", args.offline), ("--push", args.push)) if on])
     else:
+        from .memory_exporter import export_agent_skill
         if args.cmd == "ingest":
+            from . import debug_trainer
             debug_trainer.train_debug_layer(args.submissions_dir)
         export_agent_skill()
         print("已刷新 knowledge/catalog.json 与 skills/lean-audit-memory/SKILL.md")
