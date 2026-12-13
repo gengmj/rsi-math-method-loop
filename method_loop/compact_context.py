@@ -42,8 +42,8 @@ OFFICIAL_RULES = (
     "或在 `skipped` 点名 `label` 并写具体理由；漏一条退回整包。",
     "2. 每条附 `prove_claim_k` 或 `refute_claim_k`；无证者写 ≥15 字符 `open` 且不超过三分之一；遵守 `as_printed`。",
     "3. 源码 UTF-8 无 BOM，只从 Mathlib 导入，禁止 `import MethodLoop` 与 `Mathlib2`、`sorry`、`native_decide` 等；提交前跑 `package-check`。",
-    "4. 反例快筛优先：遇带显式常数或指数的不等式（如 Hoeffding–Azuma、浓度界、边界参数），"
-    "先代 `k=1` 或最小合法参数心算检验；若印刷版不成立且无 `junk_values`，"
+    "4. 反例快筛优先：遇带显式常数、指数或边界参数的不等式命题，"
+    "先代最小合法参数检验是否存在无默认值反例；若印刷版不成立且无 `junk_values`，"
     "优先写出简洁的 `theorem refute_claim_k : ¬ claim_k`。",
 )
 
@@ -148,7 +148,7 @@ def _render_ef(card: dict) -> str:
             f"{_clip(card.get('fix_pattern', ''), 56)}")
 
 
-def _harvest_lemmas(path, query_tokens):
+def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
     if not path:
         return []
     try:
@@ -168,13 +168,15 @@ def _harvest_lemmas(path, query_tokens):
     for entry in data:
         if not isinstance(entry, dict):
             continue
+        if certified_only and entry.get("standalone_certified") is not True:
+            continue
         text = " ".join(str(v) for v in entry.values() if isinstance(v, str))
         ranked.append((len(query_tokens & _tokens(text)), entry))
     ranked.sort(key=lambda pair: -pair[0])
-    return [entry for score, entry in ranked if score > 0][:3]
+    return [entry for score, entry in ranked if score >= min_score][:3]
 
 
-def _render_lemma(entry: dict) -> str:
+def _render_lemma_legacy(entry: dict) -> str:
     name = entry.get("full_name") or entry.get("name") or entry.get("id") or "lemma"
     signature = entry.get("signature") or entry.get("statement") or entry.get("lean") or ""
     idea = (entry.get("summary") or entry.get("idea") or entry.get("description")
@@ -187,63 +189,131 @@ def _render_lemma(entry: dict) -> str:
     return head
 
 
-def _compose(header: str, blocks) -> str:
-    body = "\n\n".join(block for _, block in blocks)
-    return header + "\n\n" + body if body else header
+GENERIC_STOP_TOKENS = frozenset({
+    "graph", "edge", "edges", "bound", "bounds", "measure", "finite", "card",
+    "set", "sum", "theorem", "lemma", "proposition", "proof", "real", "nat",
+    "number", "function", "inequality", "图", "图论", "边", "界", "集", "和",
+    "定理", "引理", "证明", "函数", "不等式",
+    # Broad probability labels do not identify a reusable proof mechanism.
+    "martingale", "concentration",
+})
 
 
-def _fit(header: str, blocks, max_bytes: int) -> str:
+def _gated(cards, tokens, fields, limit, threshold, bonus=None):
+    # Admission uses relevance alone; bonuses only order admitted candidates.
+    admitted = [c for c in cards
+                if len(tokens & (_tokens(_text_of(c, fields)) - GENERIC_STOP_TOKENS))
+                >= threshold]
+    return _select_top(admitted, tokens, fields, limit, bonus)
+
+
+def _render_lemma(entry, mode):
+    name = entry.get("name") or entry.get("id") or "lemma"
+    summary = entry.get("statement_nl", "")
+    head = f"- `{name}` — {summary}"
+    code = entry.get("code", "")
+    if mode == "full_code" and code:
+        return head + "\n```lean\n" + code.rstrip() + "\n```"
+    if mode == "signature":
+        # Anchored declarations avoid imports and namespace preambles. Match the
+        # declaration assignment, not a default parameter's nested assignment.
+        match = re.search(r"(?m)^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma|def)\s+", code)
+        signature = ""
+        if match:
+            declaration = code[match.start():].strip()
+            depth = 0
+            for token in re.finditer(r"[({\[]|[)}\]]|:=", declaration):
+                value = token.group()
+                if value in ("(", "{", "["):
+                    depth += 1
+                elif value in (")", "}", "]"):
+                    depth -= 1
+                elif depth == 0:
+                    signature = declaration[:token.start()].rstrip()
+                    break
+            else:
+                signature = declaration
+        if signature:
+            head += "\n```lean\n" + signature + "\n```"
+        if entry.get("method_hint"):
+            head += "\n" + entry["method_hint"]
+    return head
+
+
+def _compose(header, blocks):
+    return "\n\n".join(part for part in [header, *(b[1] for b in blocks)] if part)
+
+
+def _fit(header, blocks, max_bytes, *, return_blocks=False):
+    """Drop whole entries, including signatures and code, under one total cap."""
     blocks = list(blocks)
-    while len(_compose(header, blocks).encode("utf-8")) > max_bytes:
-        # 先移除优先级最低的可选块（维护插入顺序的稳定选择）。
-        droppable = [(priority, idx) for idx, (priority, _) in enumerate(blocks) if priority < 100]
-        if not droppable:
-            break
-        _, idx = min(droppable, key=lambda item: (item[0], -item[1]))
+    while blocks and len(_compose(header, blocks).encode("utf-8")) > max_bytes:
+        idx = min(range(len(blocks)), key=lambda i: (blocks[i][0], -i))
         blocks.pop(idx)
     text = _compose(header, blocks)
-    encoded = text.encode("utf-8")
-    if len(encoded) <= max_bytes:
-        return text
-    encoded = encoded[:max_bytes]
-    while encoded:
-        try:
-            return encoded.decode("utf-8")
-        except UnicodeDecodeError:
-            encoded = encoded[:-1]
-    return ""
+    if len(text.encode("utf-8")) > max_bytes:
+        # Only the fixed, non-code protocol may be shortened for tiny budgets.
+        text = header.encode("utf-8")[:max_bytes].decode("utf-8", errors="ignore")
+    return (text, blocks) if return_blocks else text
+
+
+def build_context_bundle(query: str, domain: str | None = None, max_bytes: int = 5000,
+                         harvested_json: str | None = None, *, legacy_v3=False,
+                         abstain_low_confidence=True, min_method_score=2,
+                         min_review_score=2, min_error_score=2, min_lemma_score=2,
+                         certified_only=True, lemma_mode="signature",
+                         include_protocol=True) -> dict:
+    if max_bytes < 0:
+        raise ValueError("max_bytes must be nonnegative")
+    if lemma_mode not in {"name_only", "signature", "full_code"}:
+        raise ValueError("invalid lemma_mode")
+    thresholds = dict(methods=min_method_score, review=min_review_score,
+                      errors=min_error_score, lemmas=min_lemma_score)
+    if any(v < 0 for v in thresholds.values()):
+        raise ValueError("thresholds must be nonnegative")
+    tokens = _tokens(query)
+    methods = _load("methods/library.json")["methods"]
+    reviews = _load("methods/review_fidelity_cards.json")
+    errors = _load("methods/error_fix_cards.json")
+    if legacy_v3:
+        selected = dict(methods=_select_methods(methods, tokens, domain),
+                        review=_select_top(reviews, tokens, RF_FIELDS, 4),
+                        errors=_select_top(errors, tokens, EF_FIELDS, 3, _error_bonus),
+                        lemmas=_harvest_lemmas(harvested_json, tokens))
+    else:
+        tokens -= GENERIC_STOP_TOKENS
+        def threshold(key):
+            return thresholds[key] if abstain_low_confidence else 0
+        methods = [c for c in methods if c.get("telemetry", {}).get("status") != "deprecated"]
+        selected = dict(
+            methods=_gated(methods, tokens, METHOD_FIELDS, 4, threshold("methods"), _method_bonus(domain)),
+            review=_gated(reviews, tokens, RF_FIELDS, 4, threshold("review")),
+            errors=_gated(errors, tokens, EF_FIELDS, 3, threshold("errors"), _error_bonus),
+            lemmas=_harvest_lemmas(harvested_json, tokens, certified_only=certified_only,
+                                   min_score=threshold("lemmas")))
+    renderers = dict(methods=_render_method, review=_render_rf, errors=_render_ef,
+                     lemmas=_render_lemma_legacy if legacy_v3 else lambda e: _render_lemma(e, lemma_mode))
+    titles = dict(methods="方法卡", review="语义漂移防线", errors="Lean 调试层修复", lemmas="外部引理")
+    priorities = dict(methods=30, review=40, errors=50, lemmas=20)
+    blocks = []
+    for source, entries in selected.items():
+        for entry in entries:
+            identifier = entry.get("id") if source != "lemmas" else entry.get("name", entry.get("id", "lemma"))
+            blocks.append((priorities[source], "## " + titles[source] + "\n" + renderers[source](entry), source, identifier))
+    protocol = "\n".join(OFFICIAL_RULES) if include_protocol else ""
+    text, kept = _fit(protocol, blocks, max_bytes, return_blocks=True)
+    ids = {key: [] for key in selected}
+    dropped = {key: [] for key in selected}
+    for block in blocks:
+        (ids if block in kept else dropped)[block[2]].append(block[3])
+    return dict(text=text, bytes_utf8=len(text.encode("utf-8")),
+                abstained=not any(ids.values()), mode="legacy_v3" if legacy_v3 else "v4_gated",
+                selected_ids=ids, thresholds=thresholds, dropped_for_budget=dropped)
 
 
 def build_context(query: str, domain: str | None = None, max_bytes: int = 5000,
-                  harvested_json: str | None = None) -> str:
-    query_tokens = _tokens(query)
-    methods = _load("methods/library.json")["methods"]
-    review_cards = _load("methods/review_fidelity_cards.json")
-    error_cards = _load("methods/error_fix_cards.json")
-
-    selected_methods = _select_methods(methods, query_tokens, domain)
-    selected_review = _select_top(review_cards, query_tokens, RF_FIELDS, 4)
-    selected_errors = _select_top(error_cards, query_tokens, EF_FIELDS, 3, _error_bonus)
-    harvested = _harvest_lemmas(harvested_json, query_tokens)
-
-    header = "# 轻量方法上下文"
-    blocks = []
-    if selected_methods:
-        block = "## 方法卡（Top %d）\n" % len(selected_methods) + "\n\n".join(
-            _render_method(card) for card in selected_methods)
-        blocks.append((30, block))
-    if selected_review:
-        block = "## 语义漂移防线（Top 4）\n" + "\n".join(_render_rf(card) for card in selected_review)
-        blocks.append((40, block))
-    if selected_errors:
-        block = "## Lean 调试层修复（Top 3）\n" + "\n".join(_render_ef(card) for card in selected_errors)
-        blocks.append((50, block))
-    if harvested:
-        block = "## 外部引理（Top %d）\n" % len(harvested) + "\n".join(
-            _render_lemma(entry) for entry in harvested)
-        blocks.append((20, block))
-    blocks.append((100, "\n".join(OFFICIAL_RULES)))
-    return _fit(header, blocks, max_bytes)
+                  harvested_json: str | None = None, **kwargs) -> str:
+    return build_context_bundle(query, domain, max_bytes, harvested_json, **kwargs)["text"]
 
 
 def main(argv=None) -> int:
@@ -252,10 +322,18 @@ def main(argv=None) -> int:
     parser.add_argument("--domain", choices=sorted(DOMAIN_TRACKS), default=None)
     parser.add_argument("--max-bytes", type=int, default=5000)
     parser.add_argument("--harvested-json", default=None)
-    args = parser.parse_args(argv)
-    text = build_context(args.query, domain=args.domain, max_bytes=args.max_bytes,
-                         harvested_json=args.harvested_json)
-    sys.stdout.write(text + "\n")
+    parser.add_argument("--legacy-v3", action="store_true")
+    parser.add_argument("--no-abstain", dest="abstain_low_confidence", action="store_false")
+    parser.add_argument("--include-uncertified", dest="certified_only", action="store_false")
+    parser.add_argument("--lemma-mode", choices=["name_only", "signature", "full_code"], default="signature")
+    parser.add_argument("--no-protocol", dest="include_protocol", action="store_false")
+    for source in ("method", "review", "error", "lemma"):
+        parser.add_argument(f"--min-{source}-score", type=int, default=2)
+    parser.add_argument("--json", dest="as_json", action="store_true")
+    args = vars(parser.parse_args(argv))
+    as_json = args.pop("as_json")
+    bundle = build_context_bundle(**args)
+    sys.stdout.write((json.dumps(bundle, ensure_ascii=False) if as_json else bundle["text"]) + "\n")
     return 0
 
 

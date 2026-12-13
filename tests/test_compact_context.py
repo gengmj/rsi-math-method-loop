@@ -2,6 +2,10 @@
 
 import json
 import unittest
+import tempfile
+import io
+from contextlib import redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -47,14 +51,6 @@ class CompactContextTest(unittest.TestCase):
                         "RF-OMITTED-NONTRIVIAL-HYPOTHESIS"):
             self.assertIn(card_id, review_ids)
 
-    def test_graph_query_hits_graph_and_drift(self):
-        out = cc.build_context(
-            "Ramsey r(4,t) Hermitian unital graph container Hoeffding-Azuma"
-        )
-        self.assertTrue("M-GRAPH-03" in out or "M-GRAPH-04" in out)
-        self.assertIn("RF-ASYMPTOTIC-QUANTIFIERS", out)
-        self.assertLessEqual(len(out.encode("utf-8")), 5000)
-
     def test_nt_query_hits_tprod(self):
         out = cc.build_context("Duffin-Schaeffer tprod Euler product GCD graph")
         self.assertIn("M-NT-06", out)
@@ -82,6 +78,84 @@ class CompactContextTest(unittest.TestCase):
         )
         self.assertIn("RF-OMITTED-NONTRIVIAL-HYPOTHESIS", review)
         self.assertLessEqual(len(review.encode("utf-8")), 5000)
+
+    def test_no_match_and_protocol(self):
+        for query in ("graph bound measure finite", "martingale concentration inequality"):
+            for domain in (None, "graph", "nt"):
+                bundle = cc.build_context_bundle(query, domain=domain)
+                self.assertEqual(bundle["mode"], "v4_gated")
+                self.assertTrue(bundle["abstained"])
+                self.assertTrue(all(not ids for ids in bundle["selected_ids"].values()))
+                self.assertEqual(bundle["text"], "\n".join(cc.OFFICIAL_RULES))
+                self.assertEqual(cc.build_context(query, include_protocol=False), "")
+
+    def test_strong_matches(self):
+        for query, expected in (
+            ("tprod Euler product Multipliable Real.log", "M-NT-06"),
+            ("partition_indicator_sum Finset.exists_le_of_sum_le pigeonhole", "M-GRAPH-04"),
+        ):
+            bundle = cc.build_context_bundle(query)
+            self.assertIn(expected, bundle["selected_ids"]["methods"])
+
+    def test_legacy_and_cli(self):
+        bundle = cc.build_context_bundle("unmatchedxyz", legacy_v3=True)
+        self.assertEqual(bundle["mode"], "legacy_v3")
+        self.assertEqual(len(bundle["selected_ids"]["methods"]), 3)
+        self.assertEqual(len(bundle["selected_ids"]["review"]), 4)
+        self.assertEqual(len(bundle["selected_ids"]["errors"]), 3)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            cc.main(["--query", "unmatchedxyz", "--legacy-v3", "--json"])
+        self.assertEqual(json.loads(out.getvalue()), bundle)
+        self.assertFalse(cc.build_context_bundle("unmatchedxyz", abstain_low_confidence=False)["abstained"])
+
+    def test_gate_precedes_bonuses_and_deprecation(self):
+        method = {"id": "test", "keywords": ["specific"], "track": "track1_graph"}
+        error = {"id": "error", "keywords": ["specific"], "hit_count": 999}
+        def bank(path):
+            return {"methods": [method]} if path.endswith("library.json") else ([error] if "error_fix" in path else [])
+        with patch.object(cc, "_load", side_effect=bank):
+            self.assertTrue(cc.build_context_bundle("specific", domain="graph")["abstained"])
+            method["keywords"].append("distinctive")
+            method["telemetry"] = {"status": "deprecated"}
+            self.assertTrue(cc.build_context_bundle("specific distinctive", domain="graph")["abstained"])
+
+    def test_harvest_contract_and_atomic_budget(self):
+        signature = "theorem distinctive_certified (n : Nat) (h : n = n) :\n    n = n"
+        code = "import Mathlib\n\n" + signature + " := by\n  exact h"
+        entries = [dict(name="distinctive_certified", domain="testing", statement_nl="distinctive certified fact",
+                        method_hint="use equality", code=code, standalone_certified=True),
+                   dict(name="uncertified", statement_nl="distinctive certified fact", code=code, standalone_certified=False),
+                   dict(name="missing", statement_nl="distinctive certified fact", code=code)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lemmas.json"
+            path.write_text(json.dumps({"lemmas": entries}), encoding="utf-8")
+            options = dict(harvested_json=str(path), include_protocol=False)
+            bundle = cc.build_context_bundle("distinctive certified", **options)
+            self.assertEqual(bundle["selected_ids"]["lemmas"], ["distinctive_certified"])
+            self.assertIn(signature + "\n```", bundle["text"])
+            self.assertNotIn("exact h", bundle["text"])
+            self.assertIn("use equality", bundle["text"])
+            full = cc.build_context_bundle("distinctive certified", lemma_mode="full_code", **options)
+            self.assertIn("```lean\n" + code + "\n```", full["text"])
+            for cap in (0, 1, 40, full["bytes_utf8"] - 1, full["bytes_utf8"]):
+                small = cc.build_context_bundle("distinctive certified", lemma_mode="full_code", max_bytes=cap, **options)
+                self.assertLessEqual(small["bytes_utf8"], cap)
+                self.assertEqual(small["bytes_utf8"], len(small["text"].encode("utf-8")))
+                self.assertIn(small["text"], ("", full["text"]))
+                if not small["text"]:
+                    self.assertEqual(small["dropped_for_budget"]["lemmas"], ["distinctive_certified"])
+            names = cc.build_context_bundle("distinctive certified", lemma_mode="name_only", **options)
+            self.assertNotIn("```", names["text"])
+            self.assertIn("distinctive certified fact", names["text"])
+            all_entries = cc.build_context_bundle("distinctive certified", certified_only=False, **options)
+            self.assertEqual(len(all_entries["selected_ids"]["lemmas"]), 3)
+            path.write_text(json.dumps(entries[2:]), encoding="utf-8")
+            self.assertTrue(cc.build_context_bundle("distinctive certified", **options)["abstained"])
+            self.assertFalse(cc.build_context_bundle("distinctive certified", certified_only=False, **options)["abstained"])
+
+    def test_protocol_no_evaluation_name(self):
+        self.assertNotIn("Hoeffding", "\n".join(cc.OFFICIAL_RULES))
 
     def test_hard_byte_cap(self):
         out = cc.build_context("graph container partition pigeonhole", max_bytes=1200)
