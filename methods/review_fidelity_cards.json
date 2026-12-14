@@ -229,5 +229,75 @@
     ],
     "evidence_count": 0,
     "verified_at": "2026-12-13T13:46:09Z"
+  },
+  {
+    "id": "RF-NAT-EXP-TRUNC",
+    "category": "junk_values",
+    "title": "自然数减法指数截断导致负幂边界失真",
+    "symptom_pattern": "原文公式含 x^(k - 1)，k = 0 时应为 x^(-1)；若把 k 设为自然数并写 x ^ (k - 1)，Lean 会把指数截断为 0，得到 x^0 = 1。",
+    "rule": "含减法的指数须逐个检查最小合法指标，区分自然数幂与整数幂；负指数情形按原文的定义域检查底数非零。",
+    "anti_pattern": "仅对 k ≥ 1 化简公式，便默认自然数指数与原文对全部 k 的公式一致；或先做自然数减法再强制转换为整数。",
+    "fix_strategy": "将指数写为 ((k : ℤ) - 1)，用整数幂 zpow 表示 x ^ ((k : ℤ) - 1)；在 k = 0 处核对其为 x⁻¹，并按原文补齐 x ≠ 0 的必要前提。保留原量词域，分别处理边界与正指标。",
+    "keywords": [
+      "自然数减法",
+      "指数截断",
+      "负幂边界",
+      "natural exponent",
+      "truncated subtraction",
+      "integer power",
+      "negative exponent",
+      "zpow",
+      "Int",
+      "Nat.sub"
+    ],
+    "evidence_count": 0,
+    "verified_at": "2026-12-14T04:36:47.659545Z"
+  },
+  {
+    "id": "RF-HIDDEN-LOG-ZERO",
+    "category": "junk_values",
+    "title": "开区间内部隐藏的对数零点分母陷阱",
+    "symptom_pattern": "参数 τ 位于 (0, 1) 仍不能保证 log((1 - τ) / τ) 非零；它在内点 τ = 1/2 处等于 log 1 = 0。若该因子出现在分母，Lean 的 x / 0 = 0 会静默坍缩该项并改变命题强度。",
+    "rule": "逐一检查完整参数域内每个分母因子的零点，包含开区间内部；正参数、正对数自变量与非零对数是三个不同条件。",
+    "anti_pattern": "看到 0 < τ < 1 就直接使用 field_simp 或分母非零假设，忽略 log 1 = 0 的内点奇点。",
+    "fix_strategy": "解出每个分母因子的全部内点零点。对 log((1 - τ) / τ) 先核对自变量合法，再显式处理 τ = 1/2；按原文区分排除奇点、分情况定义或补充连续延拓，不能把 Lean 的除零默认值当作原公式的值。",
+    "keywords": [
+      "对数分母",
+      "内点零点",
+      "除零",
+      "奇点",
+      "logarithm denominator",
+      "interior singularity",
+      "hidden zero",
+      "division zero",
+      "Real.log",
+      "Real.log_one",
+      "div_zero"
+    ],
+    "evidence_count": 0,
+    "verified_at": "2026-12-14T04:36:47.659558Z"
+  },
+  {
+    "id": "RF-COMPETITOR-CONSTRAINT",
+    "category": "quantifier_mismatch",
+    "title": "把目标对象的规范化前提误加到所有竞争者可行域",
+    "symptom_pattern": "极小化或唯一性命题仅对目标对象 f 规定均值、归一化或代表元约定，Lean 声明却将同一条件附加到全部竞争者 g，缩小了待比较的可行集合。",
+    "rule": "分别对齐目标对象 f 的假设与竞争者 g 的可行约束；目标对象的规范化约定不会自动成为所有竞争者的资格条件。",
+    "anti_pattern": "把目标对象 f 的前提列表整体复制进 ∀ g 的绑定条件，随后只在被缩窄的可行域中证明极小化或唯一性。",
+    "fix_strategy": "先写出原始竞争者集合，再逐项对应测量约束、目标函数及量词。只有原文同样限制 g，或已有保持可行性与目标值的等价变换时，才能对竞争者施加规范化；否则移除该条件并在完整可行域中证明。",
+    "keywords": [
+      "竞争者",
+      "可行域",
+      "规范化",
+      "量词错位",
+      "competitor constraint",
+      "feasible domain",
+      "normalization",
+      "minimization",
+      "uniqueness",
+      "quantifier mismatch"
+    ],
+    "evidence_count": 0,
+    "verified_at": "2026-12-14T04:36:47.659560Z"
   }
 ]

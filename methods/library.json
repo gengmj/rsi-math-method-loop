@@ -1425,6 +1425,174 @@
         "status": "active",
         "updated_at": "2026-12-13T00:00:00Z"
       }
+    },
+    {
+      "id": "M-SPEC-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "Frobenius 范数 Neumann 级数余项与零迹 Hermitian 谱隙、Gram 秩维数界",
+      "bottleneck_pattern": "需要从矩阵的整体平方和控制逆矩阵级数余项，或把零迹 Hermitian 谱约束转化为 Gram 矩阵的可逆性及支撑维数上界。",
+      "core_transformation": "在 Matrix.Norms.Frobenius 范数下，用次可乘性得 ‖Mⁿ‖_F ≤ αⁿ < 1；将 (1 - Mⁿ)⁻¹ - 1 展为从一次项开始的 Neumann 级数，得余项范数 ≤ αⁿ/(1 - αⁿ)。对非空 d 维零迹 Hermitian 矩阵 H，用谱分解得 ∑ λᵢ² = ‖H‖_F²、∑ λᵢ = 0，再对其余 d - 1 项用 Cauchy–Schwarz，得 |λᵢ| ≤ ‖H‖_F√((d - 1)/d)。对 A : Matrix ι κ ℂ 的 Gram 恒等式 AAᴴ = mI - H，以 ‖H‖_F ≤ αm < m 保证 I - H/m 可逆；若另有零迹 Hermitian 结构，也可用上述谱界检查 m - λᵢ > 0。最后由 card ι = rank(AAᴴ) ≤ rank A ≤ card κ 得 |ι| ≤ |κ|。",
+      "required_hypotheses": [
+        "Neumann 分支：有限复方阵，n : ℕ 且 n > 0，0 ≤ α < 1，‖M‖_F ≤ α；所有范数均使用同一 Frobenius 作用域。",
+        "谱分支：指标类型有限且非空，H.IsHermitian，H.trace = 0；d = card ι 在根式中按实数计算。",
+        "Gram 分支：有限行列指标，AAᴴ = mI - H，m > 0，0 ≤ α < 1，‖H‖_F ≤ αm。"
+      ],
+      "failure_conditions": [
+        "n = 0 或 α ≥ 1 时不能得到几何级数收敛及正分母 1 - αⁿ。",
+        "混用 Frobenius 范数与默认矩阵范数，会改变输入假设及余项界的含义。",
+        "去掉 Hermitian 或零迹假设后，不能沿用带 √((d - 1)/d) 的实特征值界；d = 0 必须另行处理。",
+        "m = 0 或归一化扰动未严格小于 1 时，Gram 可逆性与满行秩结论均无此保证。"
+      ],
+      "variant_directions": [
+        "由谱半径控制替代较强的 Frobenius 小扰动条件。",
+        "把行指标解释为选定支撑，用 Gram 满行秩推出支撑维数不超过测量维数。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "Frobenius 范数",
+        "Neumann 级数",
+        "零迹 Hermitian",
+        "谱隙",
+        "Gram 秩",
+        "支撑维数",
+        "Frobenius norm",
+        "Neumann series",
+        "Hermitian matrix",
+        "zero trace",
+        "spectral gap",
+        "Gram matrix",
+        "matrix rank",
+        "dimension inequality",
+        "Matrix.Norms.Frobenius",
+        "Matrix.IsHermitian.eigenvalues",
+        "Matrix.trace",
+        "Matrix.rank_mul_le_left",
+        "Matrix.rank_le_card_width"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:frobenius_neumann_remainder",
+          "lean_theorem": "frobenius_neumann_power_remainder_le",
+          "summary": "有限复方阵满足 ‖M‖_F ≤ α、0 ≤ α < 1、n > 0 时，‖(1 - Mⁿ)⁻¹ - 1‖_F ≤ αⁿ/(1 - αⁿ)。（Lean 4.36.0 独立编译；仅标准三公理。）",
+          "verified_at": "2026-12-14T04:23:55.215196Z"
+        },
+        {
+          "task_id": "generic:hermitian_zero_trace_spectrum",
+          "lean_theorem": "hermitian_trace_zero_frobenius_eigenvalue_bound",
+          "summary": "非空有限维零迹 Hermitian 复矩阵的实特征值平方和等于 Frobenius 范数平方，且 |λᵢ| ≤ ‖H‖_F√((d - 1)/d)。（Lean 4.36.0 独立编译；仅标准三公理。）",
+          "verified_at": "2026-12-14T04:24:20.494564Z"
+        },
+        {
+          "task_id": "generic:gram_perturbation_dimension",
+          "lean_theorem": "gram_frobenius_perturbation_card_le",
+          "summary": "AAᴴ = mI - H、m > 0、0 ≤ α < 1、‖H‖_F ≤ αm 时，card ι ≤ card κ。（Lean 4.36.0 独立编译；仅标准三公理。）",
+          "verified_at": "2026-12-14T04:24:07.384193Z"
+        }
+      ]
+    },
+    {
+      "id": "M-PROB-03",
+      "track": "track3_mathlib2_bridge",
+      "name": "有限集 Bernoulli 采样基数的乘性 Chernoff 与 MGF 指数上尾界",
+      "bottleneck_pattern": "需要对有限集独立采样后的随机基数给出统一指数上尾，而直接枚举大基数子集无法保留可复用的参数化界。",
+      "core_transformation": "设 N 为底集基数，K 为样本基数，μ = τN。对 r > 1，用 Fintype.sum_pow_mul_eq_add_pow 计算 E[r^K] = (1 + (r - 1)τ)^N ≤ exp((r - 1)τN)。对事件 K ≥ a 逐项应用 Markov 不等式，得 P(K ≥ a) ≤ exp((r - 1)μ - a log r)。取 a = (1 + δ)μ、δ > 0、r = 1 + δ，得到 exp(-μ((1 + δ)log(1 + δ) - δ)) 的乘性 Chernoff 界；δ = 0 用概率不超过 1 处理。固定 r = exp(1)，再用 exp(1) ≤ 3，得到严格上尾 P(K > cμ) ≤ exp((2 - c)μ)，其中 c 为任意实数。",
+      "required_hypotheses": [
+        "底集有限，各元素以同一概率 τ 独立入样，0 ≤ τ ≤ 1；子集权重为 τ^|Ω| (1 - τ)^(N - |Ω|)。",
+        "MGF 与 Markov 参数满足 r > 1，权重非负；基数与阈值在实数域中比较。",
+        "乘性参数优化取 δ > 0；μ = 0 时采样基数为零，可直接处理退化情形。"
+      ],
+      "failure_conditions": [
+        "只有边缘采样概率、没有独立性时，不能把指数矩因子化为 N 次幂。",
+        "τ 超出 [0, 1] 后子集权重不再保证非负，概率解释及逐项 Markov 放缩失效。",
+        "r ≤ 1 时不能用同方向的基数阈值比较；把严格上尾 K > cμ 静默改成别的边界会改变已认证变体的语义。",
+        "仅写出 δ 参数优化不能替代 Lean 中对正性、实数幂或指数改写的证明。"
+      ],
+      "variant_directions": [
+        "保留自由参数 r 以适配任意基数阈值及非齐次独立 Bernoulli 采样。",
+        "固定 c = 3 时，已认证严格上尾界化为 exp(-τN)。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "Bernoulli 采样",
+        "采样基数",
+        "乘性 Chernoff",
+        "矩母函数",
+        "指数上尾",
+        "Bernoulli sampling",
+        "multiplicative Chernoff",
+        "moment generating function",
+        "exponential Markov inequality",
+        "cardinality upper tail",
+        "independent sampling",
+        "MGF",
+        "Fintype.sum_pow_mul_eq_add_pow",
+        "Real.exp_nat_mul",
+        "Real.exp_one_lt_three",
+        "Finset.sum_le_sum"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:bernoulli_cardinality_tail",
+          "lean_theorem": "bernoulli_subset_card_exponential_tail",
+          "summary": "有限底集独立 Bernoulli 采样、0 ≤ τ ≤ 1 时，对任意实数 c，基数严格超过 cτN 的子集权重之和至多 exp((2 - c)τN)。（Lean 4.36.0 独立编译；仅标准三公理。）",
+          "verified_at": "2026-12-14T04:24:33.111428Z"
+        }
+      ]
+    },
+    {
+      "id": "M-SPARSE-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "零空间支撑下界推出线性测量稀疏唯一性",
+      "bottleneck_pattern": "两个稀疏对象具有相同线性测量时，需要从测量核的不确定性下界排除非零差向量，同时保持竞争者的原始可行域。",
+      "core_transformation": "在域上的线性空间中令 h = g - f，由 A g = A f 得 A h = 0，且 supp h ⊆ supp f ∪ supp g，故 |supp h| ≤ |supp f| + |supp g|。若每个非零核向量的支撑基数至少为 s，而 |supp f| + |supp g| < s，则 h 非零会同时违反支撑上下界，因而 h = 0、g = f。等价的受限单射路径是：取两个支撑的并集 T，证明 |T| ≤ m，再把 f、g 限制到 T 并零延拓，用 A 在该支撑子空间上的单射性推出相等；这一证明路径也适用于半环模，不需要减法。",
+      "required_hypotheses": [
+        "差向量路径：有限坐标上的域线性空间，或其他具有兼容减法的模；A 为线性测量，A f = A g。",
+        "核支撑下界：任意非零 h ∈ ker A 满足 |supp h| ≥ s，且候选支撑基数和严格小于 s。若使用核最小支撑大于 m 的约定，则要求支撑基数和 ≤ m。",
+        "受限单射路径：A 对每个 |T| ≤ m 的坐标支撑子空间单射；2|supp f| ≤ m 且 2|supp g| ≤ m 足以保证 |supp f ∪ supp g| ≤ m。",
+        "比较 f 与全部原文允许的竞争者 g；对 f 的均值或归一化约定仅在原文同样要求 g 时才能约束 g。"
+      ],
+      "failure_conditions": [
+        "核下界为 |supp h| ≥ s 时，支撑上界仅为 ≤ s 不能排除等号，必须保留严格不等式。",
+        "一般半环模没有差向量 g - f，应改用支撑并集上的受限单射及零延拓证明。",
+        "只验证单个固定支撑的单射性，不能直接覆盖所有可能的竞争者支撑并集。",
+        "给所有竞争者额外添加均值或归一化条件，会缩窄唯一性声明的可行域。"
+      ],
+      "variant_directions": [
+        "以不确定性原理、spark 或核最小支撑估计提供非零核向量下界。",
+        "用非对称支撑预算 |supp f| + |supp g| ≤ m 替代对称的两倍稀疏度条件。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "稀疏恢复",
+        "零空间",
+        "支撑下界",
+        "唯一性",
+        "受限单射",
+        "不确定性原理",
+        "sparse recovery",
+        "nullspace support",
+        "sparse uniqueness",
+        "linear measurement",
+        "restricted injectivity",
+        "uncertainty principle",
+        "support union",
+        "zero extension",
+        "LinearMap",
+        "LinearMap.ker",
+        "Function.Injective",
+        "Finset.card_union_le"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:restricted_measurement_injectivity",
+          "lean_theorem": "sparse_unique_of_restricted_measurement_injective",
+          "summary": "有限坐标半环模上的线性测量，若在每个至多 m 个坐标的支撑子空间上单射，且 f、g 的支撑基数各自两倍不超过 m，则 A f = A g 蕴含 f = g；证明使用支撑并集、限制及零延拓。（Lean 4.36.0 独立编译；仅标准三公理。）",
+          "verified_at": "2026-12-14T04:30:51.428629Z"
+        }
+      ]
     }
   ]
 }

@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 22)
+        self.assertEqual(len(methods), 25)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -47,12 +47,15 @@ class CompactContextTest(unittest.TestCase):
 
         reviews = load("methods/review_fidelity_cards.json")
         validate("methods/review_fidelity_cards_schema.json", reviews)
-        self.assertEqual(len(reviews), 12)
+        self.assertEqual(len(reviews), 15)
         self.assertEqual(
-            [(card["id"], card["category"]) for card in reviews[-2:]],
+            [(card["id"], card["category"]) for card in reviews[-5:]],
             [
                 ("RF-INVALID-SKIP", "skipped_core_theorems"),
                 ("RF-EXTRA-HYPOTHESIS", "quantifier_mismatch"),
+                ("RF-NAT-EXP-TRUNC", "junk_values"),
+                ("RF-HIDDEN-LOG-ZERO", "junk_values"),
+                ("RF-COMPETITOR-CONSTRAINT", "quantifier_mismatch"),
             ],
         )
         review_ids = {card["id"] for card in reviews}
@@ -158,6 +161,9 @@ class CompactContextTest(unittest.TestCase):
             ("convex simplex endpoint maximum", "analysis", "M-CONV-01"),
             ("normal distribution gaussianReal mgf", "prob", "M-PROB-01"),
             ("relative entropy probability kernel", "ai", "M-PROB-02"),
+            ("Frobenius norm Neumann series Hermitian Gram matrix rank", "alg", "M-SPEC-01"),
+            ("Bernoulli sampling multiplicative Chernoff cardinality upper tail", "prob", "M-PROB-03"),
+            ("sparse recovery nullspace support restricted injectivity", "alg", "M-SPARSE-01"),
         ):
             with self.subTest(query=query):
                 bundle = cc.build_context_bundle(query, domain=domain)
