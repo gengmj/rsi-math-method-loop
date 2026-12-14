@@ -1,4 +1,4 @@
-﻿"""Card extraction is a lossy projection, not a transport for local evidence."""
+"""Card extraction is a lossy projection, not a transport for local evidence."""
 import json
 import shutil
 import tempfile

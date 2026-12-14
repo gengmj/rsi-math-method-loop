@@ -1,4 +1,4 @@
-﻿record,sessions,steps,total_tokens,input_tokens,output_tokens,reasoning_tokens,cache_read_tokens,cache_write_tokens,cost_usd
+record,sessions,steps,total_tokens,input_tokens,output_tokens,reasoning_tokens,cache_read_tokens,cache_write_tokens,cost_usd
 A001,1,24,1932760,72,8694,13548,1786138,124308,0.044528
 A002,1,19,1446615,57,5293,7670,1328631,104964,0.032894
 A003,1,15,833600,45,3920,6548,751366,71721,0.021717

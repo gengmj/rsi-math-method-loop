@@ -104,7 +104,7 @@ class PublicSnapshot(unittest.TestCase):
     def test_ledger_reconciles(self):
         data = load("audits/token_cost_summary.json")
         path = ROOT / "audits/token_cost_summary.csv"
-        self.assertTrue(path.read_bytes().startswith(codecs.BOM_UTF8))
+        self.assertFalse(path.read_bytes().startswith(codecs.BOM_UTF8))
         with path.open(encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(rows, [{k: str(v) for k, v in r.items()} for r in data["papers"]])

@@ -11,7 +11,7 @@
 
 ### 整篇审计包如何交接（2026-12-12）
 
-1. 按领取版本盘点论文编号结论：每条写为 `def claim_k : Prop := …` 或在 `skipped` 里给出 `label` 和具体 `why`，漏一条整包退回。全部跳过时交 `claims: []` 和逐条理由，不交 Lean 文件；`formal.json` 不再要求 `version`。
+1. 按领取版本盘点论文编号结论：每条写为 `def claim_k : Prop := …`；仅在 Mathlib 缺少所需定义时，才可在 `skipped` 里给出 `label` 和具体 `why`。漏一条整包退回。全部跳过时交 `claims: []` 和逐条理由，不交 Lean 文件；`formal.json` 不再要求 `version`。
 2. 按 `as_printed` 建模，保留原有漏项、错误常数，在 `plain` 另注疑似笔误；不能用有限特例替代 `∀`。每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，两者不并存；未附证的用至少 15 个非空白字符的 `open` 交代卡点和已试反例，且 `3 × open 数 ≤ 命题数`。
 3. 先用 `query --action review` 本地自检，再用 `package-check` 查结构与文本守卫；有本地 Mathlib 时加上内核与公理检查。官方禁止导入 `MethodLoop`、`MethodLoop.*` 或 `Mathlib2.*`：本地可导入 MethodLoop 复现，提交时从 Mathlib 导入并内联辅助引理。提交上报 `--model` / `--effort`，试证未解可用 `stuck` 登记。
 4. 一次提交给官方。CI 的 `desk-ai` 只看 LaTeX 和去注释 Lean，独立 readback 并核对八项 Checklist；再盲写第二版，成立和证伪都要经过 Lean 内核 `↔` 等价。平台负责异构双模型 `differ` 仲裁与按原文 Python 重算，并接受 `misformal` 举报。参与者不再提交人工 `review`、单独第二版或 `equiv`；冻结的未解命题只由原形式化者补交 `prove` / `refute`。本仓的 review 检索也可用于 `misformal` 巡检。
@@ -21,8 +21,9 @@
 | 资产 | 事实来源 | 更新与消费者 |
 |---|---|---|
 | `lean/MethodLoop/*.lean` | 5 个模块，37 theorem、13 def；`lake build` 和公理报告 | `import MethodLoop`；[HarvestedLemmas](../lean/MethodLoop/HarvestedLemmas.lean) 包含 10 条从形式化卡点抽出的通用引理 |
-| `methods/library.json` | 18 张证明卡，覆盖公共声明和提交产物 | 维护必要前提、变换、失效边界；公共声明参与 `query` 双向检索，局部引理仅作复用参考 |
-| 其它 `methods/*.json` | 16 张建模卡、10 张二审卡（7 类）、9 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；明确二审退回的产物不抽取建模卡 |
+| `methods/library.json` | 31 张证明卡，覆盖 ai/econ/alg/prob/spectral/convex/graph/nt/code/seq，关联公共声明和提交产物 | 维护必要前提、变换、失效边界；公共声明参与 `query` 双向检索，局部引理仅作复用参考 |
+| `methods/certified_mathlib_lemmas.json` | 30 条独立认证 Mathlib v4.36.0 引理，记录认证版本与公理依赖 | `v4.1` 上下文检索默认加载；使用片段需 `import Mathlib`，不加入本仓零外部依赖的 Lean Core 工程 |
+| 其它 `methods/*.json` | 16 张建模卡、15 张语义二审卡（遵循官方 7 类漂移分类 Schema）、9 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；明确二审退回的产物不抽取建模卡 |
 | `corpus/` | 60 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
 | `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
@@ -37,6 +38,33 @@
 **时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest，不能用历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 37 条公共 theorem、60 条配对是不同计数单位。
 
 **证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。待核线索不是已确认论文错误。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
+
+### v4.1 两段式上下文检索
+
+在仓库根目录按数学问题检索方法卡、二审防线、修复卡与认证引理：
+
+```sh
+python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed point error" --json
+python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
+```
+
+第一段先做 LaTeX、数学符号和英文词干归一，再用库内 IDF 初筛；第二段用概念簇一致性重排，默认对低置信候选拒答。默认离线、确定性，输出受 UTF-8 字节预算约束。概念簇是启发式，命中后仍须核对定理的前提、结论和迁移条件。
+
+- 默认加载 30 条认证引理；`--harvested-json external_lemmas.json` 替换默认池，默认只接受 `standalone_certified: true` 条目。
+- Python 接口 `build_context_bundle(query, reranker=callback)` 支持外部重排；回调接收 `(query, candidates)`，返回候选 `key` 的优先顺序。
+- CLI 的 `--rerank-cmd "python rerank.py"` 以 JSON 标准输入传入查询与候选，要求输出 `{"order": ["source:id", ...]}`；不经 shell 执行，超时 30 秒，失败显式报错。启用前应确认内容可交给该进程。
+- 重排器只能重排已通过置信门控的候选，不能新增条目或突破字节预算；`--legacy-v3` 保留旧检索策略，不自动加载认证引理池，也不调用重排器。
+
+历史卡 `M-PROB-02` 的 `audit_KL_nonneg` 与 `audit_protocol_composition` 是保留的外部引用，既不属于认证池，也不是本仓 Core 验收的声明。
+
+### 方法卡 ID 迁移
+
+| 历史 ID | 当前 ID | 原方法内容 |
+|---|---|---|
+| `M-ALG-01` | `M-REL-01` | 测试族限制与高阶关系降阶 |
+| `M-ALG-02` | `M-LINALG-01` | 有限和的秩上界 |
+
+原方法内容保留；当前 `M-ALG-01` 用于摊还与随机算法，`M-ALG-02` 用于通信复杂度。旧缓存或文档若仍按历史 ID 引用原方法，须按上表迁移，不能按新 ID 含义解释旧记录。
 
 ## 3. 配对记录规范
 
@@ -132,10 +160,10 @@ python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json -
 
 `audits/manifest.json`、`verified_pass_claims.json`、`token_cost_summary.*` 和 `experiments/round1_mvp/results.json` 是真实历史记录，本轮不改写。后续新实验应保存独立协议、数据与证据，不覆盖旧实测。README 自动区的 G0/G1/G2、真实审计表必须与优化对照 JSON 保持一致，不能用叙述性数字替换。
 
-运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 18 张证明卡中有 2 张有命中记录：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
+运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 31 张证明卡中有 2 张有命中记录（`2/31`）：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
 
 ### 最小交接验收
 
-在 `lean/` 执行 `lake build`，再在根目录依次运行 `export-skill`、`corpus-check`、`verify`（均使用 `python -X utf8 -m method_loop`）。审阅 `git diff` 和 `git status -sb`；本任务仅本地修改验证，不执行推送。保留真实命令输出、退出码、语料统计和工作树状态供复核。
+在 `lean/` 执行 `lake build`，再在根目录依次运行 `export-skill`、`corpus-check`、`verify`（均使用 `python -X utf8 -m method_loop`）。审阅 `git diff` 和 `git status -sb`，保留真实命令输出、退出码、语料统计和工作树状态供复核。提交与推送按当前任务授权执行。
 
 若当前作业禁止执行任何 Git 提交，改用 `python -X utf8 -m unittest tests/test_corpus.py tests/test_lean_diag_and_synth.py -v` 验收语料与回归；`verify` 中的发布重试测试会在临时仓库创建真实提交。

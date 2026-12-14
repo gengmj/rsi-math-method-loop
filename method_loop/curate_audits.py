@@ -195,7 +195,7 @@ def render(data):
     writer = csv.DictWriter(buf, fieldnames=list(rows[0]))
     writer.writeheader()
     writer.writerows(rows)
-    files["audits/token_cost_summary.csv"] = buf.getvalue().encode("utf-8-sig")
+    files["audits/token_cost_summary.csv"] = buf.getvalue().encode("utf-8")
     return files
 
 
