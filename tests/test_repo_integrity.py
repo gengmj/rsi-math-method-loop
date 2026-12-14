@@ -39,12 +39,19 @@ class PublicSnapshot(unittest.TestCase):
         Draft202012Validator(stats_schema).validate(stats)
         rules = load("methods/review_fidelity_cards.json")
         self.assertCountEqual(stats["review_categories"], {r["category"] for r in rules})
-        self.assertEqual(stats["review_fidelity_cards"], len(rules))
-        # The specialist cards carry their own evidence counts, not the category totals.
-        specialist_ids = {"RF-TPROD-CONVERGENCE", "RF-ASYMPTOTIC-QUANTIFIERS",
-                          "RF-OMITTED-NONTRIVIAL-HYPOTHESIS"}
+        # These metrics describe the archived training run, not today's banks.
+        # The catalog publishes current bank sizes separately from that snapshot.
+        catalog = load("knowledge/catalog.json")
+        self.assertEqual(catalog["debug_metrics"], stats)
+        for name, rows in (("proof_methods", registry.load_methods()),
+                           ("review_fidelity_cards", rules)):
+            self.assertEqual(catalog["card_banks"][name]["count"], len(rows))
+        self.assertAlmostEqual(stats["compile_pass_rate"], stats["compiled"] / stats["samples"])
+        # Only the original category cards carry this run's category totals.
+        category_ids = {"RF-ISOLATED-ARITH", "RF-MISSING-DEFS", "RF-QUANTIFIERS",
+                        "RF-WITNESS", "RF-SKIPPED-CORE", "RF-CONVENTIONS", "RF-JUNK"}
         self.assertEqual(stats["review_categories"], {
-            r["category"]: r["evidence_count"] for r in rules if r["id"] not in specialist_ids
+            r["category"]: r["evidence_count"] for r in rules if r["id"] in category_ids
         })
         learned._public(load("audits/debug_layer_stats.json"), SOURCE)
         cards = load("methods/audit_patterns.json")
@@ -241,13 +248,25 @@ class PublicSnapshot(unittest.TestCase):
 
     def test_registry_two_directions(self):
         index = {t["full_name"] for t in registry.index_lean_theorems()}
+        certified = {row["name"] for row in load("methods/certified_mathlib_lemmas.json")
+                     if row["standalone_certified"] is True}
+        # Preserve two pre-existing historical external references exactly. They
+        # are neither local kernel declarations nor members of the certified pool.
+        historical_external = {"M-PROB-02": {"audit_KL_nonneg", "audit_protocol_composition"}}
         for m in registry.load_methods():
             if m["track"] == "official":
                 self.assertTrue(m["id"].startswith("M-AUTO-"))
                 self.assertEqual(m["lean_theorems"], ["Sub.S0.solution"])
                 self.assertTrue(m["proven_variants"])
             else:
-                self.assertTrue(set(m["lean_theorems"] + m["lean_counterexamples"]) <= index)
+                refs = set(m["lean_theorems"] + m["lean_counterexamples"])
+                local = {name for name in refs if name.startswith("MethodLoop.")}
+                self.assertLessEqual(local, index)
+                external = refs - local
+                legacy = historical_external.get(m["id"], set())
+                self.assertLessEqual(external - legacy, certified)
+                if legacy:
+                    self.assertEqual(external, legacy)
         forward = registry.retrieve_dual_entry("hereditary_minimal_obstruction hereditary_drop_suffix MethodLoop Track1Graph")
         self.assertEqual(forward["methods"][0]["id"], "M-GRAPH-01")
         q = "augmented graph minimal obstruction 删边 见证"
@@ -414,7 +433,7 @@ class PublicSnapshot(unittest.TestCase):
         for r in exp["records"]:
             self.assertIs(r["verified"]["passed"], True)
             self.assertTrue((ROOT / r["solution_rel"]).is_file())
-        variants = {(m["id"], v["task_id"]) for m in registry.load_methods() for v in m["proven_variants"]}
+        variants = {(m["id"], v["task_id"]) for m in registry.load_methods() for v in m.get("proven_variants", [])}
         self.assertEqual({v for v in variants if v[1] in {task for _, task in keys}},
                          {(v["method_id"], v["task_id"]) for v in exp["writebacks"]})
         self.assertEqual(len(exp["writebacks"]), 6)

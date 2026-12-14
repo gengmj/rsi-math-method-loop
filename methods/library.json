@@ -524,7 +524,7 @@
       ]
     },
     {
-      "id": "M-ALG-01",
+      "id": "M-REL-01",
       "track": "track3_mathlib2_nt",
       "name": "测试族限制与高阶关系降阶",
       "bottleneck_pattern": "从已有证书限制到测试子族，或利用低阶独立性排除高阶关系。",
@@ -558,7 +558,7 @@
       "proven_variants": []
     },
     {
-      "id": "M-ALG-02",
+      "id": "M-LINALG-01",
       "track": "track3_mathlib2_nt",
       "name": "有限和的秩上界",
       "bottleneck_pattern": "单项低秩界需要覆盖整个分解",
@@ -1591,6 +1591,325 @@
           "lean_theorem": "sparse_unique_of_restricted_measurement_injective",
           "summary": "有限坐标半环模上的线性测量，若在每个至多 m 个坐标的支撑子空间上单射，且 f、g 的支撑基数各自两倍不超过 m，则 A f = A g 蕴含 f = g；证明使用支撑并集、限制及零延拓。（Lean 4.36.0 独立编译；仅标准三公理。）",
           "verified_at": "2026-12-14T04:30:51.428629Z"
+        }
+      ]
+    },
+    {
+      "id": "M-OPT-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "L-光滑梯度下降一步下降界与 Polyak–Łojasiewicz 几何收敛 / smooth gradient descent and PL convergence",
+      "bottleneck_pattern": "需要把梯度信息转为函数下降量，再把 PL 误差递推转为全程几何收敛率。",
+      "core_transformation": "把 y = x - g/L 代入二次光滑上界，得 f(y) ≤ f(x) - ‖g‖²/(2L)。若另有 PL 不等式 ‖g‖² ≥ 2μ(f(x)-f*)，得到误差 e(t+1) ≤ (1-μ/L)e(t)；在 0 ≤ μ/L ≤ 1 下归纳得 e(t) ≤ (1-μ/L)^t e(0) ≤ exp(-μt/L)e(0)。",
+      "required_hypotheses": [
+        "L > 0，更新方向 g 满足当前点的全局二次上界；使用梯度时需另证 g 与导数一致。",
+        "PL 收敛分支需误差非负、下降界及 PL 条件，且 0 ≤ μ/L ≤ 1。"
+      ],
+      "failure_conditions": [
+        "单有 PL 条件而没有光滑下降假设，不能推出这一步长的下降界。",
+        "μ/L > 1 时不能套用非负几何因子归纳；随机梯度误差须另计。"
+      ],
+      "variant_directions": [
+        "保留一般步长 η ∈ (0,2/L) 的二次下降系数。",
+        "将扰动递推加入几何卷积误差项。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "梯度下降",
+        "光滑性",
+        "PL 条件",
+        "几何收敛",
+        "Polyak Łojasiewicz",
+        "gradient descent",
+        "smoothness",
+        "descent lemma",
+        "quadratic upper bound",
+        "PL inequality",
+        "geometric convergence",
+        "linear convergence rate",
+        "squared gradient norm",
+        "Finset.sum_congr",
+        "Finset.mul_sum",
+        "Real.add_one_le_exp",
+        "Real.exp_nat_mul"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:gd_smooth_descent_step",
+          "lean_theorem": "gd_smooth_descent_step",
+          "summary": "对任意有限维实坐标空间上的实值函数，若在 x 处满足给定一阶向量 g 和正参数 L 的全局二次上界，则沿 −g 方向采用步长 1/L 更新后，函数值至少下降各坐标 gᵢ 平方和的 1/(2L) 倍。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:22:28.231099+00:00"
+        },
+        {
+          "task_id": "generic:pl_geometric_convergence_bound",
+          "lean_theorem": "pl_geometric_convergence_bound",
+          "summary": "设非负误差序列 e 满足 e(t+1)≤(1−η)e(t)，其中 0≤η≤1。则任意自然数 t 都满足 e(t)≤(1−η)^t e(0)，且 e(t)≤exp(−ηt)e(0)。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:22:55.292456+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-RL-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "Bellman γ-压缩不动点迭代与误差传播 / Bellman contraction and value iteration",
+      "bottleneck_pattern": "需要把 Bellman 折扣收缩性转为迭代误差界，或从可计算残差控制未知不动点误差。",
+      "core_transformation": "对 dist(Tu,Tv) ≤ γ dist(u,v) 与 T v* = v* 归纳，得 dist(T^[k]v,v*) ≤ γ^k dist(v,v*)。三角不等式给出 (1-γ)dist(v,v*) ≤ dist(Tv,v)，故误差不超过残差/(1-γ)。若每步额外误差为 ε，递推产生几何卷积，累计误差至多 ε/(1-γ)。",
+      "required_hypotheses": [
+        "度量空间，0 ≤ γ < 1，T 为 γ-压缩映射，且已知不动点 v*。",
+        "对具体 Bellman 更新，须在选定范数与状态空间证明收缩性；存在性需额外完备性等条件。"
+      ],
+      "failure_conditions": [
+        "γ = 1 时残差分母为零，非扩张性不能给出同一几何界。",
+        "近似更新误差未界定时，不能直接沿用精确迭代界。"
+      ],
+      "variant_directions": [
+        "在完备空间用压缩映射定理建立不动点存在唯一性。",
+        "累加非齐次近似迭代误差的折扣几何卷积。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "Bellman 算子",
+        "折扣因子",
+        "压缩映射",
+        "不动点误差",
+        "价值迭代",
+        "残差界",
+        "le_div_iff₀",
+        "Bellman operator",
+        "discount factor",
+        "contraction mapping",
+        "fixed point",
+        "value iteration",
+        "residual bound",
+        "error propagation",
+        "MetricSpace",
+        "dist_triangle",
+        "Function.iterate_succ_apply'"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:bellman_contraction_fixed_point_error",
+          "lean_theorem": "bellman_contraction_fixed_point_error",
+          "summary": "在任意度量空间中，若映射 T 是模数 0≤γ<1 的压缩映射且 vStar 为其不动点，则第 k 次迭代到不动点的距离不超过初始距离的 γ^k 倍；任意 v 到不动点的距离还不超过残差 dist(T v,v) 的 1/(1−γ) 倍。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:23:17.181962+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ECON-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "有限零和 Minimax 弱对偶与 Vickrey/VCG 真实报价 / minimax weak duality and truthful bidding",
+      "bottleneck_pattern": "需要比较有限支付矩阵的 maximin 与 minimax，或把二价拍卖占优策略真实报价归约为阈值两侧效用比较。",
+      "core_transformation": "固定策略对，将行最小支付夹在该支付与列最大支付之间，再依次取有限 sup/inf 得 maximin ≤ minimax。Vickrey 分支固定最高竞争报价 b，效用为 if bid ≥ b then value-b else 0；按 value 与 bid 是否达到 b 分类，真实报价效用不小于偏离报价。一般 VCG 延伸使用福利最大化与独立于自身报价的外部性支付，需另证分配及支付条件。",
+      "required_hypotheses": [
+        "弱对偶分支：非空有限纯策略集，实值支付矩阵；不要求纯策略鞍点存在。",
+        "二价拍卖分支：准线性私值效用、固定竞争报价、胜者支付最高竞争报价，平局按既定方式处理。",
+        "一般 VCG 另需福利最大化分配及与自身报价无关的外部性支付项；此延伸需单独证明。"
+      ],
+      "failure_conditions": [
+        "弱对偶不能替代混合策略 minimax 等式或纯策略均衡存在性。",
+        "一价支付、预算约束、风险厌恶或报价影响竞争者阈值时，二价效用分类不能原样套用。"
+      ],
+      "variant_directions": [
+        "将有限纯策略弱对偶扩展到归一化混合策略期望。",
+        "从单物品二价拍卖扩展到满足福利与支付条件的 VCG 机制。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "零和博弈",
+        "弱对偶",
+        "二价拍卖",
+        "真实报价",
+        "机制设计",
+        "minimax",
+        "maximin",
+        "weak duality",
+        "zero-sum game",
+        "finite payoff matrix",
+        "Vickrey auction",
+        "VCG mechanism",
+        "second-price auction",
+        "truthful bidding",
+        "dominant strategy",
+        "incentive compatibility",
+        "quasilinear utility",
+        "Finset.sup'",
+        "Finset.inf'",
+        "ite",
+        "linarith"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:minimax_weak_duality_finset",
+          "lean_theorem": "minimax_weak_duality_finset",
+          "summary": "任意非空有限纯策略集上的实值零和支付函数，其最大最小支付不超过最小最大支付。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:23:47.924513+00:00"
+        },
+        {
+          "task_id": "generic:vickrey_second_price_truthful",
+          "lean_theorem": "vickrey_second_price_truthful",
+          "summary": "二价密封拍卖中，最高竞争报价不超过自己的报价时获胜并支付该竞争报价；任意私值和任意偏离报价下，真实报价所得效用都不低于偏离报价所得效用，平局按获胜处理。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:24:32.720465+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ECON-02",
+      "track": "track3_mathlib2_bridge",
+      "name": "乘性权重 Hedge 对数和指数势能与在线遗憾 / multiplicative weights and log-sum-exp potential",
+      "bottleneck_pattern": "需要把每轮指数权重更新变为可累加势能变化，再与最佳固定动作比较以控制累计在线损失。",
+      "core_transformation": "令 W = ∑wᵢ、pᵢ = wᵢ/W、wᵢ⁺ = wᵢ exp(-ηℓᵢ)。在 ℓᵢ ∈ [0,1] 上用指数凸弦界，再用 log z ≤ z-1，得 log(W⁺/W) ≤ -(1-exp(-η))∑pᵢℓᵢ。跨轮望远镜相加，并由 W_T ≥ w_j,0 exp(-η∑ℓ_j) 比较任一固定动作；均匀初始权重的代价为 log N。进一步估计 η 的系数可导出遗憾率。",
+      "required_hypotheses": [
+        "有限非空动作集，权重严格正且总权重 W > 0，学习率 η > 0，损失在 [0,1]。",
+        "跨轮比较使用同一动作集合及规定指数更新；log N 的形式需要均匀初始权重。"
+      ],
+      "failure_conditions": [
+        "损失无界、负权重或 W = 0 时，凸弦与对数归一化步骤不成立。",
+        "最终遗憾界还需跨轮求和及比较动作的下界。"
+      ],
+      "variant_directions": [
+        "使用非均匀先验得到 log(W_0/w_j,0) 比较代价。",
+        "可变学习率时显式保留每轮系数与端点项。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "乘性权重",
+        "在线优化",
+        "在线遗憾",
+        "对数势能",
+        "指数权重",
+        "Hedge algorithm",
+        "multiplicative weights",
+        "online optimization",
+        "online regret",
+        "log sum exp",
+        "logarithmic potential",
+        "exponential weights",
+        "weighted loss",
+        "learning rate",
+        "Real.log",
+        "Real.exp",
+        "convexOn_exp",
+        "Finset.sum_le_sum",
+        "Real.log_le_sub_one_of_pos"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:hedge_potential_log_sum_exp_step",
+          "lean_theorem": "hedge_potential_log_sum_exp_step",
+          "summary": "有限动作集上，严格正权重的总和为正、损失均在零与一之间且学习率为正时，指数更新后的总权重与原总权重之比的对数，不超过负的指数折扣系数乘以加权平均损失。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:25:07.448700+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ALG-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "Tarjan 摊还势能伸缩法与 Yao 随机算法下界 / amortized potential and Yao minimax",
+      "bottleneck_pattern": "需要控制操作总成本，或将随机算法最坏输入期望成本下界转为固定输入分布下确定性平均成本下界。",
+      "core_transformation": "摊还分支对 c_t + Φ(t+1)-Φ(t) ≤ B 求和，势能望远镜抵消，得 ∑_{t<T}c_t ≤ TB + Φ(0)-Φ(T)。Yao 分支对归一化算法分布 q 与输入分布 p，先将最小确定性期望夹在联合期望之下，交换有限求和，再夹在最大输入的随机化期望之下。两条分支分别使用。",
+      "required_hypotheses": [
+        "摊还分支需每个 t<T 的单步不等式；势能可为任意实数，但必须保留端点项。",
+        "Yao 分支：非空有限算法集及输入集，非负代价，p 与 q 非负且总和各为一。"
+      ],
+      "failure_conditions": [
+        "未证 Φ(T) ≥ 0 时不能删除终点势能。",
+        "输入分布若依赖所选随机种子，不能套用独立分布的联合期望弱对偶。",
+        "有限弱对偶变体不直接覆盖无限算法类、无界成本或自适应对手。"
+      ],
+      "variant_directions": [
+        "选择与数据结构状态兼容的势能并记录初始势能。",
+        "构造困难输入分布，对全部确定性算法证明平均代价下界。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "摊还分析",
+        "势能法",
+        "望远镜求和",
+        "随机算法",
+        "分布下界",
+        "amortized analysis",
+        "Tarjan potential method",
+        "telescoping sum",
+        "aggregate cost",
+        "endpoint potential",
+        "Yao minimax principle",
+        "randomized algorithm",
+        "distributional complexity",
+        "expected cost",
+        "weak duality",
+        "Finset.sum_range_succ",
+        "Finset.sum_comm",
+        "Finset.mul_sum",
+        "Finset.inf'",
+        "Finset.sup'"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:amortized_potential_telescoping_bound",
+          "lean_theorem": "amortized_potential_telescoping_bound",
+          "summary": "对任意实值实际代价序列 c、势能序列 Φ 和单步摊还上界 B，若每个 t<T 满足 c(t)+Φ(t+1)−Φ(t)≤B，则前 T 步总代价不超过 T·B+Φ(0)−Φ(T)。势能不要求非负，因此保留完整的端点修正项。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:25:27.601031+00:00"
+        },
+        {
+          "task_id": "generic:yao_minimax_expected_cost_le",
+          "lean_theorem": "yao_minimax_expected_cost_le",
+          "summary": "对非空有限确定性算法集 A、非空有限输入集 X、非负代价 cost，以及任意归一化非负输入分布 p 和算法分布 q，p 下最小确定性期望代价不超过 q 下最大输入期望代价。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:28:22.720978+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ALG-02",
+      "track": "track3_mathlib2_bridge",
+      "name": "单色矩形覆盖与愚弄集通信下界 / monochromatic rectangles and fooling sets",
+      "bottleneck_pattern": "需要对通信协议的目标颜色叶子矩形数建立下界，而直接分析全部协议树结构过于复杂。",
+      "core_transformation": "选取同色愚弄集 S：任意两不同点至少一个交叉点异色。为 S 中每点选择覆盖它的单色矩形；若两点映入同一矩形，则两交叉点均落在该矩形并同色，矛盾。因此选择映射单射，得 |S| ≤ |R|。确定性二进制协议若至多 c 位通信，则叶子数至多 2^c；结合矩形界得到通信位数下界。",
+      "required_hypotheses": [
+        "布尔函数 f、目标颜色 c、有限同色点集 S；每对不同点至少一个交叉点取值不为 c。",
+        "有限矩形族 R 中每个矩形均为 c-单色且覆盖 S；无需假设矩形互不相交。",
+        "从矩形数到比特数的延伸还需协议叶子对应矩形及叶子数上界。"
+      ],
+      "failure_conditions": [
+        "只有同色对角点而无交叉点条件，不能保证每矩形至多覆盖一个愚弄集点。",
+        "非矩形覆盖不能使用该单射论证。",
+        "随机化协议的有错矩形需要额外误差分析。"
+      ],
+      "variant_directions": [
+        "对目标颜色分别构造覆盖下界。",
+        "连接确定性通信树叶子矩形计数与愚弄集基数界。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "通信复杂度",
+        "单色矩形",
+        "矩形覆盖",
+        "愚弄集",
+        "交叉点",
+        "communication complexity",
+        "monochromatic rectangle",
+        "rectangle cover",
+        "fooling set",
+        "crossing pair",
+        "injective selection",
+        "deterministic protocol",
+        "communication lower bound",
+        "Finset.card",
+        "Finset.card_le_card_of_injective",
+        "Subtype.ext",
+        "Classical.choose"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:fooling_set_rectangle_cover_lower_bound",
+          "lean_theorem": "fooling_set_rectangle_cover_lower_bound",
+          "summary": "设 S 是布尔函数 f 的目标颜色 c 的有限愚弄集：S 内每点取值为 c，任意两不同点至少一个交叉点取值不是 c。若有限族 R 的每个矩形上 f 恒为 c，且 R 覆盖 S，则 S 的基数不超过 R 的基数。（Lean 4.36.0 独立认证；仅标准三公理；代码见公共认证引理资产。）",
+          "verified_at": "2026-12-14T06:25:56.199126+00:00"
         }
       ]
     }

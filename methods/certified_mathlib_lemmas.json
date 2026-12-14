@@ -1,0 +1,797 @@
+[
+  {
+    "id": "15a02abcf31c4872b48e3a4febacb0da",
+    "name": "gd_smooth_descent_step",
+    "domain": "ai",
+    "statement_nl": "对任意有限维实坐标空间上的实值函数，若在 x 处满足给定一阶向量 g 和正参数 L 的全局二次上界，则沿 −g 方向采用步长 1/L 更新后，函数值至少下降各坐标 gᵢ 平方和的 1/(2L) 倍。",
+    "method_hint": "将更新点 yᵢ=xᵢ−gᵢ/L 代入二次上界，逐坐标通分化简线性项与二次项，再分配有限求和得到下降量。",
+    "keywords_en": [
+      "gradient descent",
+      "smoothness inequality",
+      "quadratic upper bound",
+      "descent lemma",
+      "inverse smoothness stepsize",
+      "squared gradient norm",
+      "Fintype",
+      "Finset.sum_congr",
+      "Finset.mul_sum",
+      "field_simp"
+    ],
+    "code": "theorem gd_smooth_descent_step {ι : Type*} [Fintype ι]\n    (f : (ι → ℝ) → ℝ) (x g : ι → ℝ) (L : ℝ) (hL : 0 < L)\n    (hquad : ∀ y : ι → ℝ, f y ≤ f x + (∑ i, g i * (y i - x i)) +\n      (L / 2) * (∑ i, (y i - x i) ^ 2)) :\n    f (fun i => x i - (1 / L) * g i) ≤\n      f x - (1 / (2 * L)) * (∑ i, (g i) ^ 2) := by\n  let y : ι → ℝ := fun i => x i - (1 / L) * g i\n  have hLn : L ≠ 0 := ne_of_gt hL\n  have hid : (∑ i, g i * (y i - x i)) +\n      (L / 2) * (∑ i, (y i - x i) ^ 2) =\n      -(1 / (2 * L)) * (∑ i, (g i) ^ 2) := by\n    rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro i hi\n    dsimp [y]\n    field_simp\n    <;> ring\n  have h := hquad y\n  change f y ≤ _\n  linarith [hid]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c1315eee14c6492eb1678208a1c38a08",
+    "name": "pl_geometric_convergence_bound",
+    "domain": "ai",
+    "statement_nl": "设非负误差序列 e 满足 e(t+1)≤(1−η)e(t)，其中 0≤η≤1。则任意自然数 t 都满足 e(t)≤(1−η)^t e(0)，且 e(t)≤exp(−ηt)e(0)。",
+    "method_hint": "归纳迭代单步收缩不等式得到几何界，再由指数函数的切线界 1−η≤exp(−η)，对非负底数取自然数幂并乘以非负初始误差，得到指数界。",
+    "keywords_en": [
+      "Polyak–Łojasiewicz inequality",
+      "geometric convergence",
+      "linear convergence rate",
+      "error recurrence",
+      "exponential envelope",
+      "nonnegative sequence",
+      "Real.exp",
+      "Real.add_one_le_exp",
+      "Real.exp_nat_mul",
+      "pow_succ"
+    ],
+    "code": "theorem pl_geometric_convergence_bound (e : ℕ → ℝ) (η : ℝ)\n    (he : ∀ t, 0 ≤ e t) (hη0 : 0 ≤ η) (hη1 : η ≤ 1)\n    (hstep : ∀ t, e (t + 1) ≤ (1 - η) * e t) :\n    ∀ t, e t ≤ (1 - η) ^ t * e 0 ∧\n      e t ≤ Real.exp (-(η * (t : ℝ))) * e 0 := by\n  have hbase0 : 0 ≤ 1 - η := sub_nonneg.mpr hη1\n  have hgeo : ∀ t, e t ≤ (1 - η) ^ t * e 0 := by\n    intro t\n    induction t with\n    | zero => simp\n    | succ t ih =>\n      calc\n        e (t + 1) ≤ (1 - η) * e t := hstep t\n        _ ≤ (1 - η) * ((1 - η) ^ t * e 0) :=\n          mul_le_mul_of_nonneg_left ih hbase0\n        _ = (1 - η) ^ (t + 1) * e 0 := by rw [pow_succ]; ring\n  have hbase : 1 - η ≤ Real.exp (-η) := by\n    linarith [Real.add_one_le_exp (-η)]\n  intro t\n  refine ⟨hgeo t, (hgeo t).trans ?_⟩\n  apply mul_le_mul_of_nonneg_right _ (he 0)\n  calc\n    (1 - η) ^ t ≤ (Real.exp (-η)) ^ t := by gcongr\n    _ = Real.exp (-(η * (t : ℝ))) := by\n      rw [← Real.exp_nat_mul]\n      congr 1\n      ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "e70476a7107c400ba6b390c4a609cb94",
+    "name": "bellman_contraction_fixed_point_error",
+    "domain": "ai",
+    "statement_nl": "在任意度量空间中，若映射 T 是模数 0≤γ<1 的压缩映射且 vStar 为其不动点，则第 k 次迭代到不动点的距离不超过初始距离的 γ^k 倍；任意 v 到不动点的距离还不超过残差 dist(T v,v) 的 1/(1−γ) 倍。",
+    "method_hint": "对迭代次数归纳，依次使用不动点等式与压缩界。残差界由三角不等式及压缩界推出 (1−γ)dist(v,vStar)≤dist(T v,v)，再除以正数 1−γ。",
+    "keywords_en": [
+      "Bellman operator",
+      "contraction mapping",
+      "fixed point error",
+      "value iteration",
+      "residual bound",
+      "discount factor",
+      "MetricSpace",
+      "Function.iterate_succ_apply'",
+      "dist_triangle",
+      "le_div_iff₀"
+    ],
+    "code": "theorem bellman_contraction_fixed_point_error {α : Type*} [MetricSpace α]\n    (T : α → α) (γ : ℝ) (vStar : α) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)\n    (hT : ∀ u v, dist (T u) (T v) ≤ γ * dist u v) (hfix : T vStar = vStar) :\n    (∀ k v, dist (T^[k] v) vStar ≤ γ ^ k * dist v vStar) ∧\n      (∀ v, dist v vStar ≤ (1 - γ)⁻¹ * dist (T v) v) := by\n  constructor\n  · intro k\n    induction k with\n    | zero => intro v; simp\n    | succ k ih =>\n      intro v\n      calc\n        dist (T^[k + 1] v) vStar = dist (T (T^[k] v)) (T vStar) := by\n          rw [Function.iterate_succ_apply', hfix]\n        _ ≤ γ * dist (T^[k] v) vStar := hT _ _\n        _ ≤ γ * (γ ^ k * dist v vStar) := mul_le_mul_of_nonneg_left (ih v) hγ0\n        _ = γ ^ (k + 1) * dist v vStar := by rw [pow_succ]; ring\n  · intro v\n    have hc := hT v vStar\n    rw [hfix] at hc\n    have ht := dist_triangle v (T v) vStar\n    rw [dist_comm v (T v)] at ht\n    rw [← div_eq_inv_mul]\n    apply (le_div_iff₀ (sub_pos.mpr hγ1)).2\n    nlinarith",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a9f5329c55b14c3198bf76cb2f10c165",
+    "name": "minimax_weak_duality_finset",
+    "domain": "econ",
+    "statement_nl": "任意非空有限纯策略集上的实值零和支付函数，其最大最小支付不超过最小最大支付。",
+    "method_hint": "固定纯策略对的支付夹在该行最小支付与该列最大支付之间；对行取有限最大值、对列取有限最小值，即得弱对偶。",
+    "keywords_en": [
+      "minimax inequality",
+      "weak duality",
+      "zero-sum game",
+      "finite payoff matrix",
+      "maximin",
+      "minimax",
+      "Finset.sup'",
+      "Finset.inf'",
+      "Finset.sup'_le",
+      "Finset.le_inf'"
+    ],
+    "code": "theorem minimax_weak_duality_finset {α β : Type*}\n    (sx : Finset α) (sy : Finset β) (hx : sx.Nonempty) (hy : sy.Nonempty)\n    (u : α → β → ℝ) :\n    sx.sup' hx (fun x => sy.inf' hy (fun y => u x y)) ≤\n      sy.inf' hy (fun y => sx.sup' hx (fun x => u x y)) := by\n  refine Finset.sup'_le hx _ ?_\n  intro x hx'\n  refine Finset.le_inf' hy _ ?_\n  intro y hy'\n  exact (Finset.inf'_le (fun y => u x y) hy').trans\n    (Finset.le_sup' (fun x => u x y) hx')",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "e6c19de418d04d59a239157c483f2457",
+    "name": "vickrey_second_price_truthful",
+    "domain": "econ",
+    "statement_nl": "二价密封拍卖中，最高竞争报价不超过自己的报价时获胜并支付该竞争报价；任意私值和任意偏离报价下，真实报价所得效用都不低于偏离报价所得效用，平局按获胜处理。",
+    "method_hint": "按偏离报价与真实私值是否达到竞争报价阈值分为四种情况；两者同侧时效用相同，异侧时由私值减支付的符号比较效用。",
+    "keywords_en": [
+      "Vickrey auction",
+      "second-price auction",
+      "truthful bidding",
+      "dominant strategy",
+      "incentive compatibility",
+      "private valuation",
+      "quasilinear utility",
+      "threshold payment",
+      "ite",
+      "linarith"
+    ],
+    "code": "theorem vickrey_second_price_truthful (v bStar b : ℝ) :\n    (if bStar ≤ b then v - bStar else 0) ≤\n      (if bStar ≤ v then v - bStar else 0) := by\n  split_ifs <;> linarith",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "5584fa48992149d492fc30fd71289c49",
+    "name": "hedge_potential_log_sum_exp_step",
+    "domain": "econ",
+    "statement_nl": "有限动作集上，严格正权重的总和为正、损失均在零与一之间且学习率为正时，指数更新后的总权重与原总权重之比的对数，不超过负的指数折扣系数乘以加权平均损失。",
+    "method_hint": "用指数函数在零和负学习率之间的凸弦界逐项控制更新权重，求和并除以正总权重，再以正数上 log(z)≤z−1 收束。",
+    "keywords_en": [
+      "Hedge algorithm",
+      "multiplicative weights",
+      "logarithmic potential",
+      "exponential chord bound",
+      "weighted loss",
+      "learning rate",
+      "Real.exp",
+      "Real.log",
+      "convexOn_exp",
+      "Finset.sum_le_sum",
+      "Real.log_le_sub_one_of_pos"
+    ],
+    "code": "open scoped BigOperators\n\n\ntheorem hedge_potential_log_sum_exp_step\n    {ι : Type*} [Fintype ι]\n    (w ℓ : ι → ℝ) (η : ℝ)\n    (hw : ∀ i, 0 < w i)\n    (hwSum : 0 < ∑ i, w i)\n    (hℓ : ∀ i, 0 ≤ ℓ i ∧ ℓ i ≤ 1)\n    (_hη : 0 < η) :\n    Real.log ((∑ i, w i * Real.exp (-(η * ℓ i))) / (∑ i, w i)) ≤\n      -((1 - Real.exp (-η)) * ((∑ i, w i * ℓ i) / (∑ i, w i))) := by\n  classical\n  have hchord (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :\n      Real.exp (-(η * x)) ≤ 1 - (1 - Real.exp (-η)) * x := by\n    have hc := convexOn_exp.2\n      (Set.mem_univ (0 : ℝ)) (Set.mem_univ (-η))\n      (show 0 ≤ 1 - x by linarith) hx0\n      (show 1 - x + x = 1 by ring)\n    have heq : x * -η = -(η * x) := by ring\n    simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one, heq] at hc\n    calc\n      Real.exp (-(η * x)) ≤ 1 - x + x * Real.exp (-η) := hc\n      _ = 1 - (1 - Real.exp (-η)) * x := by ring\n  have huniv : (Finset.univ : Finset ι).Nonempty := by\n    by_contra h\n    have he := Finset.not_nonempty_iff_eq_empty.mp h\n    simp [he] at hwSum\n  have hZ : 0 < ∑ i, w i * Real.exp (-(η * ℓ i)) :=\n    Finset.sum_pos\n      (fun i _ => mul_pos (hw i) (Real.exp_pos _)) huniv\n  have hsum :\n      (∑ i, w i * Real.exp (-(η * ℓ i))) ≤\n        (∑ i, w i) - (1 - Real.exp (-η)) * (∑ i, w i * ℓ i) := by\n    calc\n      _ ≤ ∑ i, w i * (1 - (1 - Real.exp (-η)) * ℓ i) := by\n        apply Finset.sum_le_sum\n        intro i _\n        exact mul_le_mul_of_nonneg_left\n          (hchord (ℓ i) (hℓ i).1 (hℓ i).2) (hw i).le\n      _ = _ := by\n        simp only [mul_sub, mul_one, Finset.sum_sub_distrib]\n        congr 1\n        rw [Finset.mul_sum]\n        apply Finset.sum_congr rfl\n        intro i _\n        ring\n  calc\n    _ ≤ ((∑ i, w i * Real.exp (-(η * ℓ i))) / (∑ i, w i)) - 1 :=\n      Real.log_le_sub_one_of_pos (div_pos hZ hwSum)\n    _ ≤ (((∑ i, w i) -\n          (1 - Real.exp (-η)) * (∑ i, w i * ℓ i)) / (∑ i, w i)) - 1 :=\n      sub_le_sub_right ((div_le_div_iff_of_pos_right hwSum).2 hsum) 1\n    _ = _ := by\n      field_simp [ne_of_gt hwSum] <;> ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "7c91271d52ce4627be0bc1c7cfacef42",
+    "name": "amortized_potential_telescoping_bound",
+    "domain": "alg",
+    "statement_nl": "对任意实值实际代价序列 c、势能序列 Φ 和单步摊还上界 B，若每个 t<T 满足 c(t)+Φ(t+1)−Φ(t)≤B，则前 T 步总代价不超过 T·B+Φ(0)−Φ(T)。势能不要求非负，因此保留完整的端点修正项。",
+    "method_hint": "对运行长度 T 归纳，将前 T 步的界与最后一步摊还不等式相加；相邻势能抵消，Finset.sum_range_succ 和线性算术得到望远镜界。",
+    "keywords_en": [
+      "amortized analysis",
+      "potential method",
+      "telescoping sum",
+      "aggregate cost",
+      "endpoint potential",
+      "Finset.range",
+      "Finset.sum_range_succ",
+      "Nat.cast",
+      "linarith"
+    ],
+    "code": "theorem amortized_potential_telescoping_bound\n    (c Φ : ℕ → ℝ) (B : ℝ) (T : ℕ)\n    (hstep : ∀ t < T, c t + Φ (t + 1) - Φ t ≤ B) :\n    (∑ t ∈ Finset.range T, c t) ≤ (T : ℝ) * B + Φ 0 - Φ T := by\n  revert hstep\n  induction T with\n  | zero =>\n      intro hstep\n      simp\n  | succ T ih =>\n      intro hstep\n      have hprev := ih (fun t ht => hstep t (Nat.lt_succ_of_lt ht))\n      have hlast := hstep T (Nat.lt_succ_self T)\n      rw [Finset.sum_range_succ]\n      push_cast\n      linarith",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0f97467854c945a7b3cb08e667bd86f3",
+    "name": "fooling_set_rectangle_cover_lower_bound",
+    "domain": "alg",
+    "statement_nl": "设 S 是布尔函数 f 的目标颜色 c 的有限愚弄集：S 内每点取值为 c，任意两不同点至少一个交叉点取值不是 c。若有限族 R 的每个矩形上 f 恒为 c，且 R 覆盖 S，则 S 的基数不超过 R 的基数。",
+    "method_hint": "为每个愚弄集点选择一个覆盖它的单色矩形。若两个不同点选中同一矩形，两个交叉点也都属于该矩形，与愚弄集条件矛盾。因此选择映射单射，用有限集基数单射界结束。",
+    "keywords_en": [
+      "communication complexity",
+      "fooling set",
+      "monochromatic rectangle",
+      "rectangle cover",
+      "crossing pair",
+      "injective selection",
+      "Finset.card",
+      "Finset.card_le_card_of_injective",
+      "Subtype.ext",
+      "Classical.choose"
+    ],
+    "code": "theorem fooling_set_rectangle_cover_lower_bound\n    {α β : Type*} [DecidableEq α] [DecidableEq β]\n    (f : α → β → Bool) (c : Bool) (S : Finset (α × β))\n    (R : Finset (Finset α × Finset β))\n    (hvalue : ∀ p ∈ S, f p.1 p.2 = c)\n    (hfool : ∀ p ∈ S, ∀ q ∈ S, p ≠ q →\n      f p.1 q.2 ≠ c ∨ f q.1 p.2 ≠ c)\n    (hcover : ∀ p ∈ S, ∃ r ∈ R, p.1 ∈ r.1 ∧ p.2 ∈ r.2)\n    (hmono : ∀ r ∈ R, ∀ x ∈ r.1, ∀ y ∈ r.2, f x y = c) :\n    S.card ≤ R.card := by\n  classical\n  let select : ↥S → ↥R := fun p =>\n    ⟨(hcover p p.property).choose, (hcover p p.property).choose_spec.1⟩\n  have hselect (p : ↥S) :\n      p.val.1 ∈ (select p).val.1 ∧ p.val.2 ∈ (select p).val.2 :=\n    (hcover p p.property).choose_spec.2\n  apply Finset.card_le_card_of_injective (f := select)\n  intro p q hpq\n  apply Subtype.ext\n  by_contra hne\n  have heq : (select p).val = (select q).val := congrArg Subtype.val hpq\n  have hp := hselect p\n  have hq := hselect q\n  have hqx : q.val.1 ∈ (select p).val.1 := by\n    rw [heq]\n    exact hq.1\n  have hqy : q.val.2 ∈ (select p).val.2 := by\n    rw [heq]\n    exact hq.2\n  have hrectangle := hmono (select p).val (select p).property\n  rcases hfool p.val p.property q.val q.property hne with h | h\n  · exact h (hrectangle p.val.1 hp.1 q.val.2 hqy)\n  · exact h (hrectangle q.val.1 hqx p.val.2 hp.2)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "8525785cf9c545628a9e59ad26b85148",
+    "name": "yao_minimax_expected_cost_le",
+    "domain": "alg",
+    "statement_nl": "对非空有限确定性算法集 A、非空有限输入集 X、非负代价 cost，以及任意归一化非负输入分布 p 和算法分布 q，p 下最小确定性期望代价不超过 q 下最大输入期望代价。",
+    "method_hint": "先用 q 的非负性和归一化将最小确定性期望夹在联合期望之下，交换两个有限求和，再用 p 的非负性和归一化将联合期望夹在最大随机化输入代价之下。",
+    "keywords_en": [
+      "Yao minimax principle",
+      "randomized algorithm",
+      "distributional complexity",
+      "expected cost",
+      "probability simplex",
+      "weak duality",
+      "Finset.inf'",
+      "Finset.sup'",
+      "Finset.sum_comm",
+      "Finset.mul_sum"
+    ],
+    "code": "theorem yao_minimax_expected_cost_le\n    {A X : Type*} [Fintype A] [Nonempty A] [Fintype X] [Nonempty X]\n    (cost : A → X → ℝ) (p : X → ℝ) (q : A → ℝ)\n    (hcost : ∀ a x, 0 ≤ cost a x)\n    (hp : ∀ x, 0 ≤ p x) (hp_sum : ∑ x, p x = 1)\n    (hq : ∀ a, 0 ≤ q a) (hq_sum : ∑ a, q a = 1) :\n    (Finset.univ : Finset A).inf' Finset.univ_nonempty\n        (fun a => ∑ x, p x * cost a x) ≤\n      (Finset.univ : Finset X).sup' Finset.univ_nonempty\n        (fun x => ∑ a, q a * cost a x) := by\n  classical\n  let m := (Finset.univ : Finset A).inf' Finset.univ_nonempty\n    (fun a => ∑ x, p x * cost a x)\n  let M := (Finset.univ : Finset X).sup' Finset.univ_nonempty\n    (fun x => ∑ a, q a * cost a x)\n  have hm (a : A) : m ≤ ∑ x, p x * cost a x :=\n    Finset.inf'_le (fun a => ∑ x, p x * cost a x) (Finset.mem_univ a)\n  have hM (x : X) : (∑ a, q a * cost a x) ≤ M :=\n    Finset.le_sup' (fun x => ∑ a, q a * cost a x) (Finset.mem_univ x)\n  change m ≤ M\n  calc\n    m = ∑ a, q a * m := by rw [← Finset.sum_mul, hq_sum, one_mul]\n    _ ≤ ∑ a, q a * (∑ x, p x * cost a x) :=\n      Finset.sum_le_sum (fun a _ => mul_le_mul_of_nonneg_left (hm a) (hq a))\n    _ = ∑ x, p x * (∑ a, q a * cost a x) := by\n      simp_rw [Finset.mul_sum]\n      rw [Finset.sum_comm]\n      apply Finset.sum_congr rfl\n      intro x hx\n      apply Finset.sum_congr rfl\n      intro a ha\n      ring\n    _ ≤ ∑ x, p x * M :=\n      Finset.sum_le_sum (fun x _ => mul_le_mul_of_nonneg_left (hM x) (hp x))\n    _ = M := by rw [← Finset.sum_mul, hp_sum, one_mul]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "4a63579aa4af40a3b92a2b67734ad9ff",
+    "name": "frobenius_neumann_power_remainder_le",
+    "domain": "linear_algebra",
+    "statement_nl": "有限复方阵 M 的 Frobenius 范数不超过 α，且 0≤α<1、n>0 时，逆矩阵余项满足 ‖(1−Mⁿ)⁻¹−1‖≤αⁿ/(1−αⁿ)。",
+    "method_hint": "以 Frobenius 范数的乘法次可乘性控制 Mⁿ；把逆矩阵表示为收敛几何级数，并估计从一次项开始的尾和。",
+    "keywords_en": [
+      "Frobenius norm",
+      "Neumann series",
+      "matrix inverse",
+      "geometric series",
+      "submultiplicativity",
+      "Matrix.nonsing_inv_eq_ringInverse",
+      "norm_pow_le'",
+      "geom_series_eq_inverse",
+      "tsum_iterate_mul_le_of_norm_lt_one"
+    ],
+    "code": "open scoped Matrix.Norms.Frobenius\n\ntheorem frobenius_neumann_power_remainder_le {ι : Type*} [Fintype ι] [DecidableEq ι]\n    (M : Matrix ι ι ℂ) (α : ℝ) (n : ℕ)\n    (hα : 0 ≤ α) (hα1 : α < 1) (hn : 0 < n) (hM : ‖M‖ ≤ α) :\n    ‖((1 - M ^ n)⁻¹ - 1)‖ ≤ α ^ n / (1 - α ^ n) := by\n  have hp : ‖M ^ n‖ ≤ α ^ n :=\n    (norm_pow_le' M hn).trans (pow_le_pow_left₀ (norm_nonneg M) hM n)\n  have hαn : α ^ n < 1 := pow_lt_one₀ hα hα1 (Nat.ne_of_gt hn)\n  have hMn : ‖M ^ n‖ < 1 := hp.trans_lt hαn\n  rw [Matrix.nonsing_inv_eq_ringInverse, ← geom_series_eq_inverse _ hMn,\n    ← geom_series_succ _ hMn]\n  have hbound := tsum_iterate_mul_le_of_norm_lt_one (M ^ n) hMn\n  simp only [mul_right_iterate_apply_self] at hbound\n  exact hbound.trans (div_le_div₀ (pow_nonneg hα n) hp (sub_pos.mpr hαn)\n    (sub_le_sub_left hp 1))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "dca9e00cd7824a7bbaa4ea3b1a85d4ef",
+    "name": "gram_frobenius_perturbation_card_le",
+    "domain": "linear_algebra",
+    "statement_nl": "设 A 为 ι×κ 复矩阵，AAᴴ=mI−H，其中 m>0，0≤α<1，且 H 的 Frobenius 范数不超过 αm，则行指标数不超过列指标数：card ι≤card κ。",
+    "method_hint": "将 Gram 恒等式除以正数 m，利用范数小于一保证 I−H/m 可逆；比较乘积秩、左因子秩与列数。",
+    "keywords_en": [
+      "Gram matrix",
+      "Frobenius norm",
+      "matrix rank",
+      "conjugate transpose",
+      "invertibility",
+      "dimension bound",
+      "Matrix.rank_of_isUnit",
+      "Matrix.rank_mul_le_left",
+      "Matrix.rank_le_card_width",
+      "isUnit_one_sub_of_norm_lt_one"
+    ],
+    "code": "open scoped Matrix.Norms.Frobenius\n\ntheorem gram_frobenius_perturbation_card_le {ι κ : Type*}\n    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]\n    (A : Matrix ι κ ℂ) (H : Matrix ι ι ℂ) (m α : ℝ)\n    (hm : 0 < m) (hα : 0 ≤ α) (hα1 : α < 1)\n    (hgram : A * A.conjTranspose = (m : ℂ) • 1 - H)\n    (hH : ‖H‖ ≤ α * m) : Fintype.card ι ≤ Fintype.card κ := by\n  have hmC : (m : ℂ) ≠ 0 := by exact_mod_cast (ne_of_gt hm)\n  have hscaled : ‖(m : ℂ)⁻¹ • H‖ ≤ α := by\n    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hm]\n    exact (inv_mul_le_iff₀ hm).mpr (by simpa only [mul_comm] using hH)\n  have hfactor : 1 - (m : ℂ)⁻¹ • H = ((m : ℂ)⁻¹ • A) * A.conjTranspose := by\n    rw [Matrix.smul_mul, hgram, smul_sub, smul_smul, inv_mul_cancel₀ hmC, one_smul]\n  have hu : IsUnit (1 - (m : ℂ)⁻¹ • H) :=\n    isUnit_one_sub_of_norm_lt_one (hscaled.trans_lt hα1)\n  calc\n    Fintype.card ι = (1 - (m : ℂ)⁻¹ • H).rank := (Matrix.rank_of_isUnit _ hu).symm\n    _ = (((m : ℂ)⁻¹ • A) * A.conjTranspose).rank := congrArg Matrix.rank hfactor\n    _ ≤ ((m : ℂ)⁻¹ • A).rank := Matrix.rank_mul_le_left _ _\n    _ ≤ Fintype.card κ := Matrix.rank_le_card_width _",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "150b6f16eb7a48c39fc6bfb505f7f3dd",
+    "name": "hermitian_trace_zero_frobenius_eigenvalue_bound",
+    "domain": "linear_algebra",
+    "statement_nl": "非空有限指标上的零迹 Hermitian 复矩阵 A，其实特征值平方和等于 Frobenius 范数平方；每个特征值的绝对值至多为 ‖A‖F√((card ι−1)/card ι)。",
+    "method_hint": "由 Hermitian 谱分解计算 trace(A²)，并与逐项模平方和比较；零迹给出特征值和为零，在去掉一个指标后应用 Cauchy–Schwarz 得到紧的维数因子。",
+    "keywords_en": [
+      "Hermitian matrix",
+      "zero trace",
+      "eigenvalue bound",
+      "Frobenius norm",
+      "spectral theorem",
+      "Cauchy Schwarz inequality",
+      "Matrix.IsHermitian.eigenvalues",
+      "Matrix.trace",
+      "sq_sum_le_card_mul_sum_sq",
+      "Real.sqrt_sq"
+    ],
+    "code": "open scoped BigOperators Matrix.Norms.Frobenius\n\ntheorem hermitian_trace_zero_frobenius_eigenvalue_bound {ι : Type*}\n    [Fintype ι] [DecidableEq ι] [Nonempty ι]\n    (A : Matrix ι ι ℂ) (hA : A.IsHermitian) (htrace : A.trace = 0) :\n    (∑ i, (hA.eigenvalues i) ^ 2 = ‖A‖ ^ 2) ∧\n      ∀ i, |hA.eigenvalues i| ≤ ‖A‖ *\n        Real.sqrt (((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) := by\n  classical\n  have htracepow : (A ^ 2).trace = ∑ i, ((hA.eigenvalues i : ℂ) ^ 2) := by\n    have hspec : A ^ 2 = Unitary.conjStarAlgAut ℂ _ hA.eigenvectorUnitary\n        (Matrix.diagonal (fun i => (hA.eigenvalues i : ℂ) ^ 2)) := by\n      conv_lhs => rw [hA.spectral_theorem]\n      rw [← map_pow]\n      congr 1\n      simp [pow_two, Matrix.diagonal_mul_diagonal]\n    rw [hspec, Unitary.conjStarAlgAut_apply, Matrix.trace_mul_cycle,\n      Unitary.coe_star_mul_self, one_mul, Matrix.trace_diagonal]\n  have htracesq : (A ^ 2).trace.re = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by\n    rw [pow_two, Matrix.trace, Complex.re_sum]\n    apply Finset.sum_congr rfl\n    intro i hi\n    change ((A * A) i i).re = _\n    rw [Matrix.mul_apply, Complex.re_sum]\n    apply Finset.sum_congr rfl\n    intro j hj\n    rw [← hA.apply j i]\n    simp only [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,\n      Complex.norm_def, Complex.normSq_apply]\n    rw [Real.sq_sqrt (by nlinarith [sq_nonneg (A j i).re, sq_nonneg (A j i).im])]\n    ring\n  have heigensq : ∑ i, (hA.eigenvalues i) ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by\n    have h := congrArg Complex.re htracepow\n    rw [htracesq] at h\n    simpa only [Complex.re_sum, ← Complex.ofReal_pow, Complex.ofReal_re,\n      RCLike.ofReal_re] using h.symm\n  have hfrob : ‖A‖ ^ 2 = ∑ i, ∑ j, ‖A i j‖ ^ 2 := by\n    rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]\n    simp only [Real.rpow_two]\n    apply Real.sq_sqrt\n    positivity\n  have hsum : ∑ i, hA.eigenvalues i = 0 := by\n    have h := congrArg Complex.re hA.trace_eq_sum_eigenvalues\n    simpa [htrace] using h.symm\n  have heq : ∑ i, (hA.eigenvalues i) ^ 2 = ‖A‖ ^ 2 := heigensq.trans hfrob.symm\n  refine ⟨heq, ?_⟩\n  have hzero_bound (v : ι → ℝ) (α : ℝ) (hα : 0 ≤ α)\n      (hsum : ∑ j, v j = 0) (hsq : ∑ j, (v j)^2 ≤ α^2) (i : ι) :\n      |v i| ≤ α * Real.sqrt (((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) := by\n    classical\n    have hd : 1 ≤ Fintype.card ι := Fintype.card_pos\n    have hdpos : (0 : ℝ) < Fintype.card ι := by exact_mod_cast hd\n    have hdm : (0 : ℝ) ≤ (Fintype.card ι : ℝ) - 1 := by\n      have hh : (1 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hd\n      linarith\n    have hcard : ((Finset.univ.erase i).card : ℝ) = (Fintype.card ι : ℝ) - 1 := by\n      rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Nat.cast_sub hd]\n      norm_num\n    have hsum' : ∑ j ∈ Finset.univ.erase i, v j = -v i := by\n      have he := Finset.sum_erase_add Finset.univ v (Finset.mem_univ i)\n      simp only [hsum] at he\n      linarith\n    have hsq' : ∑ j ∈ Finset.univ.erase i, (v j)^2 ≤ α^2 - (v i)^2 := by\n      have he := Finset.sum_erase_add Finset.univ (fun j => (v j)^2) (Finset.mem_univ i)\n      linarith\n    have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.univ.erase i) (f := v)\n    rw [hsum', hcard, neg_sq] at hcs\n    have hmul := mul_le_mul_of_nonneg_left hsq' hdm\n    have hb : (v i)^2 ≤ α^2 * (((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) := by\n      rw [← mul_div_assoc, le_div_iff₀ hdpos]\n      nlinarith\n    calc\n      |v i| = Real.sqrt ((v i)^2) := (Real.sqrt_sq_eq_abs _).symm\n      _ ≤ Real.sqrt (α^2 * (((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ))) :=\n        Real.sqrt_le_sqrt hb\n      _ = α * Real.sqrt (((Fintype.card ι : ℝ) - 1) / (Fintype.card ι : ℝ)) := by\n        rw [Real.sqrt_mul (sq_nonneg α), Real.sqrt_sq hα]\n  exact fun i => hzero_bound hA.eigenvalues ‖A‖ (norm_nonneg A) hsum heq.le i",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "b0a41496b45e404f8234ad8c1ace4118",
+    "name": "bernoulli_subset_card_exponential_tail",
+    "domain": "有限概率与组合分析",
+    "statement_nl": "设有限类型 G 上每个元素以概率 τ 独立入样，0≤τ≤1。任意实数 c 下，基数超过 cτ|G| 的所有子集的伯努利权重之和至多 exp((2−c)τ|G|)；特别地 c=3 时上界为 exp(−τ|G|)。",
+    "method_hint": "用 Fintype.sum_pow_mul_eq_add_pow 计算基数的指数矩，结合 exp(1)≤3 和 1+2τ≤exp(2τ)，再逐项应用指数 Markov 界。",
+    "keywords_en": [
+      "Bernoulli sampling",
+      "cardinality upper tail",
+      "exponential Markov inequality",
+      "moment generating function",
+      "finite subset",
+      "Fintype.sum_pow_mul_eq_add_pow",
+      "Real.exp_nat_mul",
+      "Real.exp_one_lt_three",
+      "Finset.sum_le_sum"
+    ],
+    "code": "open scoped BigOperators\n\ntheorem bernoulli_subset_card_exponential_tail {G : Type*}\n    [Fintype G] [DecidableEq G] (τ c : ℝ) (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1) :\n    (∑ Ω : Finset G,\n      if c * (τ * (Fintype.card G : ℝ)) < (Ω.card : ℝ)\n      then τ ^ Ω.card * (1 - τ) ^ (Fintype.card G - Ω.card) else 0) ≤\n      Real.exp ((2 - c) * (τ * (Fintype.card G : ℝ))) := by\n  classical\n  let x := τ * (Fintype.card G : ℝ)\n  let w := fun Ω : Finset G =>\n    τ ^ Ω.card * (1 - τ) ^ (Fintype.card G - Ω.card)\n  have hw (Ω : Finset G) : 0 ≤ w Ω := by dsimp [w]; positivity\n  have hmoment : (∑ Ω : Finset G, w Ω * Real.exp (Ω.card : ℝ)) ≤\n      Real.exp (2 * x) := by\n    have hid : (∑ Ω : Finset G, w Ω * Real.exp (Ω.card : ℝ)) =\n        (τ * Real.exp 1 + (1 - τ)) ^ Fintype.card G := by\n      have h := Fintype.sum_pow_mul_eq_add_pow G (τ * Real.exp 1) (1 - τ)\n      simp only [mul_pow] at h\n      convert h using 1\n      apply Finset.sum_congr rfl\n      intro Ω hΩ\n      rw [show Real.exp (Ω.card : ℝ) = Real.exp 1 ^ Ω.card by\n        simpa using (Real.exp_nat_mul 1 Ω.card)]\n      dsimp [w]\n      ring\n    rw [hid]\n    calc\n      _ ≤ (Real.exp (2 * τ)) ^ Fintype.card G := by\n        apply pow_le_pow_left₀ (by positivity)\n        have he : Real.exp 1 ≤ 3 := Real.exp_one_lt_three.le\n        have hx := Real.add_one_le_exp (2 * τ)\n        nlinarith\n      _ = _ := by rw [← Real.exp_nat_mul]; dsimp [x]; congr 1; ring\n  change (∑ Ω : Finset G, if c * x < (Ω.card : ℝ) then w Ω else 0) ≤ _\n  calc\n    _ ≤ ∑ Ω : Finset G, Real.exp (-(c * x)) *\n        (w Ω * Real.exp (Ω.card : ℝ)) := by\n      apply Finset.sum_le_sum\n      intro Ω hΩ\n      split_ifs with h\n      · have he : 1 ≤ Real.exp (-(c * x)) * Real.exp (Ω.card : ℝ) := by\n          rw [← Real.exp_add, Real.one_le_exp_iff]\n          linarith\n        nlinarith [hw Ω]\n      · positivity\n    _ = Real.exp (-(c * x)) *\n        (∑ Ω : Finset G, w Ω * Real.exp (Ω.card : ℝ)) := by rw [Finset.mul_sum]\n    _ ≤ Real.exp (-(c * x)) * Real.exp (2 * x) :=\n      mul_le_mul_of_nonneg_left hmoment (Real.exp_pos _).le\n    _ = _ := by rw [← Real.exp_add]; congr 1; ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "1de6c72a2c234437986e1821b64d4aee",
+    "name": "sparse_unique_of_restricted_measurement_injective",
+    "domain": "稀疏恢复与线性代数",
+    "statement_nl": "设有限坐标集上的线性测量 A 在每个不超过 m 个坐标的支撑子空间上单射。若 f、g 的非零坐标数各自的两倍均不超过 m，且测量相同，则 f=g。",
+    "method_hint": "取两个支撑的并集，其基数由基数并集次可加性控制在 m 以内；将两向量限制于并集并以零延拓，由该支撑上的测量单射性推出相等。",
+    "keywords_en": [
+      "sparse recovery",
+      "restricted injectivity",
+      "linear measurement",
+      "support union",
+      "uniqueness",
+      "LinearMap",
+      "Function.Injective",
+      "Finset.card_union_le",
+      "zero extension"
+    ],
+    "code": "open scoped BigOperators\n\ntheorem sparse_unique_of_restricted_measurement_injective\n    {ι 𝕜 E : Type*} [Fintype ι] [DecidableEq ι] [Semiring 𝕜] [DecidableEq 𝕜]\n    [AddCommMonoid E] [Module 𝕜 E]\n    (A : (ι → 𝕜) →ₗ[𝕜] E) (m : ℕ)\n    (hA : ∀ T : Finset ι, T.card ≤ m →\n      Function.Injective (fun u : T → 𝕜 =>\n        A (fun i => if hi : i ∈ T then u ⟨i, hi⟩ else 0)))\n    (f g : ι → 𝕜)\n    (hf : 2 * (Finset.univ.filter (fun i => f i ≠ 0)).card ≤ m)\n    (hg : 2 * (Finset.univ.filter (fun i => g i ≠ 0)).card ≤ m)\n    (hfg : A f = A g) : f = g := by\n  classical\n  let Sf := Finset.univ.filter (fun i => f i ≠ 0)\n  let Sg := Finset.univ.filter (fun i => g i ≠ 0)\n  let T := Sf ∪ Sg\n  have hTc : T.card ≤ m := by\n    have hu := Finset.card_union_le Sf Sg\n    dsimp [T]\n    change 2 * Sf.card ≤ m at hf\n    change 2 * Sg.card ≤ m at hg\n    omega\n  have hext (v : ι → 𝕜)\n      (hv : (Finset.univ.filter (fun i => v i ≠ 0)) ⊆ T) :\n      (fun i => if hi : i ∈ T then v (⟨i, hi⟩ : T) else 0) = v := by\n    funext i\n    by_cases hi : i ∈ T\n    · simp [hi]\n    · have hz : v i = 0 := by\n        by_contra hn\n        exact hi (hv (by simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using hn))\n      simp [hi, hz]\n  have hfT : (Finset.univ.filter (fun i => f i ≠ 0)) ⊆ T :=\n    Finset.subset_union_left\n  have hgT : (Finset.univ.filter (fun i => g i ≠ 0)) ⊆ T :=\n    Finset.subset_union_right\n  have h : (fun i : T => f i) = (fun i : T => g i) := by\n    apply hA T hTc\n    simpa only [hext f hfT, hext g hgT] using hfg\n  have h' := congrArg\n    (fun u : T → 𝕜 => fun i => if hi : i ∈ T then u ⟨i, hi⟩ else 0) h\n  simpa only [hext f hfT, hext g hgT] using h' ",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "9e4ab1d693ea48dfbccd9a80c1e3c260",
+    "name": "finite_kl_divergence_nonneg",
+    "domain": "information theory",
+    "statement_nl": "任意有限类型上处处严格正且各自总和为一的实数概率质量函数 p、q，其 KL 散度 ∑ i, p i * log (p i / q i) 非负。",
+    "method_hint": "对 q i / p i 应用 log(x) ≤ x−1，乘以 p i 并改写对数商，得到 p i−q i ≤ p i log(p i/q i)，最后求和并使用两者归一化条件。",
+    "keywords_en": [
+      "Kullback-Leibler divergence",
+      "Gibbs inequality",
+      "finite probability distribution",
+      "probability mass function",
+      "logarithmic inequality",
+      "normalization",
+      "Real.log",
+      "Real.log_le_sub_one_of_pos",
+      "Finset.sum_le_sum"
+    ],
+    "code": "open scoped BigOperators\n\ntheorem finite_kl_divergence_nonneg {ι : Type} [Fintype ι]\n    (p q : ι → ℝ) (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)\n    (hp_total : ∑ i, p i = 1) (hq_total : ∑ i, q i = 1) :\n    0 ≤ ∑ i, p i * Real.log (p i / q i) := by\n  have h (i : ι) : p i - q i ≤ p i * Real.log (p i / q i) := by\n    have hl := Real.log_le_sub_one_of_pos (div_pos (hq i) (hp i))\n    have hm := mul_le_mul_of_nonneg_left hl (hp i).le\n    rw [Real.log_div (ne_of_gt (hq i)) (ne_of_gt (hp i))] at hm\n    rw [Real.log_div (ne_of_gt (hp i)) (ne_of_gt (hq i))]\n    have hid : p i * (q i / p i - 1) = q i - p i := by\n      field_simp [ne_of_gt (hp i)]\n    rw [hid] at hm\n    linarith\n  have hs := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) ↦ h i)\n  simpa [Finset.sum_sub_distrib, Finset.sum_neg_distrib, hp_total, hq_total] using hs",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "1daf512fb31f455aae32df70aa32bc29",
+    "name": "choose_le_exp_mul_div_pow",
+    "domain": "combinatorial analysis",
+    "statement_nl": "对任意自然数 n 及正整数 k，二项式系数满足 (n.choose k : ℝ) ≤ (exp(1) * n / k)^k；不要求 k ≤ n。",
+    "method_hint": "以指数级数单项上界证明 k^k ≤ k! exp(k)，再由下降阶乘界取得 choose(n,k) k! ≤ n^k，相乘并消去正分母 k^k。",
+    "keywords_en": [
+      "binomial coefficient",
+      "Stirling bound",
+      "exponential bound",
+      "factorial",
+      "descending factorial",
+      "Nat.choose",
+      "Nat.descFactorial_le_pow",
+      "Real.pow_div_factorial_le_exp",
+      "Real.exp_nat_mul"
+    ],
+    "code": "theorem choose_le_exp_mul_div_pow (n k : ℕ) (hk : 1 ≤ k) :\n    (n.choose k : ℝ) ≤ (Real.exp 1 * (n : ℝ) / (k : ℝ)) ^ k := by\n  have hk0 : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)\n  have hf : 0 < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k\n  have h1 : (k : ℝ) ^ k ≤ (k.factorial : ℝ) * Real.exp (k : ℝ) := by\n    have h := Real.pow_div_factorial_le_exp (k : ℝ) hk0.le k\n    have h' := (div_le_iff₀ hf).mp h\n    nlinarith\n  have h2 : (n.choose k : ℝ) * (k.factorial : ℝ) ≤ (n : ℝ) ^ k := by\n    have h := Nat.descFactorial_le_pow n k\n    rw [Nat.descFactorial_eq_factorial_mul_choose] at h\n    exact_mod_cast (by simpa only [mul_comm] using h)\n  have he : Real.exp (k : ℝ) = (Real.exp 1) ^ k := by\n    rw [← Real.exp_nat_mul]; simp\n  rw [he] at h1\n  rw [div_pow]\n  apply (le_div_iff₀ (pow_pos hk0 k)).2\n  have hh := mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg (n.choose k) : (0 : ℝ) ≤ _)\n  have hh' := mul_le_mul_of_nonneg_right h2 (pow_nonneg (Real.exp_pos 1).le k)\n  rw [mul_pow]\n  nlinarith [hh, hh']",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a22ab4346b2d46aa9a0485e78d6c2230",
+    "name": "exp_sq_div_sub_one_le_two_div",
+    "domain": "analysis",
+    "statement_nl": "若 0 ≤ r ≤ 1 且 sigma ≥ 1，则 exp(r² / sigma²) − 1 ≤ 2 / sigma²。",
+    "method_hint": "利用 exp 的凸性及 exp(1) < 3，在单位区间建立 exp(u)−1 ≤ 2u；令 u=r²/sigma²，并用 r²≤1、sigma²≥1 收束。",
+    "keywords_en": [
+      "exponential variance bound",
+      "convexity",
+      "unit interval",
+      "quadratic exponent",
+      "reciprocal variance",
+      "Real.exp",
+      "convexOn_exp",
+      "Real.exp_one_lt_d9",
+      "div_le_div_iff_of_pos_right"
+    ],
+    "code": "theorem exp_sq_div_sub_one_le_two_div (r sigma : ℝ)\n    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hs : 1 ≤ sigma) :\n    Real.exp (r ^ 2 / sigma ^ 2) - 1 ≤ 2 / sigma ^ 2 := by\n  have hExp {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) :\n      Real.exp u - 1 ≤ 2 * u := by\n    have h := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (1 : ℝ))\n      (show 0 ≤ 1 - u by linarith) h0 (show 1 - u + u = 1 by ring)\n    simp only [smul_eq_mul, mul_zero, mul_one, zero_add, Real.exp_zero] at h\n    nlinarith [Real.exp_one_lt_d9]\n  have hspos : 0 < sigma := by linarith\n  have hr2 : r ^ 2 ≤ 1 := by nlinarith\n  have hs2 : 1 ≤ sigma ^ 2 := by nlinarith\n  have hu0 : 0 ≤ r ^ 2 / sigma ^ 2 := div_nonneg (sq_nonneg r) (sq_nonneg sigma)\n  have hu1 : r ^ 2 / sigma ^ 2 ≤ 1 := (div_le_one (sq_pos_of_pos hspos)).2 (by linarith)\n  calc\n    _ ≤ 2 * (r ^ 2 / sigma ^ 2) := hExp hu0 hu1\n    _ ≤ 2 * (1 / sigma ^ 2) := mul_le_mul_of_nonneg_left\n      ((div_le_div_iff_of_pos_right (sq_pos_of_pos hspos)).2 hr2) (by norm_num)\n    _ = _ := by ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "99c28f0abdb846ad813fa13600966676",
+    "name": "convex_simplex_sum_le",
+    "domain": "analysis",
+    "statement_nl": "单纯形上凸函数值之和不超过顶点值之和。",
+    "method_hint": "逐坐标使用端点凸性不等式，然后利用坐标和为一求和。",
+    "keywords_en": [
+      "convex function",
+      "simplex",
+      "endpoint domination",
+      "vertex bound",
+      "barycentric coordinates",
+      "ConvexOn",
+      "Set.Icc",
+      "Finset.sum_le_sum",
+      "Finset.single_le_sum"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem convex_simplex_sum_le {k : ℕ} (f : ℝ → ℝ)\n    (hf : ConvexOn ℝ (Set.Icc 0 1) f) (x : Fin k → ℝ)\n    (hx : ∀ j, 0 ≤ x j) (hs : (∑ j, x j) = 1) :\n    (∑ j, f (x j)) ≤ ((k : ℝ) - 1) * f 0 + f 1 := by\n  have hpoint (j : Fin k) : f (x j) ≤ (1 - x j) * f 0 + x j * f 1 := by\n    have hj : x j ∈ Set.Icc (0 : ℝ) 1 := by\n      constructor\n      · exact hx j\n      · rw [← hs]\n        exact Finset.single_le_sum (fun i _ => hx i) (Finset.mem_univ j)\n    have h := hf.2 (by norm_num : (0 : ℝ) ∈ Set.Icc 0 1)\n      (by norm_num : (1 : ℝ) ∈ Set.Icc 0 1)\n      (sub_nonneg.mpr hj.2) hj.1 (by ring : (1 - x j) + x j = 1)\n    simpa using h\n  calc\n    (∑ j, f (x j)) ≤ ∑ j, ((1 - x j) * f 0 + x j * f 1) :=\n      Finset.sum_le_sum (fun j _ => hpoint j)\n    _ = ((k : ℝ) - 1) * f 0 + f 1 := by\n      simp [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib, hs]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "4b6573f3bd194e6cbb295f5f1c0fd5e4",
+    "name": "log_convex_simplex_prod_le",
+    "domain": "analysis",
+    "statement_nl": "正值对数凸函数在单纯形上的乘积不超过 F(0)^(k-1) F(1)。",
+    "method_hint": "内联逐坐标凸性及求和步骤，再通过对数单调性还原乘积。",
+    "keywords_en": [
+      "log-convex function",
+      "simplex",
+      "product bound",
+      "endpoint domination",
+      "logarithmic convexity",
+      "ConvexOn",
+      "Real.log",
+      "Real.log_prod",
+      "Real.log_le_log_iff",
+      "Finset.prod_pos"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem log_convex_simplex_prod_le {k : ℕ} (hk : 1 ≤ k) (F : ℝ → ℝ)\n    (hF : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < F t)\n    (hlog : ConvexOn ℝ (Set.Icc 0 1) (fun t => Real.log (F t)))\n    (x : Fin k → ℝ) (hx : ∀ j, 0 ≤ x j) (hs : (∑ j, x j) = 1) :\n    (∏ j, F (x j)) ≤ F 0 ^ (k - 1) * F 1 := by\n  have hcoord (j : Fin k) : x j ∈ Set.Icc (0 : ℝ) 1 := by\n    constructor\n    · exact hx j\n    · rw [← hs]\n      exact Finset.single_le_sum (fun i _ => hx i) (Finset.mem_univ j)\n  have h0 : 0 < F 0 := hF 0 (by norm_num)\n  have h1 : 0 < F 1 := hF 1 (by norm_num)\n  have hpos (j : Fin k) : 0 < F (x j) := hF _ (hcoord j)\n  have h : (∑ j, Real.log (F (x j))) ≤ ((k : ℝ) - 1) * Real.log (F 0) + Real.log (F 1) := by\n    have hpoint (j : Fin k) : (fun t => Real.log (F t)) (x j) ≤ (1 - x j) * Real.log (F 0) + x j * Real.log (F 1) := by\n      have hj : x j ∈ Set.Icc (0 : ℝ) 1 := by\n        constructor\n        · exact hx j\n        · rw [← hs]\n          exact Finset.single_le_sum (fun i _ => hx i) (Finset.mem_univ j)\n      have h := hlog.2 (by norm_num : (0 : ℝ) ∈ Set.Icc 0 1)\n        (by norm_num : (1 : ℝ) ∈ Set.Icc 0 1)\n        (sub_nonneg.mpr hj.2) hj.1 (by ring : (1 - x j) + x j = 1)\n      simpa using h\n    calc\n      (∑ j, (fun t => Real.log (F t)) (x j)) ≤ ∑ j, ((1 - x j) * Real.log (F 0) + x j * Real.log (F 1)) :=\n        Finset.sum_le_sum (fun j _ => hpoint j)\n      _ = ((k : ℝ) - 1) * Real.log (F 0) + Real.log (F 1) := by\n        simp [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib, hs]\n  have heq : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := Nat.cast_sub hk\n  apply (Real.log_le_log_iff (Finset.prod_pos (fun j _ => hpos j))\n    (mul_pos (pow_pos h0 _) h1)).mp\n  rw [Real.log_prod (fun j _ => (hpos j).ne'), Real.log_mul (pow_ne_zero _ h0.ne') h1.ne',\n    Real.log_pow, heq]\n  exact h\n",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "e4570be2f92a4ea3b4cae219d0b60b15",
+    "name": "stirlingSecond_poly_step",
+    "domain": "comb",
+    "statement_nl": "第二类 Stirling 数与阶乘加权多项式的一步递推恒等式。",
+    "method_hint": "使用 Stirling 数递推、阶乘递推和有限求和移位。",
+    "keywords_en": [
+      "Stirling numbers",
+      "second kind",
+      "factorial-weighted polynomial",
+      "polynomial recurrence",
+      "index shift",
+      "Nat.stirlingSecond",
+      "Nat.stirlingSecond_succ_succ",
+      "Nat.factorial_succ",
+      "Finset.sum_range_succ'"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem stirlingSecond_poly_step (m : ℕ) (v : ℝ) :\n    (∑ j ∈ Finset.range (m + 2), ((j - 1).factorial : ℝ) *\n      (Nat.stirlingSecond (m + 1) j : ℝ) * v ^ j) =\n    (1 + v) * (∑ j ∈ Finset.range (m + 1),\n      (Nat.stirlingSecond m j : ℝ) * (j.factorial : ℝ) * v ^ j) -\n      (Nat.stirlingSecond m 0 : ℝ) := by\n  let a (j : ℕ) : ℝ := (Nat.stirlingSecond m j : ℝ) * (j.factorial : ℝ) * v ^ j\n  have az : a 0 = (Nat.stirlingSecond m 0 : ℝ) := by simp [a]\n  have ae : a (m + 1) = 0 := by\n    simp [a, Nat.stirlingSecond_eq_zero_of_lt (Nat.lt_succ_self m)]\n  have shift : (∑ j ∈ Finset.range (m + 1), a (j + 1)) =\n      (∑ j ∈ Finset.range (m + 1), a j) - a 0 := by\n    have h := Finset.sum_range_succ' a (m + 1)\n    rw [Finset.sum_range_succ, ae, add_zero] at h\n    linarith only [h]\n  rw [Finset.sum_range_succ']\n  simp only [Nat.add_sub_cancel, Nat.stirlingSecond_succ_zero, Nat.cast_zero,\n    mul_zero, zero_mul, add_zero]\n  have point (j : ℕ) : (j.factorial : ℝ) *\n      (Nat.stirlingSecond (m + 1) (j + 1) : ℝ) * v ^ (j + 1) =\n      a (j + 1) + v * a j := by\n    simp only [a, Nat.stirlingSecond_succ_succ, Nat.cast_add, Nat.cast_mul,\n      Nat.cast_add, Nat.cast_one, Nat.factorial_succ, pow_succ]\n    ring\n  simp_rw [point]\n  rw [Finset.sum_add_distrib, ← Finset.mul_sum, shift, az]\n  dsimp [a]\n  ring\n",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d3e9a6fe5b9b4f169731da089046ec1d",
+    "name": "gaussian_tail_le_exp",
+    "domain": "prob",
+    "statement_nl": "方差为正的中心实高斯测度的非负阈值上尾界为 exp(-a²/(2v))。",
+    "method_hint": "以 a/v 为参数应用矩母函数 Chernoff 界并化简指数。",
+    "keywords_en": [
+      "Gaussian distribution",
+      "normal distribution",
+      "Chernoff bound",
+      "upper tail",
+      "subgaussian estimate",
+      "moment generating function",
+      "gaussianReal",
+      "measure_ge_le_exp_mul_mgf",
+      "mgf_id_gaussianReal",
+      "Real.exp"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem gaussian_tail_le_exp (v : NNReal) (hv : 0 < v) (a : ℝ) (ha : 0 ≤ a) :\n    (gaussianReal 0 v).real {z : ℝ | a ≤ z} ≤ Real.exp (-a ^ 2 / (2 * v)) := by\n  have ht : 0 ≤ a / (v : ℝ) := div_nonneg ha hv.le\n  have h := measure_ge_le_exp_mul_mgf (μ := gaussianReal 0 v) (X := id) a ht\n    (integrable_exp_mul_gaussianReal (a / (v : ℝ)))\n  simp only [mgf_id_gaussianReal, zero_mul, zero_add] at h\n  rw [← Real.exp_add] at h\n  convert h using 1\n  congr 1\n  have hvR : (0 : ℝ) < v := by exact_mod_cast hv\n  field_simp [ne_of_gt hvR]\n  ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "da457369a68e4d92b6a223238bdd96be",
+    "name": "integral_exp_affine_gaussian",
+    "domain": "prob",
+    "statement_nl": "中心实高斯测度下 exp(a z+b) 的积分等于 exp(b+v a²/2)。",
+    "method_hint": "提出指数常因子并应用高斯矩母函数公式。",
+    "keywords_en": [
+      "Gaussian integral",
+      "normal distribution",
+      "exponential moment",
+      "affine exponential",
+      "moment generating function",
+      "gaussianReal",
+      "mgf",
+      "mgf_id_gaussianReal",
+      "integral_mul_const",
+      "Real.exp_add"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem integral_exp_affine_gaussian (v : NNReal) (a b : ℝ) :\n    (∫ z : ℝ, Real.exp (a * z + b) ∂gaussianReal 0 v) =\n      Real.exp (b + (v : ℝ) * a ^ 2 / 2) := by\n  simp_rw [Real.exp_add]\n  rw [integral_mul_const]\n  have hm : (∫ z : ℝ, Real.exp (a * z) ∂gaussianReal 0 v) =\n      Real.exp ((v : ℝ) * a ^ 2 / 2) := by\n    simpa only [mgf, id_eq, zero_mul, zero_add] using\n      congrFun (mgf_id_gaussianReal (μ := 0) (v := v)) a\n  rw [hm, mul_comm]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a75f1237717d4ad2be661eff4f604ffd",
+    "name": "gaussian_ratio_moment",
+    "domain": "prob",
+    "statement_nl": "位移高斯似然比的 n 次矩等于 exp((n²-n)r²/(2v))。",
+    "method_hint": "在单条证明中内联指数仿射积分及其幂次公式，再化简。",
+    "keywords_en": [
+      "Gaussian likelihood ratio",
+      "shifted normal distribution",
+      "likelihood-ratio moment",
+      "exponential moment",
+      "Gaussian shift",
+      "gaussianReal",
+      "mgf_id_gaussianReal",
+      "Real.exp_nat_mul",
+      "integral_mul_const"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem gaussian_ratio_moment (v : NNReal) (hv : 0 < (v : ℝ))\n    (r : ℝ) (n : ℕ) :\n    (∫ z : ℝ, (Real.exp (r / (v : ℝ) * z - r ^ 2 / (2 * (v : ℝ)))) ^ n\n      ∂gaussianReal 0 v) =\n      Real.exp (((n : ℝ) ^ 2 - n) * r ^ 2 / (2 * (v : ℝ))) := by\n  have local_affine (v : NNReal) (a b : ℝ) :\n      (∫ z : ℝ, Real.exp (a * z + b) ∂gaussianReal 0 v) =\n        Real.exp (b + (v : ℝ) * a ^ 2 / 2) := by\n    simp_rw [Real.exp_add]\n    rw [integral_mul_const]\n    have hm : (∫ z : ℝ, Real.exp (a * z) ∂gaussianReal 0 v) =\n        Real.exp ((v : ℝ) * a ^ 2 / 2) := by\n      simpa only [mgf, id_eq, zero_mul, zero_add] using\n        congrFun (mgf_id_gaussianReal (μ := 0) (v := v)) a\n    rw [hm, mul_comm]\n  have local_power (v : NNReal) (a b : ℝ) (n : ℕ) :\n      (∫ z : ℝ, (Real.exp (a * z + b)) ^ n ∂gaussianReal 0 v) =\n        Real.exp ((n : ℝ) * b + (v : ℝ) * ((n : ℝ) * a) ^ 2 / 2) := by\n    have he (z : ℝ) : (Real.exp (a * z + b)) ^ n =\n        Real.exp (((n : ℝ) * a) * z + (n : ℝ) * b) := by\n      rw [← Real.exp_nat_mul]\n      congr 1\n      ring\n    simp_rw [he]\n    exact local_affine v _ _\n  have h := local_power v (r / (v : ℝ))\n    (-r ^ 2 / (2 * (v : ℝ))) n\n  simp only [sub_eq_add_neg, neg_div] at h ⊢\n  rw [h]\n  congr 1\n  field_simp [ne_of_gt hv]\n  ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "43bbd0922e46420cb4cceda78f18eb81",
+    "name": "exp_sub_one_le_two_mul",
+    "domain": "analysis",
+    "statement_nl": "当 0≤u≤1 时，exp(u)-1≤2u。",
+    "method_hint": "应用指数函数在零与一之间的凸性及 exp(1) 的数值上界。",
+    "keywords_en": [
+      "exponential increment",
+      "convex interpolation",
+      "secant bound",
+      "unit interval",
+      "linear majorant",
+      "convexOn_exp",
+      "Real.exp",
+      "Real.exp_zero",
+      "Real.exp_one_lt_d9"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem exp_sub_one_le_two_mul {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) :\n    Real.exp u - 1 ≤ 2 * u := by\n  have h := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (1 : ℝ))\n    (show 0 ≤ 1 - u by linarith) h0 (show 1 - u + u = 1 by ring)\n  simp only [smul_eq_mul, mul_zero, mul_one, zero_add, Real.exp_zero] at h\n  nlinarith [Real.exp_one_lt_d9]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "bcdd43bb0a9f4d9faaeaec7bfdec7ed3",
+    "name": "weighted_mixture_power_le",
+    "domain": "analysis",
+    "statement_nl": "非负权重及分子、正分母下的混合幂次透视凸性不等式。",
+    "method_hint": "以加权分母归一化权重，应用幂函数 Jensen 不等式并消去分母。",
+    "keywords_en": [
+      "perspective convexity",
+      "weighted mixture",
+      "power function",
+      "Jensen inequality",
+      "normalized weights",
+      "positive denominator",
+      "convexOn_pow",
+      "ConvexOn.map_sum_le",
+      "Finset.sum_div",
+      "div_pow"
+    ],
+    "code": "open scoped BigOperators\nopen ProbabilityTheory MeasureTheory\n\ntheorem weighted_mixture_power_le {ι : Type} [Fintype ι]\n    (w a b : ι → ℝ) (l : ℕ)\n    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 < b i)\n    (hB : 0 < ∑ i, w i * b i) :\n    (∑ i, w i * a i) ^ (l + 1) / (∑ i, w i * b i) ^ l ≤\n      ∑ i, w i * (a i ^ (l + 1) / b i ^ l) := by\n  let B := ∑ i, w i * b i\n  have hB0 : B ≠ 0 := ne_of_gt hB\n  have hs : ∑ i, w i * b i / B = 1 := by\n    rw [← Finset.sum_div]\n    exact div_self hB0\n  have hc := (convexOn_pow (𝕜 := ℝ) (l + 1)).map_sum_le\n    (t := Finset.univ) (w := fun i ↦ w i * b i / B)\n    (p := fun i ↦ a i / b i)\n    (fun i _ ↦ div_nonneg (mul_nonneg (hw i) (hb i).le) hB.le) hs\n    (fun i _ ↦ div_nonneg (ha i) (hb i).le)\n  simp only [smul_eq_mul] at hc\n  have hsum : ∑ i, w i * b i / B * (a i / b i) = (∑ i, w i * a i) / B := by\n    rw [Finset.sum_div]\n    apply Finset.sum_congr rfl\n    intro i _\n    field_simp [ne_of_gt (hb i)]\n  rw [hsum] at hc\n  have hc' := mul_le_mul_of_nonneg_left hc hB.le\n  have hleft : B * ((∑ i, w i * a i) / B) ^ (l + 1) =\n      (∑ i, w i * a i) ^ (l + 1) / B ^ l := by\n    rw [div_pow, pow_succ]\n    field_simp [hB0]\n    ring\n  have hright : B * (∑ i, w i * b i / B * (a i / b i) ^ (l + 1)) =\n      ∑ i, w i * (a i ^ (l + 1) / b i ^ l) := by\n    rw [Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro i _\n    rw [div_pow, pow_succ (b i)]\n    field_simp [hB0, ne_of_gt (hb i)]\n  rw [hleft, hright] at hc'\n  exact hc'",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "3d8f82cdac774b03ac4b6bd4b77145f4",
+    "name": "eigenvalue_lt_of_quadratic_bound",
+    "domain": "Finite-dimensional linear algebra; strict Rayleigh-type spectral bounds",
+    "statement_nl": "For any real matrix indexed by a finite type, a nonzero real eigenvector x with eigenvalue r and quadratic form strictly below B times its squared norm implies r<B. No symmetry or coordinate-sign assumption is needed.",
+    "method_hint": "Multiply each eigenvector equation by its coordinate and sum; cancel the strictly positive sum of coordinate squares.",
+    "keywords_en": [
+      "eigenvalue",
+      "eigenvector",
+      "Rayleigh quotient",
+      "strict spectral bound",
+      "quadratic form",
+      "squared norm",
+      "Finset.sum_pos'",
+      "sq_pos_of_ne_zero",
+      "mul_lt_mul_iff_left₀"
+    ],
+    "code": "theorem eigenvalue_lt_of_quadratic_bound {ι : Type*} [Fintype ι]\n    (A : ι → ι → ℝ) (x : ι → ℝ) (r B : ℝ)\n    (hx : x ≠ 0)\n    (he : ∀ i, r * x i = ∑ j, A i j * x j)\n    (hq : (∑ i, x i * (∑ j, A i j * x j)) < B * ∑ i, (x i) ^ 2) :\n    r < B := by\n  classical\n  have hp : 0 < ∑ i, (x i) ^ 2 := by\n    apply Finset.sum_pos'\n    · intro i hi\n      exact sq_nonneg (x i)\n    · have hn : ∃ i, x i ≠ 0 := by\n        by_contra h\n        apply hx\n        funext i\n        simpa using not_exists_not.mp h i\n      obtain ⟨i, hi⟩ := hn\n      exact ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero hi⟩\n  have hid : (∑ i, x i * (∑ j, A i j * x j)) = r * ∑ i, (x i) ^ 2 := by\n    rw [Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro i hi\n    rw [← he i]\n    ring\n  rw [hid] at hq\n  exact (mul_lt_mul_iff_left₀ hp).mp hq",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d887a3c4f41045e2884d7bda7887eabb",
+    "name": "mulChar_norm_at_nonzero",
+    "domain": "有限域乘法字符",
+    "statement_nl": "有限域的复值乘法字符在任意非零元素处的范数为一。",
+    "method_hint": "将非零元素视为单位，使用字符值属于单位根群及复单位根范数定理。",
+    "keywords_en": [
+      "multiplicative character",
+      "finite field",
+      "complex norm",
+      "roots of unity",
+      "nonzero element",
+      "MulChar",
+      "MulChar.apply_mem_rootsOfUnity",
+      "Complex.norm_eq_one_of_mem_rootsOfUnity",
+      "Units.mk0"
+    ],
+    "code": "theorem mulChar_norm_at_nonzero {K : Type*} [Field K] [Fintype K]\n    (χ : MulChar K ℂ) {a : K} (ha : a ≠ 0) : ‖χ a‖ = 1 := by\n  classical\n  have h := Complex.norm_eq_one_of_mem_rootsOfUnity\n    (χ.apply_mem_rootsOfUnity (Units.mk0 a ha))\n  simpa only [MulChar.coe_equivToUnitHom, Units.val_mk0] using h",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "36ef883ef9cd4f07b0e6b9eb1f645cc5",
+    "name": "mulChar_sum_affine_zero",
+    "domain": "字符和一次情形",
+    "statement_nl": "非平凡复值乘法字符沿任意非退化仿射函数在有限域上的和为零。",
+    "method_hint": "仿射变换为双射，换元后应用非平凡乘法字符的全域零和定理。",
+    "keywords_en": [
+      "multiplicative character",
+      "nontrivial character",
+      "affine substitution",
+      "character sum",
+      "finite field",
+      "bijection",
+      "MulChar.sum_eq_zero_of_ne_one",
+      "Equiv.mulLeft₀",
+      "Function.Bijective"
+    ],
+    "code": "theorem mulChar_sum_affine_zero {K : Type*} [Field K] [Fintype K]\n    (χ : MulChar K ℂ) (hχ : χ ≠ 1) {a : K} (ha : a ≠ 0) (b : K) :\n    ∑ x : K, χ (a * x + b) = 0 := by\n  have hbij : Function.Bijective (fun x : K => a * x + b) :=\n    (Equiv.addRight b).bijective.comp (Equiv.mulLeft₀ a ha).bijective\n  rw [hbij.sum_comp χ, MulChar.sum_eq_zero_of_ne_one hχ]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d1fca4d80b574eb6b4c7fb1ee493193c",
+    "name": "fraction_card_le_sum_totient",
+    "domain": "既约分数计数与欧拉函数",
+    "statement_nl": "对任意有限自然数集 s，所有分母 b∈s、分子 a 满足 1≤a≤b 且与 b 互素的既约分数 a/b 所成集合的基数不超过 s 中各项欧拉函数值之和。",
+    "method_hint": "把每个分母 b 的候选分子取为区间 1 到 b 内与 b 互素的整数，其数量为 φ(b)。将全部候选对经分数映射映入有理数集，用像的基数不超过定义域基数以及有限 sigma 的基数可加性完成计数。",
+    "keywords_en": [
+      "Euler totient",
+      "reduced fraction",
+      "coprime numerator",
+      "denominator counting",
+      "rational cardinality",
+      "Nat.totient",
+      "Nat.Coprime",
+      "Finset.card_sigma",
+      "Finset.card_image_le",
+      "Nat.filter_coprime_Ico_eq_totient"
+    ],
+    "code": "theorem fraction_card_le_sum_totient (s : Finset ℕ) :\n    Nat.card {q : ℚ | ∃ b ∈ s, ∃ a ∈ Finset.Ico 1 (b + 1),\n      Nat.Coprime b a ∧ q = (a : ℚ) / (b : ℚ)}\n      ≤ ∑ b ∈ s, Nat.totient b := by\n  classical\n  let t : ℕ → Finset ℕ := fun b =>\n    (Finset.Ico 1 (b + 1)).filter (fun a => Nat.Coprime b a)\n  let u : Finset ℚ := (s.sigma t).image (fun p => (p.2 : ℚ) / (p.1 : ℚ))\n  have hset : {q : ℚ | ∃ b ∈ s, ∃ a ∈ Finset.Ico 1 (b + 1),\n      Nat.Coprime b a ∧ q = (a : ℚ) / (b : ℚ)} = (u : Set ℚ) := by\n    ext q\n    constructor\n    · rintro ⟨b, hb, a, ha, hcop, rfl⟩\n      exact Finset.mem_coe.mpr (Finset.mem_image.mpr\n        ⟨⟨b, a⟩, Finset.mem_sigma.mpr\n          ⟨hb, Finset.mem_filter.mpr ⟨by simpa using ha, hcop⟩⟩, rfl⟩)\n    · intro hq\n      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hq)\n      have hp' := Finset.mem_sigma.mp hp\n      have ha : p.2 ∈ (Finset.Ico 1 (p.1 + 1)).filter (fun a => Nat.Coprime p.1 a) := by\n        simpa [t] using hp'.2\n      exact ⟨p.1, hp'.1, p.2, (Finset.mem_filter.mp ha).1,\n        (Finset.mem_filter.mp ha).2, rfl⟩\n  rw [hset]\n  calc\n    (u : Set ℚ).ncard ≤ (s.sigma t).card := by\n      rw [Set.ncard_coe_finset]\n      exact Finset.card_image_le\n    _ = ∑ b ∈ s, (t b).card := Finset.card_sigma s t\n    _ = ∑ b ∈ s, Nat.totient b := by\n      apply Finset.sum_congr rfl\n      intro b hb\n      have h := Nat.filter_coprime_Ico_eq_totient b 1\n      simpa [t, Nat.add_comm] using h",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "8897090e8adc44bb97de9530be86fa99",
+    "name": "finite_cover_card_bound",
+    "domain": "有限覆盖与组合计数",
+    "statement_nl": "任意有限指标集上的有限集合族若覆盖有限集 t，则 t 的基数不超过各覆盖块基数之和；不要求覆盖块互不相交或包含于 t。",
+    "method_hint": "把逐点覆盖改写为 t 包含于有限并，再连接基数单调性与有限并的基数上界。",
+    "keywords_en": [
+      "finite covering",
+      "union cardinality",
+      "covering blocks",
+      "combinatorial counting",
+      "cardinality subadditivity",
+      "Finset.biUnion",
+      "Finset.card_biUnion_le",
+      "Finset.card_le_card"
+    ],
+    "code": "theorem finite_cover_card_bound {α ι : Type*} [DecidableEq α]\n    (t : Finset α) (u : Finset ι) (A : ι → Finset α)\n    (hcover : ∀ x ∈ t, ∃ i ∈ u, x ∈ A i) :\n    t.card ≤ ∑ i ∈ u, (A i).card := by\n  have hsub : t ⊆ u.biUnion A := by\n    intro x hx\n    obtain ⟨i, hi, hxi⟩ := hcover x hx\n    exact Finset.mem_biUnion.mpr ⟨i, hi, hxi⟩\n  exact (Finset.card_le_card hsub).trans Finset.card_biUnion_le",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  }
+]

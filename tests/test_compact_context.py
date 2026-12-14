@@ -29,11 +29,13 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 25)
+        self.assertEqual(len(methods), 31)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
-                        "M-CONV-01", "M-PROB-01", "M-PROB-02", "M-COMB-01"):
+                        "M-CONV-01", "M-PROB-01", "M-PROB-02", "M-COMB-01",
+                        "M-OPT-01", "M-RL-01", "M-ECON-01", "M-ECON-02",
+                        "M-ALG-01", "M-ALG-02", "M-REL-01", "M-LINALG-01"):
             self.assertIn(card_id, method_ids)
 
         errors = load("methods/error_fix_cards.json")
@@ -156,7 +158,7 @@ class CompactContextTest(unittest.TestCase):
             ("bipartite matching incidence degree", "graph", "M-GRAPH-02"),
             ("prime modular reduction linear recurrence", "nt", "M-NT-01"),
             ("totient divisor convolution coprime", "nt", "M-NT-02"),
-            ("matrix rank subadditivity decomposition", "alg", "M-ALG-02"),
+            ("matrix rank subadditivity decomposition", "alg", "M-LINALG-01"),
             ("polynomial recurrence Nat.stirlingSecond", "comb", "M-COMB-01"),
             ("convex simplex endpoint maximum", "analysis", "M-CONV-01"),
             ("normal distribution gaussianReal mgf", "prob", "M-PROB-01"),
@@ -248,13 +250,133 @@ class CompactContextTest(unittest.TestCase):
     def test_new_domains_order_only_relevant_tracks(self):
         tracks = {card["track"] for card in load("methods/library.json")["methods"]}
         for domain, expected in (
-            ("ai", "track3_mathlib2_bridge"), ("prob", "track3_mathlib2_bridge"),
+            ("ai", "track3_mathlib2_bridge"), ("econ", "track3_mathlib2_bridge"),
+            ("prob", "track3_mathlib2_bridge"),
             ("analysis", "track3_mathlib2_bridge"), ("comb", "track1_graph"),
         ):
             with self.subTest(domain=domain):
                 self.assertEqual(cc.DOMAIN_TRACKS[domain], {expected})
                 self.assertLessEqual(cc.DOMAIN_TRACKS[domain], tracks)
                 self.assertTrue(cc.build_context_bundle("quokka narwhal", domain=domain)["abstained"])
+
+    def test_default_public_certified_pool_and_explicit_override(self):
+        pool = load("methods/certified_mathlib_lemmas.json")
+        validate("methods/certified_mathlib_lemmas_schema.json", pool)
+        entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
+                                  certified_only=True)
+        self.assertEqual(len(entries), 30)
+        bundle = cc.build_context_bundle("frobenius neumann power remainder")
+        self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "external.json"
+            path.write_text("[]", encoding="utf-8")
+            external = cc.build_context_bundle("frobenius neumann power remainder", harvested_json=str(path))
+            self.assertEqual(external["selected_ids"]["lemmas"], [])
+        self.assertEqual(cc.build_context_bundle("frobenius neumann", legacy_v3=True)["selected_ids"]["lemmas"], [])
+
+    def test_latex_and_lightweight_stem_normalization(self):
+        for query, expected in (
+            (r"\det A + \tr A + \operatorname{tr}(B)", {"determinant", "trace"}),
+            (r"\mathbb{E} X + \E Y + \Pr(A) + \mathbb{P}(B)", {"expectation", "probability"}),
+            (r"\binom{n}{k} + D_{KL}(p,q) + KL(p,q)", {"binomial", "choose", "kl", "divergence"}),
+            (r"\|A\|_F + \ell_1 + \nabla f + \varphi(n) + \phi(n) + K_n + \chi_A",
+             {"frobenius", "norm", "l1", "sparse", "gradient", "smooth", "totient", "clique", "polynomial"}),
+            ("matrices eigenvalues graphs primes polynomials rectangles distributions bounds minimizers",
+             {"matrix", "eigenvalue", "graph", "prime", "polynomial", "rectangle", "distribution", "bound", "minimizer"}),
+        ):
+            with self.subTest(query=query):
+                self.assertLessEqual(expected, cc._normalized_tokens(query))
+        bundle = cc.build_context_bundle(r"\|A\|_F Neumann matrices powers remainder")
+        self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
+        self.assertNotIn("matrix", cc._tokens("matrices"))
+
+    def test_concept_reranking_suppresses_cross_cluster_weak_matches(self):
+        banks = dict(methods=[
+            dict(id="algebra", keywords=["commutative ring ideal local dimension"], track="track3_mathlib2_nt"),
+            dict(id="graph", keywords=["triangle clique local dimension"], track="track1_graph"),
+        ], review=[], errors=[], lemmas=[])
+        thresholds = dict(methods=2, review=2, errors=2, lemmas=2)
+        query = "triangle clique graph local dimension"
+        selected = cc._semantic_select(query, banks, thresholds, None, abstain=True)
+        self.assertEqual([card["id"] for card in selected["methods"]], ["graph"])
+        ungated = cc._semantic_select(query, banks, thresholds, None, abstain=False)
+        self.assertIn("algebra", [card["id"] for card in ungated["methods"]])
+
+    def test_idf_rewards_rare_mathematical_anchors(self):
+        banks = dict(methods=[dict(id="rare", keywords=["frobenius"])] + [
+            dict(id=f"common-{i}", keywords=["sharedtopic"]) for i in range(8)
+        ], review=[], errors=[], lemmas=[])
+        observed = []
+        def capture(query, candidates):
+            observed.extend(candidates)
+            return []
+        cc._semantic_select("frobenius sharedtopic", banks,
+                            dict(methods=1, review=1, errors=1, lemmas=1),
+                            None, abstain=False, reranker=capture)
+        scores = {item["id"]: item["stage1_score"] for item in observed}
+        self.assertGreater(scores["rare"], scores["common-0"])
+
+    def test_frontier_english_method_recall(self):
+        for query, domain, expected in (
+            ("L smooth gradient descent Polyak Lojasiewicz geometric convergence", "ai", "M-OPT-01"),
+            ("Bellman gamma contraction fixed point iteration error propagation", "ai", "M-RL-01"),
+            ("finite zero sum game minimax weak duality Vickrey truthful auction", "econ", "M-ECON-01"),
+            ("multiplicative weights Hedge log sum exp potential regret", "econ", "M-ECON-02"),
+            ("Tarjan amortized potential telescoping Yao randomized algorithm minimax", "alg", "M-ALG-01"),
+            ("communication complexity monochromatic rectangle fooling set lower bound", "alg", "M-ALG-02"),
+        ):
+            with self.subTest(query=query):
+                self.assertIn(expected, cc.build_context_bundle(query, domain=domain)["selected_ids"]["methods"])
+
+    def test_reranker_callback_reorders_only_admitted_candidates(self):
+        methods = [dict(id=name, keywords=["specific distinctive"], core_transformation=name)
+                   for name in ("first", "second")]
+        methods.append(dict(id="unrelated", keywords=["quokka narwhal"]))
+        calls = []
+        def bank(path):
+            return {"methods": methods} if path.endswith("library.json") else []
+        def reorder(query, candidates):
+            calls.append((query, candidates))
+            self.assertNotIn("methods:unrelated", [item["key"] for item in candidates])
+            return ["methods:second"]
+        with patch.object(cc, "_load", side_effect=bank):
+            options = dict(reranker=reorder, harvested_json="", include_protocol=False)
+            bundle = cc.build_context_bundle("specific distinctive", **options)
+            self.assertEqual(bundle["selected_ids"]["methods"], ["second", "first"])
+            self.assertEqual(len(calls), 1)
+            tiny = cc.build_context_bundle("specific distinctive", max_bytes=1, **options)
+            self.assertEqual(tiny["bytes_utf8"], 0)
+            with self.assertRaises(ValueError):
+                cc.build_context_bundle("specific distinctive", reranker=lambda q, c: ["methods:unrelated"])
+            with self.assertRaises(ValueError):
+                cc.build_context_bundle("specific distinctive", reranker=lambda q, c: [c[0]["key"]] * 2)
+            before = len(calls)
+            cc.build_context_bundle("specific", reranker=reorder, harvested_json="")
+            self.assertEqual(len(calls), before)
+            cc.build_context_bundle("specific distinctive", legacy_v3=True, reranker=reorder)
+            self.assertEqual(len(calls), before)
+
+    def test_rerank_command_protocol_and_offline_default(self):
+        with patch.object(cc.subprocess, "run") as run:
+            cc.build_context_bundle("Bellman contraction fixed point")
+            run.assert_not_called()
+            run.return_value.stdout = json.dumps({"order": []})
+            output = io.StringIO()
+            with redirect_stdout(output):
+                cc.main(["--query", "Bellman contraction fixed point", "--rerank-cmd", "ranker --offline", "--json"])
+            args, kwargs = run.call_args
+            self.assertEqual(args[0], ["ranker", "--offline"])
+            request = json.loads(kwargs["input"])
+            self.assertEqual(request["query"], "Bellman contraction fixed point")
+            self.assertTrue(request["candidates"])
+            self.assertTrue(all("key" in item for item in request["candidates"]))
+            self.assertEqual(kwargs["timeout"], 30)
+            self.assertTrue(kwargs["check"])
+            self.assertNotIn("shell", kwargs)
+            self.assertFalse(json.loads(output.getvalue())["abstained"])
+            run.return_value.stdout = "{}"
+            with self.assertRaises(ValueError):
+                cc._command_reranker("ranker")("query", [])
 
     def test_legacy_and_cli(self):
         bundle = cc.build_context_bundle("unmatchedxyz", legacy_v3=True)

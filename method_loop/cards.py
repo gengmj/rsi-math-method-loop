@@ -103,7 +103,16 @@ def extract_formalisation_card(paper, src, formal, domain=""):
 
 def _public(card, source=None):
     values = list(strings(card))
-    if any(PRIVATE.search(s) or re.search(r"(?<![\w.])[/\\]|\\", s) for s in values):
+    # A quotient separator or a LaTeX command is not a filesystem root.
+    # PRIVATE keeps the drive-path and credential checks; supplement it with
+    # rooted POSIX paths and UNC/rooted backslash paths with path components.
+    paths = re.compile(
+        r"(?<![\w./\\])/(?!/)[\w.~+-]+(?:/[\w.~+-]+)*"
+        r"|(?<![\w/:])//[\w.~+-]+/[\w.~+-]+"
+        r"|(?<![\w\\])\\\\[^\\/\s:*?\"<>|]+[\\/][^\\/\s:*?\"<>|]+"
+        r"|(?<![\w\\])\\[^\\/\s:*?\"<>|]+\\[^\\/\s:*?\"<>|]+"
+    )
+    if any(PRIVATE.search(s) or paths.search(s) for s in values):
         raise ValueError("Private path or credential in card")
     # Even a partial quote must not migrate through an otherwise allowed field.
     windows = {s[i:i+24] for s in values for i in range(len(s)-23)}

@@ -26,7 +26,7 @@
 | 目录 | 内容与规模 | 适用人群 / 调用方式 |
 |---|---|---|
 | [lean/](lean/) | 5 个公共模块，37 个 theorem、13 个 def；锁定 v4.36.0 | `import MethodLoop`；[HarvestedLemmas](lean/MethodLoop/HarvestedLemmas.lean) 提供折叠、加性分解、尺度刚性和有限计数引理 |
-| [methods/](methods/) | 18 张证明方法卡、16 张建模卡、10 张语义二审卡（7 类）、9 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent：`query` 按任务、关键词与报错检索 |
+| [methods/](methods/) | 31 张证明方法卡、30 条独立认证 Mathlib 引理、16 张建模卡、15 张语义二审卡、9 张报错修复卡，另有 6 张历史审计模式卡及各自 Schema | Agent：`query` 检索方法卡；`compact_context` 同时检索认证引理 |
 | [corpus/](corpus/) | 60 对：37 equivalent、21 drifted、2 inconclusive；覆盖全部核心 theorem 和 7 类漂移 | 读取 JSON，按家族切分；用 `corpus-check` 检查 37 条种子锚点及 23 条独立探针的编译与公理依赖 |
 | [knowledge/](knowledge/) | 1 份自动目录及 Schema，含公共签名、卡片规模、方向计数和 paired_corpus 摘要 | 程序接入：读取 `catalog.json`，用 `export-skill` 重建 |
 | [skills/](skills/) | 1 个 `lean-audit-memory` Skill，确定性导出 | Codex / OpenCode / AGY：挂载目录或直接引入 `SKILL.md` |
@@ -77,6 +77,26 @@ python -X utf8 -m method_loop sync --source-dir ../audit-workspace --offline
 `card-telemetry` 当前有 2/18 张证明卡有命中记录：`M-GRAPH-01` 17 次命中、16 次通过、1 次失败；`M-GRAPH-02` 15 次命中、15 次通过。两张卡共 32 次卡片命中；同一任务可使用多张卡，不能把命中数当作独立任务数。
 
 **挂载到 Codex / OpenCode / AGY**：将整个 `skills/lean-audit-memory` 目录加入客户端技能目录，或直接引入其中的 `SKILL.md`。执行 CLI 时仍以本仓库为工作目录。
+
+### v4.1：按数学概念检索最小上下文
+
+```sh
+python -m method_loop.compact_context --query "Bellman contraction fixed point error" --json
+python -m method_loop.compact_context --query "Frobenius matrix perturbation" --no-protocol
+python -m method_loop.compact_context --query "Hedge regret potential" --harvested-json external_lemmas.json
+```
+
+默认先规范化 LaTeX、数学符号和英文词形，以库内 IDF 初筛，再对候选做概念簇一致性重排；低置信查询拒答。默认过程离线、确定性，不启动外部重排进程。`--legacy-v3` 保留原检索策略，不自动加载公共引理池。
+
+Python 可传 `build_context_bundle(query, reranker=callback)`：回调接收 `(query, candidates)`，返回按优先级排列的候选 `key` 列表，未列项保持原相对顺序。候选包含来源、ID、得分、概念簇、命中词和数学内容；只能重排已通过置信门控的候选，不能添加条目或绕过字节预算。
+
+CLI 的 `--rerank-cmd 'python rerank.py'` 以 JSON 标准输入传递 `{"query": ..., "candidates": [...]}`，要求标准输出 `{"order": ["source:id", ...]}`。命令不经 shell 执行，超时为 30 秒；未知或重复候选、命令失败、无效输出均报错。启用外部命令前，调用方应确认查询与候选内容可以交给该进程。
+
+公共池是 `methods/certified_mathlib_lemmas.json`，由配套 Schema 限定字段；显式传入 `--harvested-json` 时替换公共池。30 条代码片段记录 Lean v4.36.0 下的独立 Mathlib 认证与公理依赖，使用时需要 `import Mathlib`。它们不加入 `lean/`，本仓 Lean Core 工程仍为零外部依赖。
+
+概念簇和符号映射是检索启发式：同簇不保证证明成分可迁移，数学下标也可能被误作范数记号。命中后仍需核对前提与结论。历史卡 `M-PROB-02` 中的 `audit_KL_nonneg`、`audit_protocol_composition` 仅为保留的外部引用，不在这 30 条认证池中，也不是本仓 Core 编译验收的声明。
+
+本轮新增优化、强化学习、机制设计、在线优化、摊还与随机算法、通信复杂度六张卡。为避免 ID 重复，原「测试族限制与高阶关系降阶」由 `M-ALG-01` 迁至 `M-REL-01`，原「有限和的秩上界」由 `M-ALG-02` 迁至 `M-LINALG-01`；原内容保持，新 `M-ALG-01/02` 分别用于摊还与随机算法、通信复杂度。按旧 ID 保存的引用需按此映射更新。
 
 ## 首轮：六题都解出，G2 的总 Token 少了 17%
 

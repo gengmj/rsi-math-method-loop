@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
+import shlex
+import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +29,7 @@ DOMAIN_TRACKS = {
     "alg": {"track3_mathlib2_nt", "track3_mathlib2_bridge"},
     "seq": {"track2_coding"},
     "ai": {"track3_mathlib2_bridge"},
+    "econ": {"track3_mathlib2_bridge"},
     "prob": {"track3_mathlib2_bridge"},
     "analysis": {"track3_mathlib2_bridge"},
     "comb": {"track1_graph"},
@@ -74,6 +79,73 @@ def _tokens(text: str) -> set[str]:
             out.add(run)
             out.update(run[i:i + 2] for i in range(len(run) - 1))
     return out
+
+
+# Legacy tokenization above remains frozen for the v3 ablation. These mappings
+# apply to both query and corpus in v4.1, before admission and IDF scoring.
+LATEX_CONCEPTS = (
+    (r"\\operatorname\s*\{\s*tr\s*\}|\\tr(?![A-Za-z])", " trace "),
+    (r"\\det(?![A-Za-z])", " determinant "),
+    (r"\\mathbb\s*\{?E\}?|\\E(?![A-Za-z])|𝔼", " expectation "),
+    (r"\\mathbb\s*\{?P\}?|\\Pr(?![A-Za-z])|ℙ", " probability "),
+    (r"\\binom(?![A-Za-z])", " binomial choose "),
+    (r"\bD_?\s*\{\s*KL\s*\}|\bD_KL\b|\bKL\b", " kl divergence "),
+    (r"(?:\\\||\|)[^\n]*?(?:\\\||\|)\s*_\s*\{?F\}?", " frobenius norm "),
+    (r"\\ell\s*_\s*\{?1\}?|ℓ₁", " l1 sparse "),
+    (r"\\nabla(?![A-Za-z])|∇", " gradient smooth "),
+    (r"\\(?:varphi|phi)(?![A-Za-z])|φ|ϕ", " totient "),
+    (r"\bK_", " clique graph "),
+    (r"\\chi(?![A-Za-z])|χ", " characteristic polynomial "),
+    (r"\\gamma(?![A-Za-z])|γ", " gamma "),
+)
+
+IRREGULAR_STEMS = {
+    "matrices": "matrix", "indices": "index", "vertices": "vertex",
+    "eigenvalues": "eigenvalue", "minimizers": "minimizer",
+    "probabilities": "probability", "inequalities": "inequality",
+    "identities": "identity", "policies": "policy", "strategies": "strategy",
+    "converges": "converge", "converged": "converge", "converging": "converge",
+    "minimizes": "minimize", "minimized": "minimize", "minimizing": "minimize",
+    "telescoping": "telescope", "telescopes": "telescope",
+    "sampling": "sample", "sampled": "sample", "bounded": "bound",
+    "bounding": "bound", "optimized": "optimize", "optimizing": "optimize",
+}
+
+
+def _stem(word: str) -> str:
+    if word in IRREGULAR_STEMS:
+        return IRREGULAR_STEMS[word]
+    if (len(word) > 4 and word.endswith("s")
+            and not word.endswith(("ss", "is", "us", "ics"))):
+        return word[:-1]
+    return word
+
+
+def _normalized_tokens(text: str) -> set[str]:
+    text = text or ""
+    for pattern, replacement in LATEX_CONCEPTS:
+        text = re.sub(pattern, replacement, text)
+    # Keep full Lean identifiers as well as their mathematical components.
+    pieces = re.sub(r"([a-z])([A-Z])", r"\1 \2", text).replace("_", " ")
+    return {_stem(word) for word in _tokens(text + " " + pieces)}
+
+
+CONCEPT_CLUSTERS = {
+    "prob_info": "gaussian gaussianreal bernoulli chernoff kl kullback divergence entropy probability distribution mgf variance expectation kernel likelihood 高斯 概率 散度",
+    "spectral_linalg": "matrix frobenius hermitian gram eigenvalue spectral quadratic rank neumann determinant trace sparse nullspace 矩阵 稀疏 谱界",
+    "opt_rl": "gradient descent smooth polyak lojasiewicz bellman contraction discount reinforcement minimizer hedge regret 梯度 优化 收缩 遗憾",
+    "econ_game": "minimax vickrey vcg auction truthful bidding game payoff nash mechanism 博弈 拍卖 报价 机制",
+    "alg_comm": "amortized potential telescope tarjan yao randomized communication rectangle fooling complexity algorithm 摊还 势能 通信 矩形",
+    "nt_poly": "prime totient coprime gcd polynomial vandermonde stirling divisor radical ideal ring colon euler tprod multipliable 素数 多项式 互素 欧拉",
+    "graph_comb": "graph clique triangle independent matching ramsey container partition chromatic hypergraph incidence bipartite 图论 二部 划分 匹配",
+    "convex_analysis": "convex simplex jensen convexon logconvex holder integral convexity continuity 凸性 单纯形 积分",
+}
+CONCEPT_CLUSTERS = {key: frozenset(value.split()) for key, value in CONCEPT_CLUSTERS.items()}
+
+
+def _concepts(tokens):
+    return {key: tokens & anchors for key, anchors in CONCEPT_CLUSTERS.items()
+            if tokens & anchors}
 
 
 def _text_of(card: dict, fields) -> str:
@@ -160,7 +232,7 @@ def _render_ef(card: dict) -> str:
             f"{_clip(card.get('fix_pattern', ''), 56)}")
 
 
-def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
+def _read_lemmas(path, *, certified_only=False):
     if not path:
         return []
     try:
@@ -176,12 +248,19 @@ def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
             data = list(data.values())
     if not isinstance(data, list):
         return []
-    ranked = []
+    entries = []
     for entry in data:
         if not isinstance(entry, dict):
             continue
         if certified_only and entry.get("standalone_certified") is not True:
             continue
+        entries.append(entry)
+    return entries
+
+
+def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
+    ranked = []
+    for entry in _read_lemmas(path, certified_only=certified_only):
         parts = []
         for field in LEMMA_FIELDS:
             value = entry.get(field)
@@ -193,6 +272,18 @@ def _harvest_lemmas(path, query_tokens, *, certified_only=False, min_score=1):
         ranked.append((len(query_tokens & _tokens(text)), entry))
     ranked.sort(key=lambda pair: -pair[0])
     return [entry for score, entry in ranked if score >= min_score][:3]
+
+
+def _lemma_text(entry):
+    # Nested objects can contain provenance; only textual topic fields count.
+    parts = []
+    for field in LEMMA_FIELDS:
+        value = entry.get(field)
+        if isinstance(value, str):
+            parts.append(value)
+        elif isinstance(value, list):
+            parts.extend(item for item in value if isinstance(item, str))
+    return " ".join(parts)
 
 
 def _render_lemma_legacy(entry: dict) -> str:
@@ -236,6 +327,122 @@ def _gated(cards, tokens, fields, limit, threshold, bonus=None):
                 if len(tokens & (_tokens(_text_of(c, fields)) - GENERIC_STOP_TOKENS))
                 >= threshold]
     return _select_top(admitted, tokens, fields, limit, bonus)
+
+
+def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None):
+    """IDF shortlist, concept-consistency rerank, then optional external order.
+
+    A reranker is called once as ``reranker(query, candidates)``. Each candidate
+    has ``key`` (``source:id``), ``source``, ``id``, ``score``, ``stage1_score``,
+    ``concepts``, ``matched_tokens`` and mathematical ``content``. Return a list
+    of candidate keys in preferred order; omitted keys retain their relative
+    order. Unknown or duplicate keys raise ValueError. Only admitted, coherent
+    Top-K entries are exposed, so a callback cannot bypass confidence gates.
+    """
+    fields = dict(methods=METHOD_FIELDS, review=RF_FIELDS, errors=EF_FIELDS,
+                  lemmas=LEMMA_FIELDS)
+    stops = {_stem(word) for word in GENERIC_STOP_TOKENS}
+    raw_query = _normalized_tokens(query)
+    query_tokens = raw_query - stops
+    query_concepts = _concepts(raw_query)
+    # An incidental single word must not overrule a multi-anchor subject.
+    maximum = max((len(hits) for hits in query_concepts.values()), default=0)
+    primary = {key for key, hits in query_concepts.items() if len(hits) == maximum}
+    records = []
+    for source, cards in banks.items():
+        for index, card in enumerate(cards):
+            content = (_lemma_text(card) if source == "lemmas"
+                       else _text_of(card, fields[source]))
+            tokens = _normalized_tokens(content) - stops
+            identifier = (card.get("name") or card.get("id") or f"lemma_{index}"
+                          if source == "lemmas" else card.get("id", str(index)))
+            concepts = _concepts(_normalized_tokens(content))
+            if not concepts and source == "methods":
+                # A taxonomy backstop for older number-theory cards whose
+                # descriptions use only broad asymptotic/quantifier vocabulary.
+                if card.get("track") == "track3_mathlib2_nt":
+                    concepts = {"nt_poly": set()}
+            records.append(dict(source=source, id=identifier, entry=card,
+                                content=content, tokens=tokens,
+                                concepts=concepts))
+    frequencies = Counter(token for record in records for token in record["tokens"])
+    idf = {token: 1.0 + math.log((len(records) + 1) / (count + 1))
+           for token, count in frequencies.items()}
+    shortlisted = []
+    for source in banks:
+        admitted = []
+        for record in records:
+            if record["source"] != source:
+                continue
+            matched = query_tokens & record["tokens"]
+            if len(matched) < (thresholds[source] if abstain else 0):
+                continue
+            score = sum(idf[token] for token in matched)
+            # Bonuses order relevant items, never establish admission.
+            if source == "methods":
+                score += _method_bonus(domain)(record["entry"]) * 0.2
+            elif source == "errors":
+                score += _error_bonus(record["entry"]) * 0.2
+            record.update(stage1_score=score, matched_tokens=sorted(matched))
+            admitted.append(record)
+        admitted.sort(key=lambda r: (-r["stage1_score"], r["id"]))
+        for record in admitted[:24]:
+            same = primary & record["concepts"].keys()
+            # With the gate disabled, retain the v4 no-abstain behavior.
+            if abstain and primary and record["concepts"] and not same:
+                continue
+            # Reward multiple shared anchors without letting broad prose win.
+            coherence = sum(len(query_concepts[key] & record["concepts"][key])
+                            for key in same)
+            record["score"] = record["stage1_score"] + 1.5 * len(same) + 0.5 * coherence
+            record["key"] = source + ":" + str(record["id"])
+            shortlisted.append(record)
+    shortlisted.sort(key=lambda r: (-r["score"], r["key"]))
+    if reranker is not None and shortlisted:
+        # Expose copies containing mathematical fields only, not private metadata.
+        candidates = [dict(key=r["key"], source=r["source"], id=r["id"],
+                           score=r["score"], stage1_score=r["stage1_score"],
+                           concepts=sorted(r["concepts"]),
+                           matched_tokens=list(r["matched_tokens"]), content=r["content"])
+                      for r in shortlisted]
+        order = reranker(query, candidates)
+        allowed = {r["key"] for r in shortlisted}
+        if (not isinstance(order, (list, tuple))
+                or any(not isinstance(key, str) or key not in allowed for key in order)
+                or len(order) != len(set(order))):
+            raise ValueError("reranker must return unique admitted candidate keys")
+        priority = {key: index for index, key in enumerate(order)}
+        shortlisted.sort(key=lambda r: priority.get(r["key"], len(priority)))
+    limits = dict(methods=4, review=4, errors=3, lemmas=3)
+    selected = {source: [] for source in banks}
+    for record in shortlisted:
+        group = selected[record["source"]]
+        if len(group) < limits[record["source"]]:
+            group.append(record["entry"])
+    return selected
+
+
+def _command_reranker(command):
+    """JSON stdin {query,candidates}; JSON stdout {order:[source:id,...]}.
+
+    The command is an explicit opt-in, executed without a shell, with a 30s
+    timeout. Failures are reported rather than silently changing retrieval.
+    """
+    argv = shlex.split(command)
+    if not argv:
+        raise ValueError("rerank command must not be empty")
+
+    def rerank(query, candidates):
+        result = subprocess.run(argv, input=json.dumps(dict(query=query, candidates=candidates),
+                                                      ensure_ascii=False),
+                                capture_output=True, text=True, encoding="utf-8",
+                                check=True, timeout=30)
+        response = json.loads(result.stdout)
+        if not isinstance(response, dict) or "order" not in response:
+            raise ValueError("rerank command must return a JSON object with order")
+        return response["order"]
+
+    return rerank
 
 
 def _render_lemma(entry, mode):
@@ -293,7 +500,13 @@ def build_context_bundle(query: str, domain: str | None = None, max_bytes: int =
                          abstain_low_confidence=True, min_method_score=2,
                          min_review_score=2, min_error_score=2, min_lemma_score=2,
                          certified_only=True, lemma_mode="signature",
-                         include_protocol=True) -> dict:
+                         include_protocol=True, reranker=None) -> dict:
+    """Build a byte-capped bundle using offline deterministic v4.1 retrieval.
+
+    ``harvested_json=None`` selects the bundled certified pool outside v3.
+    An explicit path replaces that pool. See ``_semantic_select`` for the
+    optional reranker callback protocol; v3 never calls a reranker.
+    """
     if max_bytes < 0:
         raise ValueError("max_bytes must be nonnegative")
     if lemma_mode not in {"name_only", "signature", "full_code"}:
@@ -312,16 +525,13 @@ def build_context_bundle(query: str, domain: str | None = None, max_bytes: int =
                         errors=_select_top(errors, tokens, EF_FIELDS, 3, _error_bonus),
                         lemmas=_harvest_lemmas(harvested_json, tokens))
     else:
-        tokens -= GENERIC_STOP_TOKENS
-        def threshold(key):
-            return thresholds[key] if abstain_low_confidence else 0
         methods = [c for c in methods if c.get("telemetry", {}).get("status") != "deprecated"]
-        selected = dict(
-            methods=_gated(methods, tokens, METHOD_FIELDS, 4, threshold("methods"), _method_bonus(domain)),
-            review=_gated(reviews, tokens, RF_FIELDS, 4, threshold("review")),
-            errors=_gated(errors, tokens, EF_FIELDS, 3, threshold("errors"), _error_bonus),
-            lemmas=_harvest_lemmas(harvested_json, tokens, certified_only=certified_only,
-                                   min_score=threshold("lemmas")))
+        lemma_path = (METHODS_DIR / "certified_mathlib_lemmas.json"
+                      if harvested_json is None else harvested_json)
+        banks = dict(methods=methods, review=reviews, errors=errors,
+                     lemmas=_read_lemmas(lemma_path, certified_only=certified_only))
+        selected = _semantic_select(query, banks, thresholds, domain,
+                                    abstain=abstain_low_confidence, reranker=reranker)
     renderers = dict(methods=_render_method, review=_render_rf, errors=_render_ef,
                      lemmas=_render_lemma_legacy if legacy_v3 else lambda e: _render_lemma(e, lemma_mode))
     titles = dict(methods="方法卡", review="语义漂移防线", errors="Lean 调试层修复", lemmas="外部引理")
@@ -354,6 +564,8 @@ def main(argv=None) -> int:
     parser.add_argument("--max-bytes", type=int, default=5000)
     parser.add_argument("--harvested-json", default=None)
     parser.add_argument("--legacy-v3", action="store_true")
+    parser.add_argument("--rerank-cmd", default=None,
+                        help="opt-in JSON stdin/stdout reranker command (no shell, 30s timeout)")
     parser.add_argument("--no-abstain", dest="abstain_low_confidence", action="store_false")
     parser.add_argument("--include-uncertified", dest="certified_only", action="store_false")
     parser.add_argument("--lemma-mode", choices=["name_only", "signature", "full_code"], default="signature")
@@ -363,6 +575,9 @@ def main(argv=None) -> int:
     parser.add_argument("--json", dest="as_json", action="store_true")
     args = vars(parser.parse_args(argv))
     as_json = args.pop("as_json")
+    command = args.pop("rerank_cmd")
+    if command is not None:
+        args["reranker"] = _command_reranker(command)
     bundle = build_context_bundle(**args)
     sys.stdout.write((json.dumps(bundle, ensure_ascii=False) if as_json else bundle["text"]) + "\n")
     return 0
