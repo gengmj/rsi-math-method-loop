@@ -66,7 +66,7 @@
     "id": "EF-UTF8-PACKAGE-PROTOCOL",
     "category": "guard_violation",
     "error_signature": "official whole-package guard violation: encoding or import protocol",
-    "fix_pattern": "源码以 UTF-8 无 BOM 写入，整包一次性交 formalise；只从 Mathlib 导入，禁止 import MethodLoop 与 Mathlib2、sorry、native_decide 等守卫禁令，逐条编号结论配 prove_claim_k 或 refute_claim_k 或 open。",
+    "fix_pattern": "用 UTF-8 无 BOM 编写整包，一次提交 formalise。只导入 Mathlib，禁用 MethodLoop、Mathlib2、占位证明和 native_decide；逐条编号结论配 prove_claim_k、refute_claim_k 或 open。",
     "keywords": [
       "UTF-8",
       "BOM",

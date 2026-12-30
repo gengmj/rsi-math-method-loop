@@ -29,12 +29,12 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 31)
+        self.assertEqual(len(methods), 41)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
                         "M-CONV-01", "M-PROB-01", "M-PROB-02", "M-COMB-01",
-                        "M-OPT-01", "M-RL-01", "M-ECON-01", "M-ECON-02",
+                        "M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02",
                         "M-ALG-01", "M-ALG-02", "M-REL-01", "M-LINALG-01"):
             self.assertIn(card_id, method_ids)
 
@@ -264,7 +264,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 30)
+        self.assertEqual(len(entries), 69)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:
@@ -327,6 +327,53 @@ class CompactContextTest(unittest.TestCase):
         ):
             with self.subTest(query=query):
                 self.assertIn(expected, cc.build_context_bundle(query, domain=domain)["selected_ids"]["methods"])
+
+    def test_domain_card_recall_and_generic_abstention(self):
+        cases = (
+            ("M-HW-01", "fixed-point MAC quantization error", "定点乘加 量化误差",
+             "fixed_point_mac_quantization_error_bound"),
+            ("M-COMM-01", "Hamming distance unique decoding", "汉明距离 纠错译码",
+             "hamming_unique_decoding_of_min_dist"),
+            ("M-DSP-01", "DFT Parseval energy conservation", "离散傅里叶变换 能量守恒",
+             "dft_parseval_energy_conservation"),
+            ("M-DATA-01", "Markov kernel KL data processing", "差分隐私 隐私预算",
+             "markov_kernel_kl_data_processing_inequality"),
+            ("M-SUBSP-01", "Compact WY orthogonality defect", "波束赋形 条件数收缩",
+             "compact_wy_orthogonality_defect_exact_formula"),
+            ("M-MIXPREC-01", "mixed precision energy ratio", "混合精度 双缓冲流水线",
+             "mixed_precision_energy_pareto_ratio_bound"),
+            ("M-HWCTRL-01", "epoch tag stale echo isolation", "在线门控 回声隔离",
+             "epoch_tagged_echo_isolation_safety_invariant"),
+            ("M-AUDIT-01", "Chan variance merge parallel reduction", "跨层误差 误差预算",
+             "parallel_chan_variance_merge_identity"),
+        )
+        for card_id, english, chinese, lemma in cases:
+            for query in (english, chinese):
+                with self.subTest(query=query):
+                    bundle = cc.build_context_bundle(query)
+                    self.assertEqual(bundle["selected_ids"]["methods"][:1], [card_id])
+                    self.assertIn(card_id, bundle["text"])
+                    if query == english:
+                        self.assertIn(lemma, bundle["selected_ids"]["lemmas"])
+
+        for query in ("finite graph measure bound", "martingale concentration inequality", "the and of for with"):
+            with self.subTest(query=query):
+                bundle = cc.build_context_bundle(query, include_protocol=False)
+                self.assertTrue(bundle["abstained"])
+                self.assertFalse(any(bundle["selected_ids"].values()))
+                self.assertEqual(bundle["text"], "")
+
+    def test_phase1_optimization_card_and_lemma_recall(self):
+        for query, card_id, lemma in (
+            ("Hilbert inner product L2 integrability", "M-OPT-02", "p1_integrable_inner"),
+            ("weighted variance Jensen barycenter", "M-OPT-02", "p1_weighted_mean_sq_le"),
+            ("ordered ring power difference nonnegative base", "M-OPT-03", "p1_power_difference"),
+            ("affine contraction closed endpoint beta threshold", "M-OPT-03", "p1_contraction_closed_beta"),
+        ):
+            with self.subTest(query=query):
+                bundle = cc.build_context_bundle(query, domain="analysis", max_bytes=20000)
+                self.assertIn(card_id, bundle["selected_ids"]["methods"])
+                self.assertIn(lemma, bundle["selected_ids"]["lemmas"])
 
     def test_reranker_callback_reorders_only_admitted_candidates(self):
         methods = [dict(id=name, keywords=["specific distinctive"], core_transformation=name)

@@ -3,10 +3,10 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
-import re
 
 from jsonschema import validate
-from . import cards, registry
+from . import registry
+from .lean_diag import guard_detailed
 from .curate_audits import PRIVATE, read, strings
 from .sync_lock import acquire
 from .corpus_builder import validate_corpus
@@ -30,8 +30,8 @@ def _snapshot(root):
         banks[name] = data["methods"] if name == "proof_methods" else data
     lean = root / "lean/MethodLoop"
     for p in lean.glob("*.lean"):
-        if re.search(r"\b(sorry|admit)\b", cards._code(p.read_text("utf8"))):
-            raise ValueError(f"未完成的 Lean 模块：{p.name}")
+        if guard_detailed(p.read_text("utf8")):
+            raise ValueError(f"未完成或含禁用标记的 Lean 模块：{p.name}")
     theorems = [{k: v for k, v in t.items() if k != "tokens"}
                 for t in registry.index_lean_theorems(lean)]
     counts = Counter(r["topic"] for r in read(root / "audits/manifest.json"))
@@ -47,7 +47,7 @@ def _snapshot(root):
     return catalog, banks
 
 
-def _skill(c, banks):
+def _skill(c, banks, lemma_count):
     stats = c["debug_metrics"]
     lines = ["---", "name: lean-audit-memory",
              "description: 为官方整篇审计包提供提交前语义自检、内联证明骨架与本地预检。",
@@ -92,7 +92,11 @@ def _skill(c, banks):
         symbols = sorted({s for r in banks["formalisation_patterns"] if p in r["modeling_patterns"]
                           for s in r["mathlib_symbols"]})
         lines.append(f"- {p}（{n} 张卡）；同组卡中记录的符号：" + ("、".join(symbols) or "无"))
-    lines += ["", "## 证明方法与失效边界", ""]
+    lines += ["", "## 证明方法与失效边界", "",
+              f"从 `methods/library.json` 的 {len(banks['proof_methods'])} 张证明方法卡和 "
+              f"`methods/certified_mathlib_lemmas.json` 的 {lemma_count} 条独立认证 Mathlib 引理中按需检索。",
+              "例如运行 `python -m method_loop.compact_context --query \"Compact WY orthogonality defect\" --json`，"
+              "先核对卡片前提，再按 `proven_variants` 中的定理名查找可内联的证明。", ""]
     for r in banks["proof_methods"]:
         lines += [f"- **{r['id']} · {r['name']}**：{r['core_transformation']}",
                   "  前提：" + "；".join(r["required_hypotheses"]),
@@ -112,7 +116,7 @@ def memory_files(root, source=None):
     root = Path(root)
     c, banks = _snapshot(root)
     validate(c, read(root / "knowledge/catalog_schema.json"))
-    skill = _skill(c, banks)
+    skill = _skill(c, banks, len(read(root / "methods/certified_mathlib_lemmas.json")))
     values = list(strings(c)) + [skill]
     if any(PRIVATE.search(v) for v in values):
         raise ValueError("Private material in memory export")

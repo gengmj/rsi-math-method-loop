@@ -3,8 +3,8 @@
   "title": "Certified standalone Mathlib lemma bank",
   "description": "Pure Mathlib theorem snippets certified independently with Lean; import Mathlib before using a snippet. No local provenance is published.",
   "type": "array",
-  "minItems": 30,
-  "maxItems": 30,
+  "minItems": 69,
+  "maxItems": 69,
   "uniqueItems": true,
   "items": {
     "type": "object",

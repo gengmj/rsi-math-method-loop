@@ -113,6 +113,9 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 
 ## 证明方法与失效边界
 
+从 `methods/library.json` 的 41 张证明方法卡和 `methods/certified_mathlib_lemmas.json` 的 69 条独立认证 Mathlib 引理中按需检索。
+例如运行 `python -m method_loop.compact_context --query "Compact WY orthogonality defect" --json`，先核对卡片前提，再按 `proven_variants` 中的定理名查找可内联的证明。
+
 - **M-GRAPH-01 · 删边单调性 → 最小超限构造归约**：利用删除单元素不破坏合法性（Hereditary P），通过连续删除 d = xs.length - (k + 1) 个元素（xs.drop d），将任意尺寸 > k 的合法构造归约到尺寸恰好为 k + 1 的最小超限构造，从而只需排除长度 = k + 1 的情形。
   前提：Hereditary P：删除元素（如删边）不破坏构造合法性（∀ x xs, P (x :: xs) → P xs）；所有恰好达到最小超限尺寸 k + 1 的构造均不满足 P
   失效边界：一旦 P 不满足删边单调性（例如要求总边数恰好等于某常数、或删边破坏连通性/正则性/下界约束），仅排除尺寸 = k + 1 无法推出尺寸 > k 全不成立（见反例 non_hereditary_counterexample）。
@@ -206,6 +209,36 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-ALG-02 · 单色矩形覆盖与愚弄集通信下界 / monochromatic rectangles and fooling sets**：选取同色愚弄集 S：任意两不同点至少一个交叉点异色。为 S 中每点选择覆盖它的单色矩形；若两点映入同一矩形，则两交叉点均落在该矩形并同色，矛盾。因此选择映射单射，得 |S| ≤ |R|。确定性二进制协议若至多 c 位通信，则叶子数至多 2^c；结合矩形界得到通信位数下界。
   前提：布尔函数 f、目标颜色 c、有限同色点集 S；每对不同点至少一个交叉点取值不为 c。；有限矩形族 R 中每个矩形均为 c-单色且覆盖 S；无需假设矩形互不相交。；从矩形数到比特数的延伸还需协议叶子对应矩形及叶子数上界。
   失效边界：只有同色对角点而无交叉点条件，不能保证每矩形至多覆盖一个愚弄集点。；非矩形覆盖不能使用该单射论证。；随机化协议的有错矩形需要额外误差分析。
+- **M-OPT-02 · 希尔伯特 L2 内积、光滑梯度间隙与加权方差-Jensen / Hilbert optimization decomposition**：先由两个 MemLp 2 函数得到内积可积；在二次模型中代入 -(1/L) • g 得 ‖g‖²/(2L) ≤ f x-m。对和为 1 的权重展开平方距离，得到加权方差恒等式；权重非负时去掉方差项，得到平方范数 Jensen。
+  前提：实内积空间；可积性分支需两个函数都属于 MemLp 2。；梯度间隙分支需 0 < L、全局二次上界和全局函数下界 m；g 是否为真实梯度须另证。；方差恒等式需有限指标与 ∑ k, p k = 1；Jensen 分支还需 ∀ k, 0 ≤ p k。
+  失效边界：内核已验证：‖a+b‖² ≤ 2(‖a‖²+‖b‖²) 的常数 2 对每个 c < 2 均不能替换为 c（p1_norm_every_subcritical_constant）。；光滑步 -(1/L) • g 不能删除 0 < L；L=0 时除法退化，L<0 时下降系数不再为正。；加权 Jensen 必须保留 ∑ k, p k = 1 和 p k ≥ 0；未归一化或负权重不能套用该结论。方差恒等式本身仅需归一化。
+- **M-OPT-03 · 有序幂差、几何偏差和与闭端点仿射收缩 / ordered powers and affine contraction**：对 0 ≤ a ≤ b 归纳得 n(b-a)a^(n-1) ≤ b^n-a^n，再对几何幂求和得到 E(E-1)eta/4 ≤ B-A 与 0 < 2A+B ≤ 3E。收缩分支先分离 x=1，再在 1 ≤ β ≤ x 下用非负系数代换，得到 (1-β/x)a+b ≤ v/x。RSG 正下降系数要求 0 < γ < 2/L。
+  前提：幂差：线性严格有序交换环、0 ≤ a、a ≤ b、n 为自然数。；偏差和：线性严格有序域、1 < E、0 < eta < 1/(4E)，A=∑ i<E (1-2eta)^i，B=∑ i<E (1-eta)^i。；仿射收缩：实数 1 ≤ β ≤ x、0 ≤ v、a ≤ v/(x-1)、b ≤ (β-1)v/x²。；RSG 下降系数：0 < L 且 0 < γ < 2/L。
+  失效边界：内核已验证：p1_power_difference 的 0 ≤ a 不能删除（p1_power_drop_nonnegative_counterexample_1）。；内核已验证：偏差下界 E(E-1)eta/4 的系数 1/4 不能直接加强为 1/2（p1_bias_constant_2_counterexample_1）；这不排除中间系数。；内核已验证：仿射收缩允许闭端点 1 ≤ β，但不能弱化为 0 < β（p1_contraction_drop_beta_counterexample_0）。；内核已验证：0 < γ < 2/L 的 RSG 严格下降系数 2γ-Lγ² 在 γ=0 与 γ=2/L 都为 0；两个端点均失败（p1_rsg_zero_counterexample_0、p1_rsg_closed_counterexample_0、p1_rsg_drop_positive_counterexample_0）。；零阶 RSG 系数 γ-2L(n+4)γ² 在 γ=1/(2(n+4)L) 处也为 0，不能纳入严格正性区间（p1_zero_rsg_closed_counterexample_0）。
+- **M-HW-01 · 定点 MAC 量化、连乘误差与性能瓶颈 / Fixed-point MAC, Roofline and Amdahl**：展开乘积差，保留误差交叉项；连乘按因子归纳，不除以原乘积。吞吐率取峰值与带宽乘算术强度的较小值；加速比对归一化耗时取倒数。
+  前提：原输入幅度分别不超过 Mw、Mx，逐项量化误差不超过 dw、dx，加性误差不超过 da，各界非负；逐因子有 ∣â−a∣≤ε∣a∣，ε≥0；P、B、Q、T 均正，W≥0，T≥max(W/P,Q/B)；固定工作量，串行占比 0<s≤1，并行度 1≤p₁≤p₂
+  失效边界：两输入同向舍入时漏掉 dw·dx 会低估误差；饱和后需重查逐项界；只比幅度会漏掉符号翻转；同向误差可使 nε 低估连乘误差，零因子必须仍为零；低算术强度时带宽限制吞吐，峰值不是预测值；s>0 时线性加速可能突破 1/s；s=0 时不能用该倒数
+- **M-COMM-01 · 汉明译码、Singleton 界、波束成形与 OFDM 容量 / Decoding, beamforming and OFDM**：经接收字用三角不等式排除第二个候选；删去 d−1 位后证明投影单射。复阵列用柯西–施瓦茨，子载波对数在平均信噪比处取切线再求和。
+  前提：唯一译码要求最小距离至少 2t+1；Singleton 界要求字母表有限，1≤d≤n，码距至少 d；复权重满足 ∑∣wᵢ∣²≤P，P≥0；子信道集有限非空，线性信噪比非负
+  失效边界：码距仅为 2t 时译码球可能相交；至多一个候选不保证覆盖；若码距少一位，仍按原指数删位可能破坏单射；防止自然数减法截断；放大权重会改变功率预算；增益平方换算为信噪比还需处理噪声功率；不能把分贝代入 ln(1+γ)；γ≤−1 时对数凹性论证失效
+- **M-DSP-01 · DFT 正交与 Parseval、FIR 增益和 Welch 下界 / Fourier energy, FIR and coherence**：对单位根比值求等比和，展开模平方后只留对角项。FIR 按抽头共轭相位对齐；Welch 比较 Gram 矩阵和帧算子的平方和。
+  前提：DFT 长度 N>0，频率取 Fin N，变换未归一化；复 FIR 输入定义在整数时刻，幅度一致有界；Welch 要求 0<d<N、N 个单位向量，μ 控制不同下标内积的模
+  失效边界：频率相差 N 时两行重合；未归一化 Parseval 不能漏乘 N；交替符号抽头的直流增益可远小于最坏增益；无界输入不满足 BIBO 前提；零抽头不可除以其模；负时刻不能直接截断到自然数；N≤d 时得不到正下界；缩短向量会破坏单位范数前提
+- **M-DATA-01 · Markov 核收缩、隐私组合与频数估计 / Data processing, privacy and Count-Min Sketch**：对 ℓ₁ 差交换求和，对 KL 逐输出使用对数切线界。隐私后处理乘共同非负核，乘积组合相加预算；按桶分拆总频数后逐行取最小估计。
+  前提：TV 用非负行随机核，允许实权重；KL 要求输入集非空、权重及行随机核各项严格正；隐私比较使用逐点指数界与非负权重，组合按乘积分布；频数非负，哈希行数为正
+  失效边界：核放大行质量可破坏 ℓ₁ 收缩；概率 TV 还需除以二；核严格正不保证行归一化，输出质量变化可使原 KL 对数和增大；有符号核可破坏后处理界；共享随机性时两个边际私密不保证联合私密；碰撞键净频数为负时仍可逐行守恒，却会低估查询键
+- **M-SUBSP-01 · 0-QR 与 Compact-WY 正交缺陷、MVDR 和 Tikhonov 收缩 / WY defects and spectral loading**：令 G=YᴴY，Q=I−YTYᴴ，E=TᴴGT−(T+Tᴴ)，则 QᴴQ−I=YEYᴴ。将 MVDR 响应写成 (Aw)ᴴ(Av) 后用柯西–施瓦茨；对加载后的谱端点比交叉相乘。
+  前提：有限维复矩阵，WY 正交性由 E=0 保证；MVDR 要求 AᴴAv=a、d=‖Av‖₂²>0、wᴴa=1；谱端点 0<λmin≤λmax，加载量 0<μ₁≤μ₂
+  失效边界：把 TᴴGT 换成 TGTᴴ 会混淆左右非零缺陷；Y 秩亏时不能由 YEYᴴ=0 消去 Y；平方范数界需乘 ‖Y‖_F⁴ 而非 ‖Y‖_F²；去掉单位响应约束，缩小权重就能降低方差；负加载可增大谱比甚至导致奇异；跨零后有符号谱比不是二范数条件数
+- **M-MIXPREC-01 · 细粒度混合精度：能耗比、Qm.f 量程、Gram 扰动与双缓冲 / Mixed precision and pipelining**：按操作占比加权能耗，用两个正下界控制节能倍数。由 q=⌊x·2^f+1/2⌋ 同时约束码值和半步误差；展开 Gram 差的三项；将流水耗时拆成 K 个慢级周期和一次快级开销。
+  前提：定点操作占比 0≤α<1，0<e_fix≤e_fp；f、M 为自然数，∣x∣≤M/2^f，中点向正无穷舍入；Y、ΔY 为同型有限维复矩阵；K≥1 块，传输与计算耗时 d、c 非负且逐块恒定
+  失效边界：1/(1−α) 不是实际节能倍数，α 趋近 1 时仍受 e_fp/e_fix 限制；对称量程是充分条件；正端再加半步就会越码，负端补码可能多一码；同向扰动时漏掉 ΔYᴴΔY 会低估误差；内部乘加舍入另计；单块没有重叠收益；两级耗时全零时不能据时间界定义加速比
+- **M-HWCTRL-01 · 在线子空间门控、安全回退、Epoch 控制面 FSM 与多普勒混叠 / Gating and echo isolation**：用正交投影分解能量，按同一阈值谓词分支证明误差并分账。归纳事件序列证明代号不减，以严格递增隔离旧提交；把相位相等化为整周频差。
+  前提：Pᴴ=P、P²=P，输入能量为正；stat≤τ 走快路径并满足条件误差界，安全路径对全部输入有界；Arm 与 CancelTimeout 均递增自然数代号，提交要求就绪且同代；采样周期 Ts>0，唯一辨识要求两频率都在 (−1/(2Ts),1/(2Ts))
+  失效边界：仅有幂等性时斜投影可使重叠率超过 1；放宽阈值可能降低成本却放入未经保证的快路径输入；批次分账不证明全域误差；超时后重新就绪若复用旧代号，迟到回声仍可写入；有限位宽须另证回绕安全；Nyquist 两端点相差一个采样频率，不能同时纳入；零号样点不能辨频
+- **M-AUDIT-01 · 跨层误差预算、Chan 方差合并、Shannon 熵与 Chebyshev 谱界 / Cross-layer audit**：沿参考模型、HLS、RTL、板端累加相邻误差。以块均值中心化，保留组间平方差；对熵使用对数切线界；令 x=cos θ，把 Tₙ(x) 化为 cos(nθ)。
+  前提：三段误差在同一半范数下各有有效上界，通道、时延与量纲已对齐；两块索引非空且不交，允许数据值重复；有限非空字母表上概率严格正且总和为 1，使用自然对数；阶数为自然数，实数 x∈[−1,1]
+  失效边界：漏报中间层误差会破坏总预算；严格超限只能推出至少一段预算大于 ε/3，不能定位故障；索引重叠会重复计数；直接相减大数可能使浮点离差平方和为负；正权重未归一化时熵可超过 ln N，零频项应先处理支持集；实谱越界可使多项式随阶数指数增长；标量界不能直接控制非正规矩阵的算子范数
 
 ## Lean 4.36：从诊断找修复卡
 
@@ -217,7 +250,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - `unknown module`（5 次）：在锁定依赖的工程中运行 lake env lean，并核对导入模块。
 - `Lean 4.36.0 linter deprecation or renamed constant`（1 次）：先用 #check 确认 Lean 4.36.0 与当前 Mathlib 的现行名称，再整体替换弃用或重命名的常量与定理，避免 unknown identifier 与 linter 警告升级为错误。
 - `tprod silently returns default value 1 for non-Multipliable family`（1 次）：先证 Multipliable（有限支集外欧拉积用 Real.log 级数 Summable 与 Real.hasProd_exp），再引用 tprod 乘法等式，避免把默认返回值 1 当作真实乘积。
-- `official whole-package guard violation: encoding or import protocol`（1 次）：源码以 UTF-8 无 BOM 写入，整包一次性交 formalise；只从 Mathlib 导入，禁止 import MethodLoop 与 Mathlib2、sorry、native_decide 等守卫禁令，逐条编号结论配 prove_claim_k 或 refute_claim_k 或 open。
+- `official whole-package guard violation: encoding or import protocol`（1 次）：用 UTF-8 无 BOM 编写整包，一次提交 formalise。只导入 Mathlib，禁用 MethodLoop、Mathlib2、占位证明和 native_decide；逐条编号结论配 prove_claim_k、refute_claim_k 或 open。
 
 ## 按任务取回最小上下文
 
