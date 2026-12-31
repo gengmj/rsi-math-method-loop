@@ -1,0 +1,79 @@
+{
+  "scope": "Waves 1–6 engineering lemmas",
+  "lean_version": "v4.36.0",
+  "protocol": "Blind readback of each Lean proposition before comparison with its prose. Only strict ok verdicts passing all eight CHECKLIST items entered equivalence checking.",
+  "checklist": [
+    "quantifiers",
+    "bounds",
+    "hypotheses",
+    "conventions",
+    "definitions",
+    "satisfiable",
+    "junk_values",
+    "as_printed"
+  ],
+  "audited": 192,
+  "strict_ok": 185,
+  "non_vacuous_equiv": {
+    "checker": "checkNonVacuousEquiv",
+    "submitted": 185,
+    "kernel_verified": 185,
+    "criterion": "Lean checked each structural equivalence proof. The Meta check requires both directions to use their premises and rejects reuse of the original proof or independent truth-value shortcuts."
+  },
+  "as_printed": [
+    {
+      "name": "pam_constellation_average_energy_identity",
+      "checklist_gaps": [
+        "definitions",
+        "as_printed"
+      ],
+      "note": "Lean averages the squared positive-side PAM levels. The unchanged mean after adding their negatives is a separate symmetry argument."
+    },
+    {
+      "name": "iir_first_order_ar_bibo_stability_bound",
+      "checklist_gaps": [
+        "bounds",
+        "as_printed"
+      ],
+      "note": "Lean bounds the output by both the transient and steady envelopes. Comparing the two envelopes directly requires one more inequality."
+    },
+    {
+      "name": "rayleigh_quotient_hermitian_bounds",
+      "checklist_gaps": [
+        "as_printed"
+      ],
+      "note": "The quadratic bounds include the zero vector. Dividing by energy to obtain the Rayleigh quotient requires a nonzero vector."
+    },
+    {
+      "name": "discrete_cramer_rao_variance_lower_bound",
+      "checklist_gaps": [
+        "hypotheses",
+        "as_printed"
+      ],
+      "note": "Lean bounds a weighted squared error. Calling it a variance additionally requires normalized weights and mean equal to the target."
+    },
+    {
+      "name": "fixed_priority_arbiter_onehot_grant_safety",
+      "checklist_gaps": [
+        "hypotheses",
+        "definitions",
+        "as_printed"
+      ],
+      "note": "Define a grant iff the port requests and no smaller index requests. An only-if rule alone cannot guarantee a grant."
+    },
+    {
+      "name": "watchdog_timeout_bounded_recovery_fsm",
+      "checklist_gaps": [
+        "as_printed"
+      ],
+      "note": "For an arbitrary trace Lean preserves the latched flag. Preservation of the entire state, including the counter, is not stated."
+    },
+    {
+      "name": "soft_thresholding_proximal_l1_optimality",
+      "checklist_gaps": [
+        "as_printed"
+      ],
+      "note": "Lean proves a quadratic loss gap. Uniqueness follows from strict positivity away from the thresholded point but is not a separate conclusion."
+    }
+  ]
+}

@@ -2,6 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "semantic_drift": {
+      "type": "object",
+      "required": ["benchmark", "audit"],
+      "additionalProperties": false,
+      "properties": {
+        "benchmark": {"$ref": "#/$defs/asset"},
+        "audit": {"$ref": "#/$defs/asset"}
+      }
+    },
     "paired_corpus": {
       "type": "object",
       "additionalProperties": false,
@@ -90,6 +99,7 @@
           ],
           "additionalProperties": false
         },
+        "certified_mathlib_lemmas": {"$ref": "#/properties/card_banks/properties/proof_methods"},
         "formalisation_patterns": {
           "type": "object",
           "properties": {
@@ -185,6 +195,7 @@
       },
       "required": [
         "proof_methods",
+        "certified_mathlib_lemmas",
         "formalisation_patterns",
         "review_fidelity_cards",
         "error_fix_cards",
@@ -352,10 +363,20 @@
     }
   },
   "$defs": {
+    "asset": {
+      "type": "object",
+      "required": ["file", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 0}
+      }
+    },
     "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
   },
   "required": [
     "theorems",
+    "semantic_drift",
     "card_banks",
     "domains",
     "debug_metrics"

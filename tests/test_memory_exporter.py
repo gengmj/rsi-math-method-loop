@@ -29,6 +29,11 @@ class MemoryExport(unittest.TestCase):
             self.assertNotRegex(t["signature"], r"\n\s*\|")
         degree_sum = next(t for t in catalog["theorems"] if t["name"] == "degree_sum_twice_edges")
         self.assertIn("fun e => [e.1, e.2]", degree_sum["signature"])
+        for key, count in (("benchmark", 80), ("audit", 192)):
+            asset = catalog["semantic_drift"][key]
+            self.assertEqual(asset["count"], count)
+            self.assertTrue((ROOT / asset["file"]).is_file())
+            self.assertIn(asset["file"], skill)
         for bank in catalog["card_banks"].values():
             rows = read(ROOT / bank["file"])
             self.assertEqual(bank["count"], len(rows["methods"] if isinstance(rows, dict) else rows))
@@ -36,7 +41,7 @@ class MemoryExport(unittest.TestCase):
     def test_cli_export_and_private_overlap(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for folder in ("method_loop", "methods", "knowledge", "audits", "corpus", "lean/MethodLoop"):
+            for folder in ("method_loop", "methods", "knowledge", "audits", "benchmarks", "corpus", "lean/MethodLoop"):
                 shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
             subprocess.run([sys.executable, "-X", "utf8", "-m", "method_loop", "export-skill"],
                            cwd=root, check=True, capture_output=True)

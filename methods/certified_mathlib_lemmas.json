@@ -6071,5 +6071,2169 @@
       "propext"
     ],
     "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0c57b684e73640b4726d87431cf26a6b",
+    "name": "booth_radix2_recoding_exact_sum",
+    "domain": "adder_booth_arith",
+    "statement_nl": "给定 w≥1 和整数序列 b，且 b(0)=0，则 ∑_{0≤k<w}(b(k)−b(k+1))·2ᵏ = ∑_{0≤k<w−1} b(k+1)·2ᵏ − b(w)·2ʷ⁻¹。若 b(1) 至 b(w) 为二进制位，右端即补码有符号值。",
+    "method_hint": "写 w=m+1，对 m 归纳。m=0 时用 b(0)=0。归纳步用 Finset.sum_range_succ 拆出新项，代入归纳假设。旧符号项与新增差分中的同一系数相加，权重由 −2ᵐ 变为 2ᵐ；新最高位保留负权。",
+    "keywords_en": [
+      "radix-2 Booth recoding",
+      "two's complement",
+      "signed digits",
+      "integer coefficients",
+      "telescoping sum",
+      "sign bit"
+    ],
+    "code": "theorem booth_radix2_recoding_exact_sum\n    (w : ℕ) (hw : 1 ≤ w) (b : ℕ → ℤ) (hb0 : b 0 = 0) :\n    let signedVal : ℤ :=\n      (∑ k ∈ Finset.range (w - 1), b (k + 1) * (2 : ℤ) ^ k) -\n        b w * (2 : ℤ) ^ (w - 1)\n    let boothVal : ℤ :=\n      ∑ k ∈ Finset.range w, (b k - b (k + 1)) * (2 : ℤ) ^ k\n    boothVal = signedVal := by\n  cases w with\n  | zero => omega\n  | succ m =>\n    clear hw\n    dsimp only [Nat.succ_sub_one]\n    induction m with\n    | zero => simp [hb0]\n    | succ m ih =>\n      rw [Finset.sum_range_succ, ih, Finset.sum_range_succ, pow_succ]\n      ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "058cd436eba00707354c38b1699098db",
+    "name": "full_adder_carry_save_conservation",
+    "domain": "adder_booth_arith",
+    "statement_nl": "对三个布尔位 a、b、c，令 S 为三位异或，C 为三对两两与的或。把布尔值读成自然数，则 a+b+c=S+2C。对任意宽度 w 及三组 Fin w → Bool 的输入 x、y、z，逐位计算 S 和 C。令 U(t)=∑ᵢ tᵢ·2ⁱ，则 U(x)+U(y)+U(z)=U(S)+2U(C)。",
+    "method_hint": "枚举三个布尔位的八种取值证明单列等式。把进位因子 2 移入有限和，合并同一指标上的求和。逐列提出公因子 2ⁱ，应用单列等式，再用乘法分配律和结合律整理。",
+    "keywords_en": [
+      "full adder",
+      "3:2 compressor",
+      "carry-save addition",
+      "XOR",
+      "majority carry",
+      "weighted bit sum",
+      "Bool.toNat"
+    ],
+    "code": "theorem full_adder_carry_save_conservation\n    (a b c : Bool) (w : ℕ) (x y z : Fin w → Bool) :\n    let faSum (p q r : Bool) : Bool := xor (xor p q) r\n    let faCarry (p q r : Bool) : Bool := (p && q) || (q && r) || (p && r)\n    (a.toNat + b.toNat + c.toNat =\n      (faSum a b c).toNat + 2 * (faCarry a b c).toNat) ∧\n    ((∑ i : Fin w, (x i).toNat * 2 ^ i.1) +\n      (∑ i : Fin w, (y i).toNat * 2 ^ i.1) +\n      (∑ i : Fin w, (z i).toNat * 2 ^ i.1) =\n      (∑ i : Fin w, (faSum (x i) (y i) (z i)).toNat * 2 ^ i.1) +\n      2 * (∑ i : Fin w, (faCarry (x i) (y i) (z i)).toNat * 2 ^ i.1)) := by\n  intro faSum faCarry\n  have bit (p q r : Bool) :\n      p.toNat + q.toNat + r.toNat =\n        (faSum p q r).toNat + 2 * (faCarry p q r).toNat := by\n    cases p <;> cases q <;> cases r <;> rfl\n  refine ⟨bit a b c, ?_⟩\n  rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,\n    ← Finset.sum_add_distrib]\n  apply Finset.sum_congr rfl\n  intro i _\n  rw [← Nat.add_mul, ← Nat.add_mul, bit, Nat.add_mul, Nat.mul_assoc]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "83c36902e6cb21e31efc263e9be5b0b2",
+    "name": "power_of_two_bit_slice_reconstruction",
+    "domain": "adder_booth_arith",
+    "statement_nl": "任取自然数 x、k、m，设 lo=x mod 2ᵏ、hi=⌊x/2ᵏ⌋。则 hi·2ᵏ+lo=x，lo<2ᵏ，且 x<2^(k+m) 当且仅当 hi<2ᵐ。",
+    "method_hint": "由 2ᵏ>0，分别应用 Nat.div_add_mod' 和 Nat.mod_lt。把 2^(k+m) 改写为 2ᵐ·2ᵏ，再反向使用 Nat.div_lt_iff_lt_mul 得到商的严格界。",
+    "keywords_en": [
+      "bit slicing",
+      "Euclidean division",
+      "power of two",
+      "quotient",
+      "remainder",
+      "width bound",
+      "reconstruction"
+    ],
+    "code": "theorem power_of_two_bit_slice_reconstruction (x k m : ℕ) :\n    let lo : ℕ := x % 2 ^ k\n    let hi : ℕ := x / 2 ^ k\n    (hi * 2 ^ k + lo = x) ∧ (lo < 2 ^ k) ∧ (x < 2 ^ (k + m) ↔ hi < 2 ^ m) := by\n  intro lo hi\n  have h : 0 < (2 : ℕ) ^ k := by positivity\n  refine ⟨Nat.div_add_mod' x (2 ^ k), Nat.mod_lt x h, ?_⟩\n  rw [pow_add, Nat.mul_comm (2 ^ k) (2 ^ m)]\n  exact (Nat.div_lt_iff_lt_mul h).symm",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "219c82f5e7a5a1839659ce8c41ed277e",
+    "name": "unsigned_saturating_add_monoid_bounds",
+    "domain": "adder_booth_arith",
+    "statement_nl": "对任意自然数 M、a、b、c，定义 x⊕y=min(x+y,M)。则 a⊕b≤M；若 a+b≤M，则 a⊕b=a+b；另有 a⊕b=b⊕a 及 (a⊕b)⊕c=a⊕(b⊕c)。",
+    "method_hint": "用 min_le_right 和 min_eq_left 处理上界与未溢出时的精确性。交换律来自自然数加法交换律。结合律让 omega 按内外层最小值的取值分情况，利用加数非负性证明。",
+    "keywords_en": [
+      "unsigned saturation",
+      "capped addition",
+      "overflow",
+      "commutativity",
+      "associativity",
+      "natural numbers"
+    ],
+    "code": "theorem unsigned_saturating_add_monoid_bounds (M a b c : ℕ) :\n    let satAdd (x y : ℕ) : ℕ := min (x + y) M\n    (satAdd a b ≤ M) ∧\n    (a + b ≤ M → satAdd a b = a + b) ∧\n    (satAdd a b = satAdd b a) ∧\n    (satAdd (satAdd a b) c = satAdd a (satAdd b c)) := by\n  intro satAdd\n  dsimp only [satAdd]\n  refine ⟨min_le_right _ _, fun h => min_eq_left h, ?_, ?_⟩\n  · rw [Nat.add_comm a b]\n  · omega",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "66597f7e1747e944bb207537e657d983",
+    "name": "attention_weighted_value_norm_envelope",
+    "domain": "attention_softmax_transformer",
+    "statement_nl": "设 Vᵢ 取值于实半赋范向量空间。在非空有限集 s 上，若权重非负且总和为 1，则 ‖∑ᵢ wᵢ • Vᵢ‖ ≤ ∑ᵢ wᵢ‖Vᵢ‖ ≤ maxᵢ ‖Vᵢ‖，两端均允许取等。",
+    "method_hint": "先用有限和的三角不等式，再由权重非负将标量范数化为权重本身。逐项将值向量的范数放大到有限集上的最大值，用权重和为 1 化简。",
+    "keywords_en": [
+      "attention weights",
+      "convex hull",
+      "weighted values",
+      "seminorm",
+      "triangle inequality",
+      "nonnegative weights",
+      "partition of unity",
+      "finite supremum"
+    ],
+    "code": "theorem attention_weighted_value_norm_envelope\n    {ι E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]\n    (s : Finset ι) (hs : s.Nonempty) (w : ι → ℝ) (V : ι → E)\n    (hw : ∀ i ∈ s, 0 ≤ w i) (hsum : ∑ i ∈ s, w i = 1) :\n    (‖∑ i ∈ s, w i • V i‖ ≤ ∑ i ∈ s, w i * ‖V i‖) ∧\n    ((∑ i ∈ s, w i * ‖V i‖) ≤ s.sup' hs (fun i => ‖V i‖)) := by\n  constructor\n  · refine (norm_sum_le s (fun i => w i • V i)).trans_eq ?_\n    apply Finset.sum_congr rfl\n    intro i hi\n    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw i hi)]\n  · calc\n      _ ≤ ∑ i ∈ s, w i * s.sup' hs (fun j => ‖V j‖) := by\n        apply Finset.sum_le_sum\n        intro i hi\n        exact mul_le_mul_of_nonneg_left (Finset.le_sup' (fun j => ‖V j‖) hi) (hw i hi)\n      _ = _ := by rw [← Finset.sum_mul, hsum, one_mul]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "70b80d9b06ba309a75788aac24a95c73",
+    "name": "flash_attention_online_softmax_merge",
+    "domain": "attention_softmax_transformer",
+    "statement_nl": "对两个不交的有限索引块，取任意实数偏移 m₁、m₂。各块分别累加 exp(qᵢ−mⱼ) 和 exp(qᵢ−mⱼ)vᵢ。令 m=max(m₁,m₂)，将每块两项累加量同乘 exp(mⱼ−m) 再相加，所得分母和分子分别等于并集上以 m 为偏移的两项总和。若合并分母为正，二者之比等于并集上未平移的 softmax 加权值。",
+    "method_hint": "把重标定因子移入有限和，用指数加法律消去块偏移。令值函数恒为 1 可复用同一恒等式处理分母。用不交并拆分总和，再将偏移 0 的全序列重标定到 m，利用合并分母为正交叉相乘。",
+    "keywords_en": [
+      "FlashAttention",
+      "online softmax",
+      "tile merge",
+      "disjoint union",
+      "logit shift",
+      "exponential rescaling",
+      "normalizer",
+      "weighted numerator",
+      "exact arithmetic"
+    ],
+    "code": "theorem flash_attention_online_softmax_merge\n    {ι : Type*} [DecidableEq ι] (s1 s2 : Finset ι) (hdisj : Disjoint s1 s2)\n    (q v : ι → ℝ) (m1 m2 : ℝ) :\n    let m : ℝ := max m1 m2\n    let l1 : ℝ := ∑ i ∈ s1, Real.exp (q i - m1)\n    let l2 : ℝ := ∑ i ∈ s2, Real.exp (q i - m2)\n    let n1 : ℝ := ∑ i ∈ s1, Real.exp (q i - m1) * v i\n    let n2 : ℝ := ∑ i ∈ s2, Real.exp (q i - m2) * v i\n    let lMerged : ℝ := Real.exp (m1 - m) * l1 + Real.exp (m2 - m) * l2\n    let nMerged : ℝ := Real.exp (m1 - m) * n1 + Real.exp (m2 - m) * n2\n    (lMerged = ∑ i ∈ s1 ∪ s2, Real.exp (q i - m)) ∧\n    (nMerged = ∑ i ∈ s1 ∪ s2, Real.exp (q i - m) * v i) ∧\n    (0 < lMerged → nMerged / lMerged =\n      (∑ i ∈ s1 ∪ s2, Real.exp (q i) * v i) / (∑ i ∈ s1 ∪ s2, Real.exp (q i))) := by\n  intro m l1 l2 n1 n2 lMerged nMerged\n  have shift (t : Finset ι) (c : ℝ) (w : ι → ℝ) :\n      Real.exp (c - m) * (∑ i ∈ t, Real.exp (q i - c) * w i) =\n        ∑ i ∈ t, Real.exp (q i - m) * w i := by\n    rw [Finset.mul_sum]\n    apply Finset.sum_congr rfl\n    intro i _\n    rw [← mul_assoc, ← Real.exp_add, show c - m + (q i - c) = q i - m by ring]\n  have mass (t : Finset ι) (c : ℝ) :\n      Real.exp (c - m) * (∑ i ∈ t, Real.exp (q i - c)) =\n        ∑ i ∈ t, Real.exp (q i - m) := by\n    simpa only [mul_one] using shift t c (fun _ => 1)\n  have hl : lMerged = ∑ i ∈ s1 ∪ s2, Real.exp (q i - m) := by\n    dsimp only [lMerged, l1, l2]\n    rw [mass, mass, Finset.sum_union hdisj]\n  have hn : nMerged = ∑ i ∈ s1 ∪ s2, Real.exp (q i - m) * v i := by\n    dsimp only [nMerged, n1, n2]\n    rw [shift, shift, Finset.sum_union hdisj]\n  refine ⟨hl, hn, ?_⟩\n  intro hpos\n  have hl0 : lMerged = Real.exp (0 - m) * (∑ i ∈ s1 ∪ s2, Real.exp (q i)) := by\n    rw [hl, ← mass (s1 ∪ s2) 0]\n    simp only [sub_zero]\n  have hn0 : nMerged = Real.exp (0 - m) * (∑ i ∈ s1 ∪ s2, Real.exp (q i) * v i) := by\n    rw [hn, ← shift (s1 ∪ s2) 0 v]\n    simp only [sub_zero]\n  have hden : (∑ i ∈ s1 ∪ s2, Real.exp (q i)) ≠ 0 := by\n    intro hz\n    rw [hl0, hz, mul_zero] at hpos\n    exact (lt_irrefl 0) hpos\n  rw [div_eq_div_iff hpos.ne' hden, hl0, hn0]\n  ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0b57a77b180bdcb2758a340ca3380f9e",
+    "name": "layernorm_affine_invariance_and_moments",
+    "domain": "attention_softmax_transformer",
+    "statement_nl": "在非空有限集 s 上按 |s| 计算均值和总体方差。若 x 的方差为正，令 LN(x)ᵢ=(xᵢ−mean(x))/√var(x)，则 LN(x) 在 s 上均值为 0、方差为 1。对任意 a>0 和实数 b，所有指标 i 均满足 LN(ax+b)ᵢ=LN(x)ᵢ。",
+    "method_hint": "由均值乘样本数等于总和推出中心化残差和为零。归一化后的二阶矩等于原方差除以自身。仿射变换将均值变为 a·mean(x)+b，残差乘 a，方差乘 a²。由 a>0 得标准差乘 a，逐点约去公因子。",
+    "keywords_en": [
+      "LayerNorm",
+      "population variance",
+      "zero mean",
+      "unit variance",
+      "positive affine invariance",
+      "centering",
+      "standard deviation",
+      "finite sum"
+    ],
+    "code": "theorem layernorm_affine_invariance_and_moments\n    {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x : ι → ℝ) (a b : ℝ) (ha : 0 < a) :\n    let mean (u : ι → ℝ) : ℝ := (∑ i ∈ s, u i) / (s.card : ℝ)\n    let var (u : ι → ℝ) : ℝ := (∑ i ∈ s, (u i - mean u) ^ 2) / (s.card : ℝ)\n    let ln (u : ι → ℝ) (i : ι) : ℝ := (u i - mean u) / Real.sqrt (var u)\n    0 < var x →\n    (mean (ln x) = 0) ∧ (var (ln x) = 1) ∧\n    (∀ i : ι, ln (fun j => a * x j + b) i = ln x i) := by\n  intro mean var ln hv\n  have hc : 0 < (s.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hs)\n  have hsum : mean x * (s.card : ℝ) = ∑ i ∈ s, x i := div_mul_cancel₀ _ hc.ne'\n  have hcenter : (∑ i ∈ s, (x i - mean x)) = 0 := by\n    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, ← hsum, mul_comm, sub_self]\n  have hzero : mean (ln x) = 0 := by\n    change ((∑ i ∈ s, (x i - mean x) / Real.sqrt (var x)) / (s.card : ℝ)) = 0\n    rw [← Finset.sum_div, hcenter, zero_div, zero_div]\n  refine ⟨hzero, ?_, ?_⟩\n  · change (∑ i ∈ s, (ln x i - mean (ln x)) ^ 2) / (s.card : ℝ) = 1\n    rw [hzero]\n    simp only [sub_zero, ln, div_pow, Real.sq_sqrt hv.le]\n    rw [← Finset.sum_div, div_right_comm]\n    exact div_self hv.ne'\n  · let y : ι → ℝ := fun j => a * x j + b\n    have hmean : mean y = a * mean x + b := by\n      change (∑ j ∈ s, (a * x j + b)) / (s.card : ℝ) = a * mean x + b\n      rw [div_eq_iff hc.ne', Finset.sum_add_distrib, ← Finset.mul_sum,\n        Finset.sum_const, nsmul_eq_mul, ← hsum]\n      ring\n    have hdiff (i : ι) : y i - mean y = a * (x i - mean x) := by\n      rw [hmean]\n      dsimp only [y]\n      ring\n    have hvar : var y = a ^ 2 * var x := by\n      change (∑ i ∈ s, (y i - mean y) ^ 2) / (s.card : ℝ) =\n        a ^ 2 * ((∑ i ∈ s, (x i - mean x) ^ 2) / (s.card : ℝ))\n      simp only [hdiff, mul_pow, ← Finset.mul_sum, mul_div_assoc]\n    intro i\n    change (y i - mean y) / Real.sqrt (var y) = (x i - mean x) / Real.sqrt (var x)\n    rw [hdiff, hvar, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]\n    exact mul_div_mul_left _ _ ha.ne'",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "49f238c79b69d15d717f9401c1fe217f",
+    "name": "rope_rotary_2d_relative_position_identity",
+    "domain": "attention_softmax_transformer",
+    "statement_nl": "设 R(φ) 为第一行 (cos φ,−sin φ)、第二行 (sin φ,cos φ) 的实矩阵。对任意实数 θ、整数 m,n 和二维实向量 q,k，R(mθ)ᵀR(mθ)=I，R(mθ)ᵀR(nθ)=R((n−m)θ)，且 (R(mθ)q)·(R(nθ)k)=q·(R((n−m)θ)k)。",
+    "method_hint": "按四个矩阵元素展开乘法，用正弦和余弦的差角公式证明通用合成律 R(a)ᵀR(b)=R(b−a)。取同角得正交性；把整数差转换到实数域，再将左侧旋转通过转置移到点积右侧。",
+    "keywords_en": [
+      "RoPE",
+      "rotary position embedding",
+      "relative position",
+      "rotation matrix",
+      "orthogonality",
+      "angle subtraction",
+      "matrix transpose",
+      "dot product"
+    ],
+    "code": "open scoped Matrix\n\ntheorem rope_rotary_2d_relative_position_identity\n    (θ : ℝ) (m n : ℤ) (q k : Fin 2 → ℝ) :\n    let R (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n      !![Real.cos φ, -Real.sin φ; Real.sin φ, Real.cos φ]\n    ((R ((m : ℝ) * θ))ᵀ * R ((m : ℝ) * θ) = 1) ∧\n    ((R ((m : ℝ) * θ))ᵀ * R ((n : ℝ) * θ) = R (((n - m : ℤ) : ℝ) * θ)) ∧\n    (dotProduct ((R ((m : ℝ) * θ)).mulVec q) ((R ((n : ℝ) * θ)).mulVec k) =\n      dotProduct q ((R (((n - m : ℤ) : ℝ) * θ)).mulVec k)) := by\n  intro R\n  have compose (a b : ℝ) : (R a)ᵀ * R b = R (b - a) := by\n    apply Matrix.ext\n    intro i j\n    fin_cases i <;> fin_cases j <;>\n      simp [R, Matrix.mul_apply, Fin.sum_univ_two, Real.cos_sub, Real.sin_sub] <;> ring\n  have hzero : R 0 = 1 := by\n    apply Matrix.ext\n    intro i j\n    fin_cases i <;> fin_cases j <;> simp [R, Matrix.one_apply]\n  have hrel : (R ((m : ℝ) * θ))ᵀ * R ((n : ℝ) * θ) =\n      R (((n - m : ℤ) : ℝ) * θ) := by\n    rw [compose, Int.cast_sub, sub_mul]\n  refine ⟨?_, hrel, ?_⟩\n  · rw [compose, sub_self, hzero]\n  · have adj (A : Matrix (Fin 2) (Fin 2) ℝ) (u v : Fin 2 → ℝ) :\n        dotProduct u (Aᵀ.mulVec v) = dotProduct (A.mulVec u) v := by\n      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose]\n    rw [← hrel, ← Matrix.mulVec_mulVec]\n    exact (adj (R ((m : ℝ) * θ)) q ((R ((n : ℝ) * θ)).mulVec k)).symm",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "150ddd6a1b9bdb6aff53027fbce4ad05",
+    "name": "crc_gf2_polynomial_syndrome_linearity",
+    "domain": "cache_coherence_arbiter",
+    "statement_nl": "在 Polynomial (ZMod 2) 中，取首一生成多项式 g，令 R(p)=p %ₘ g。任意 c、e 满足 R(c+e)=R(c)+R(e)。若 R(c)=0，则 R(c+e)=R(e)；此时只要 R(e)≠0，接收多项式的综合值也非零。",
+    "method_hint": "用 Polynomial.add_modByMonic 展开和的余式，代入 R(c)=0。对检测结论，用首一条件和 Polynomial.modByMonic_eq_zero_iff_dvd 将零综合值转成整除关系。若 g 同时整除 c+e 和 c，就整除差 e，与 R(e)≠0 矛盾。",
+    "keywords_en": [
+      "CRC",
+      "GF(2)",
+      "Polynomial.modByMonic",
+      "monic generator",
+      "syndrome linearity",
+      "error detection",
+      "divisibility"
+    ],
+    "code": "theorem crc_gf2_polynomial_syndrome_linearity (g c e : Polynomial (ZMod 2)) (hg : g.Monic) :\n    ((c + e) %ₘ g = (c %ₘ g) + (e %ₘ g)) ∧\n      (c %ₘ g = 0 → (c + e) %ₘ g = e %ₘ g) ∧\n      (c %ₘ g = 0 → e %ₘ g ≠ 0 → (c + e) %ₘ g ≠ 0) := by\n  have linear : (c + e) %ₘ g = (c %ₘ g) + (e %ₘ g) := by\n    rw [Polynomial.add_modByMonic]\n  refine ⟨linear, ?_, ?_⟩\n  · intro hc\n    rw [linear, hc, zero_add]\n  · intro hc he hsum\n    apply he\n    rw [Polynomial.modByMonic_eq_zero_iff_dvd hg] at hc hsum ⊢\n    simpa only [add_sub_cancel_left] using dvd_sub hsum hc",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "737401ecf59664c5c7e22e4d11b62116",
+    "name": "fifo_backpressure_occupancy_conservation",
+    "domain": "cache_coherence_arbiter",
+    "statement_nl": "深度 D 为任意自然数。从空队列和零计数开始，按序处理有限的（入队请求，出队请求）轨迹。每拍先在非空时响应出队，再在剩余占用量小于 D 时响应入队。最终占用量不超过 D，累计成功入队数等于累计成功出队数加最终占用量，且累计成功出队数不超过累计成功入队数。",
+    "method_hint": "把容量上界与计数等式合成状态不变量。展开布尔判定，按出队、入队是否获准分支，用 omega 验证单步保持。对事件列表归纳并泛化初始状态，沿 List.foldl 传递不变量。由自然数加法推出末项不等式。",
+    "keywords_en": [
+      "FIFO",
+      "backpressure",
+      "List.foldl",
+      "pop before push",
+      "accepted transfers",
+      "occupancy invariant",
+      "item conservation"
+    ],
+    "code": "theorem fifo_backpressure_occupancy_conservation (D : ℕ) (trace : List (Bool × Bool)) :\n    let step (s : ℕ × ℕ × ℕ) (ev : Bool × Bool) : ℕ × ℕ × ℕ :=\n      let occ := s.1\n      let pushed := s.2.1\n      let popped := s.2.2\n      let doPop := ev.2 && decide (0 < occ)\n      let occ1 := if doPop then occ - 1 else occ\n      let doPush := ev.1 && decide (occ1 < D)\n      let occ2 := if doPush then occ1 + 1 else occ1\n      (occ2, pushed + (if doPush then 1 else 0), popped + (if doPop then 1 else 0))\n    let final := trace.foldl step (0, 0, 0)\n    (final.1 ≤ D) ∧ (final.2.1 = final.2.2 + final.1) ∧ (final.2.2 ≤ final.2.1) := by\n  intro step final\n  let valid (s : ℕ × ℕ × ℕ) := s.1 ≤ D ∧ s.2.1 = s.2.2 + s.1\n  have preserve (s : ℕ × ℕ × ℕ) (ev : Bool × Bool) (hs : valid s) :\n      valid (step s ev) := by\n    obtain ⟨cap, balance⟩ := hs\n    simp only [valid, step, Bool.and_eq_true, decide_eq_true_eq]\n    split_ifs <;> omega\n  have invariant (xs : List (Bool × Bool)) (s : ℕ × ℕ × ℕ) (hs : valid s) :\n      valid (xs.foldl step s) := by\n    induction xs generalizing s with\n    | nil => exact hs\n    | cons ev xs ih =>\n      rw [List.foldl_cons]\n      exact ih (step s ev) (preserve s ev hs)\n  have hf : valid final := invariant trace (0, 0, 0) ⟨Nat.zero_le D, rfl⟩\n  refine ⟨hf.1, hf.2, ?_⟩\n  rw [hf.2]\n  exact Nat.le_add_right _ _",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "2ea003f9e3e3b9609584ff8e8f1f574c",
+    "name": "round_robin_pointer_bijective_coverage",
+    "domain": "cache_coherence_arbiter",
+    "statement_nl": "给定非零自然数 N 和指针 ptr∈ZMod N，令 slot(k)=ptr+k。slot 是双射，每个目标请求者在一个周期内恰好对应一个时隙 k，且 (ptr+k)−ptr=k。",
+    "method_hint": "左消去 ptr 得到单射。对每个目标 t 取时隙 t−ptr，用 abel 验证命中，再用单射证明该时隙唯一。最后在同一加法交换群中消去指针。",
+    "keywords_en": [
+      "round-robin arbitration",
+      "ZMod",
+      "cyclic translation",
+      "bijective coverage",
+      "unique preimage",
+      "pointer wraparound"
+    ],
+    "code": "theorem round_robin_pointer_bijective_coverage {N : ℕ} [NeZero N] (ptr : ZMod N) :\n    let slot (k : ZMod N) : ZMod N := ptr + k\n    Function.Bijective slot ∧\n      (∀ target : ZMod N, ∃! k : ZMod N, slot k = target) ∧\n      (∀ k : ZMod N, (ptr + k) - ptr = k) := by\n  intro slot\n  have inj : Function.Injective slot := by\n    intro a b h\n    change ptr + a = ptr + b at h\n    exact add_left_cancel h\n  have hit (target : ZMod N) : slot (target - ptr) = target := by\n    change ptr + (target - ptr) = target\n    abel\n  refine ⟨⟨inj, fun t => ⟨t - ptr, hit t⟩⟩, ?_, ?_⟩\n  · intro t\n    exact ⟨t - ptr, hit t, fun k hk => inj (hk.trans (hit t).symm)⟩\n  · intro k\n    abel",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "97ace8bf5b23516955adf9ce31902fe9",
+    "name": "set_associative_cache_address_bijection",
+    "domain": "cache_coherence_arbiter",
+    "statement_nl": "对任意自然数标记 tag，设块大小 B、组数 S 均为正，0≤offset<B 且 0≤setIdx<S。按 addr=(tag·S+setIdx)·B+offset 编码，则 addr mod B=offset，⌊addr/B⌋ mod S=setIdx，⌊addr/(B·S)⌋=tag。",
+    "method_hint": "先证明正基数 m 和合法余数 r<m 下，q·m+r 除以 m 的余数为 r、商为 q。按 B、S 两层复用该结论，再用 Nat.div_div_eq_div_mul 把连续取商与除以 B·S 对齐。",
+    "keywords_en": [
+      "set-associative cache",
+      "mixed radix",
+      "tag extraction",
+      "set index",
+      "block offset",
+      "Euclidean division",
+      "round trip"
+    ],
+    "code": "theorem set_associative_cache_address_bijection (B S tag setIdx offset : ℕ)\n    (hB : 0 < B) (hS : 0 < S) (hoff : offset < B) (hset : setIdx < S) :\n    let addr : ℕ := (tag * S + setIdx) * B + offset\n    (addr % B = offset) ∧ ((addr / B) % S = setIdx) ∧ (addr / (B * S) = tag) := by\n  intro addr\n  have unpack (q m r : ℕ) (hm : 0 < m) (hr : r < m) :\n      (q * m + r) % m = r ∧ (q * m + r) / m = q := by\n    constructor\n    · rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hr]\n    · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hm, Nat.div_eq_of_lt hr, Nat.zero_add]\n  obtain ⟨low, block⟩ := unpack (tag * S + setIdx) B offset hB hoff\n  obtain ⟨idx, high⟩ := unpack tag S setIdx hS hset\n  unfold addr\n  rw [← Nat.div_div_eq_div_mul, block]\n  exact ⟨low, idx, high⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "44b58015b57e42f9f95285bc4bdbd91a",
+    "name": "k_sparse_l1_l2_cauchy_bound",
+    "domain": "compressed_sensing_rip",
+    "statement_nl": "若有限维实向量 x 的非零坐标数至多为自然数 k，则 (∑ᵢ|xᵢ|)²≤k∑ᵢxᵢ²。k=0 时包含零向量。",
+    "method_hint": "由 xᵢ≠0 筛出支撑集。在支撑外，绝对值与平方均为零，故可将两项全域和同时限制到支撑。对支撑上的常数 1 和 |xᵢ| 使用 Cauchy–Schwarz，再由能量非负把支撑大小放大到 k。",
+    "keywords_en": [
+      "k-sparse vector",
+      "support cardinality",
+      "sparsity budget",
+      "l0 count",
+      "l1 norm",
+      "l2 norm",
+      "Cauchy-Schwarz",
+      "compressed sensing"
+    ],
+    "code": "theorem k_sparse_l1_l2_cauchy_bound\n    {ι : Type*} [Fintype ι] [DecidableEq ι] (x : ι → ℝ) (k : ℕ)\n    (hsparse : (Finset.univ.filter (fun i : ι => x i ≠ 0)).card ≤ k) :\n    (∑ i : ι, |x i|) ^ 2 ≤ (k : ℝ) * (∑ i : ι, (x i) ^ 2) := by\n  let s := Finset.univ.filter (fun i : ι => x i ≠ 0)\n  have restrict_sum (f : ℝ → ℝ) (hf : f 0 = 0) :\n      (∑ i : ι, f (x i)) = ∑ i ∈ s, f (x i) := by\n    symm\n    refine Finset.sum_subset (Finset.subset_univ s) ?_\n    intro i hi hout\n    have hz : x i = 0 := by\n      by_contra hne\n      exact hout (Finset.mem_filter.mpr ⟨hi, hne⟩)\n    rw [hz, hf]\n  rw [restrict_sum (fun t => |t|) abs_zero, restrict_sum (fun t => t ^ 2) (by norm_num)]\n  have hcard : (s.card : ℝ) ≤ (k : ℝ) := by\n    exact_mod_cast (show s.card ≤ k from hsparse)\n  calc\n    _ ≤ (s.card : ℝ) * (∑ i ∈ s, (x i) ^ 2) := by\n      simpa [Finset.sum_const, nsmul_eq_mul, sq_abs] using\n        Finset.sum_mul_sq_le_sq_mul_sq s (fun _ => (1 : ℝ)) (fun i => |x i|)\n    _ ≤ _ := mul_le_mul_of_nonneg_right hcard (Finset.sum_nonneg fun i _ => sq_nonneg (x i))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "55a5cc14ec8443dd3e81c18246f24b35",
+    "name": "l1_l2_linf_norm_hierarchy_finset",
+    "domain": "compressed_sensing_rip",
+    "statement_nl": "设 s 为任意有限指标集，x 为实值函数。每个 i∈s 满足 xᵢ²≤∑ₛxⱼ²，且 ∑ₛxᵢ²≤(∑ₛ|xᵢ|)²≤|s|∑ₛxᵢ²。允许 s 为空。",
+    "method_hint": "非负项不超过总和。将 |xᵢ|≤∑ₛ|xⱼ| 乘以 |xᵢ| 后求和，得到中间一界。对常数 1 与 |xᵢ| 用有限和的 Cauchy–Schwarz 不等式得到末界。",
+    "keywords_en": [
+      "finite set",
+      "norm hierarchy",
+      "norm equivalence",
+      "l-infinity norm",
+      "l2 norm",
+      "l1 norm",
+      "Cauchy-Schwarz",
+      "cardinality"
+    ],
+    "code": "theorem l1_l2_linf_norm_hierarchy_finset\n    {ι : Type*} (s : Finset ι) (x : ι → ℝ) :\n    (∀ i ∈ s, (x i) ^ 2 ≤ ∑ j ∈ s, (x j) ^ 2) ∧\n    ((∑ i ∈ s, (x i) ^ 2) ≤ (∑ i ∈ s, |x i|) ^ 2) ∧\n    ((∑ i ∈ s, |x i|) ^ 2 ≤ (s.card : ℝ) * (∑ i ∈ s, (x i) ^ 2)) := by\n  refine ⟨?_, ?_, ?_⟩\n  · intro i hi\n    exact Finset.single_le_sum (f := fun j => (x j) ^ 2) (fun j _ => sq_nonneg (x j)) hi\n  · rw [sq (∑ i ∈ s, |x i|), Finset.sum_mul]\n    apply Finset.sum_le_sum\n    intro i hi\n    have h : |x i| ≤ ∑ j ∈ s, |x j| :=\n      Finset.single_le_sum (f := fun j => |x j|) (fun j _ => abs_nonneg (x j)) hi\n    rw [← sq_abs (x i), sq]\n    exact mul_le_mul_of_nonneg_left h (abs_nonneg _)\n  · simpa [Finset.sum_const, nsmul_eq_mul, sq_abs] using\n      Finset.sum_mul_sq_le_sq_mul_sq s (fun _ => (1 : ℝ)) (fun i => |x i|)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "2355d1caead632b47a0f38ff21afcd24",
+    "name": "mutual_coherence_gram_rip_sandwich",
+    "domain": "compressed_sensing_rip",
+    "statement_nl": "设复向量 x 在 S 外为零，G=DᴴD 在 S 上的对角元均为 1，非对角元的模至多为 μ≥0。记 E=∑ⱼ∈S|xⱼ|²，则 (1−(|S|−1)μ)E≤‖Dx‖₂²≤(1+(|S|−1)μ)E。",
+    "method_hint": "将输出能量写为 xᴴGx，按支撑条件把两重求和限制到 S。逐行减去对角项后用三角不等式，将误差的复模控制在 μ((∑ₛ|xᵢ|)²−E) 内。用 Cauchy–Schwarz 得到 (|S|−1)μE，再拆出双侧界。",
+    "keywords_en": [
+      "Tropp",
+      "Donoho-Elad",
+      "mutual coherence",
+      "Gram matrix",
+      "RIP from coherence",
+      "restricted isometry",
+      "complex dictionary",
+      "sparse support",
+      "conjugate transpose",
+      "Cauchy-Schwarz"
+    ],
+    "code": "open scoped Matrix\n\ntheorem mutual_coherence_gram_rip_sandwich\n    {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]\n    (D : Matrix m n ℂ) (S : Finset n) (x : n → ℂ) (μ : ℝ) (hμ : 0 ≤ μ)\n    (hsupp : ∀ j : n, j ∉ S → x j = 0)\n    (hdiag : ∀ j ∈ S, (Dᴴ * D) j j = 1)\n    (hoff : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ‖(Dᴴ * D) i j‖ ≤ μ) :\n    (1 - ((S.card : ℝ) - 1) * μ) * (∑ j ∈ S, ‖x j‖ ^ 2) ≤\n      (∑ r : m, ‖(D.mulVec x) r‖ ^ 2) ∧\n    (∑ r : m, ‖(D.mulVec x) r‖ ^ 2) ≤\n      (1 + ((S.card : ℝ) - 1) * μ) * (∑ j ∈ S, ‖x j‖ ^ 2) := by\n  let G := Dᴴ * D\n  let a : n → ℝ := fun i => ‖x i‖\n  let z : n → n → ℂ := fun i j => star (x i) * (G i j * x j)\n  have hsq (w : ℂ) : star w * w = ((‖w‖ ^ 2 : ℝ) : ℂ) := by\n    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]\n  have energy (w : m → ℂ) :\n      ((∑ r : m, ‖w r‖ ^ 2 : ℝ) : ℂ) = dotProduct (star w) w := by\n    rw [Complex.ofReal_sum, dotProduct]\n    apply Finset.sum_congr rfl\n    intro r _\n    exact (hsq (w r)).symm\n  have hexpand : ((∑ r : m, ‖(D.mulVec x) r‖ ^ 2 : ℝ) : ℂ) =\n      ∑ i ∈ S, ∑ j ∈ S, z i j := by\n    rw [energy, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]\n    change (∑ i : n, star (x i) * (∑ j : n, G i j * x j)) = _\n    have houter : (∑ i ∈ S, ∑ j : n, z i j) = ∑ i : n, ∑ j : n, z i j := by\n      refine Finset.sum_subset (Finset.subset_univ S) ?_\n      intro i _ hi\n      simp [z, hsupp i hi]\n    simp only [Finset.mul_sum]\n    change (∑ i : n, ∑ j : n, z i j) = _\n    rw [← houter]\n    apply Finset.sum_congr rfl\n    intro i _\n    symm\n    refine Finset.sum_subset (Finset.subset_univ S) ?_\n    intro j _ hj\n    simp [z, hsupp j hj]\n  have hrow (i : n) (hi : i ∈ S) :\n      ‖(∑ j ∈ S, z i j) - ((a i ^ 2 : ℝ) : ℂ)‖ ≤\n        μ * (a i * (∑ j ∈ S, a j) - a i ^ 2) := by\n    have hd : z i i = ((a i ^ 2 : ℝ) : ℂ) := by\n      change star (x i) * ((Dᴴ * D) i i * x i) = _\n      rw [hdiag i hi, one_mul]\n      exact hsq (x i)\n    rw [← Finset.sum_erase_add S (z i) hi, hd, add_sub_cancel_right]\n    calc\n      _ ≤ ∑ j ∈ S.erase i, ‖z i j‖ := norm_sum_le _ _\n      _ ≤ ∑ j ∈ S.erase i, μ * (a i * a j) := by\n        apply Finset.sum_le_sum\n        intro j hj\n        obtain ⟨hne, hmem⟩ := Finset.mem_erase.mp hj\n        have hG : ‖G i j‖ ≤ μ := hoff i hi j hmem hne.symm\n        simp only [z, norm_mul, Complex.star_def, Complex.norm_conj, a]\n        rw [mul_left_comm μ]\n        exact mul_le_mul_of_nonneg_left\n          (mul_le_mul_of_nonneg_right hG (norm_nonneg _)) (norm_nonneg _)\n      _ = _ := by\n        rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.sum_erase_add S a hi]\n        ring\n  have hcs : (∑ i ∈ S, a i) ^ 2 ≤ (S.card : ℝ) * (∑ i ∈ S, a i ^ 2) := by\n    simpa [Finset.sum_const, nsmul_eq_mul] using\n      Finset.sum_mul_sq_le_sq_mul_sq S (fun _ => (1 : ℝ)) a\n  have herror : |(∑ r : m, ‖(D.mulVec x) r‖ ^ 2) - (∑ i ∈ S, a i ^ 2)| ≤\n      ((S.card : ℝ) - 1) * μ * (∑ i ∈ S, a i ^ 2) := by\n    rw [← Real.norm_eq_abs, ← Complex.norm_real, Complex.ofReal_sub, hexpand,\n      Complex.ofReal_sum, ← Finset.sum_sub_distrib]\n    calc\n      _ ≤ ∑ i ∈ S, ‖(∑ j ∈ S, z i j) - ((a i ^ 2 : ℝ) : ℂ)‖ := norm_sum_le _ _\n      _ ≤ ∑ i ∈ S, μ * (a i * (∑ j ∈ S, a j) - a i ^ 2) := Finset.sum_le_sum hrow\n      _ = μ * ((∑ i ∈ S, a i) ^ 2 - (∑ i ∈ S, a i ^ 2)) := by\n        rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, sq (∑ i ∈ S, a i)]\n      _ ≤ μ * ((S.card : ℝ) * (∑ i ∈ S, a i ^ 2) - (∑ i ∈ S, a i ^ 2)) :=\n        mul_le_mul_of_nonneg_left (sub_le_sub hcs le_rfl) hμ\n      _ = _ := by ring\n  obtain ⟨hlo, hhi⟩ := abs_le.mp herror\n  dsimp only [a] at hlo hhi\n  constructor\n  · rw [sub_mul, one_mul]\n    linarith only [hlo]\n  · rw [add_mul, one_mul]\n    linarith only [hhi]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "90bba12ee5d4f1fc691e39cf11122594",
+    "name": "rip_polarization_inner_product_preservation",
+    "domain": "compressed_sensing_rip",
+    "statement_nl": "设 x、y 为实单位向量，δ≥0。若对 v=x+y 和 v=x−y 均有 (1−δ)‖v‖₂²≤‖Φv‖₂²≤(1+δ)‖v‖₂²，则 |⟨Φx,Φy⟩−⟨x,y⟩|≤δ。",
+    "method_hint": "对原向量和映射后的向量各用一次实极化恒等式。把和向量的上界与差向量的下界配对，再反向配对。平行四边形恒等式给出两项原始能量之和为 4，故内积误差的四倍至多为 4δ。",
+    "keywords_en": [
+      "compressed sensing",
+      "restricted isometry property",
+      "RIP",
+      "real polarization identity",
+      "parallelogram law",
+      "inner product preservation",
+      "unit vectors",
+      "matrix-vector product"
+    ],
+    "code": "theorem rip_polarization_inner_product_preservation\n    {m n : Type*} [Fintype m] [Fintype n] (Φ : Matrix m n ℝ) (x y : n → ℝ)\n    (δ : ℝ) (hδ : 0 ≤ δ) (hx : dotProduct x x = 1) (hy : dotProduct y y = 1)\n    (hadd_lo : (1 - δ) * dotProduct (x + y) (x + y) ≤\n      dotProduct (Φ.mulVec (x + y)) (Φ.mulVec (x + y)))\n    (hadd_hi : dotProduct (Φ.mulVec (x + y)) (Φ.mulVec (x + y)) ≤\n      (1 + δ) * dotProduct (x + y) (x + y))\n    (hsub_lo : (1 - δ) * dotProduct (x - y) (x - y) ≤\n      dotProduct (Φ.mulVec (x - y)) (Φ.mulVec (x - y)))\n    (hsub_hi : dotProduct (Φ.mulVec (x - y)) (Φ.mulVec (x - y)) ≤\n      (1 + δ) * dotProduct (x - y) (x - y)) :\n    |dotProduct (Φ.mulVec x) (Φ.mulVec y) - dotProduct x y| ≤ δ := by\n  have hpar : dotProduct (x + y) (x + y) + dotProduct (x - y) (x - y) = 4 := by\n    simp only [add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub, hx, hy]\n    ring\n  have hcost := mul_le_mul_of_nonneg_left hpar.le hδ\n  have hin : dotProduct (x + y) (x + y) - dotProduct (x - y) (x - y) =\n      4 * dotProduct x y := by\n    simp only [add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub]\n    rw [dotProduct_comm y x]\n    ring\n  have hout : dotProduct (Φ.mulVec (x + y)) (Φ.mulVec (x + y)) -\n      dotProduct (Φ.mulVec (x - y)) (Φ.mulVec (x - y)) =\n      4 * dotProduct (Φ.mulVec x) (Φ.mulVec y) := by\n    simp only [Matrix.mulVec_add, Matrix.mulVec_sub, add_dotProduct, sub_dotProduct,\n      dotProduct_add, dotProduct_sub]\n    rw [dotProduct_comm (Φ.mulVec y) (Φ.mulVec x)]\n    ring\n  rw [mul_add, mul_comm δ 4] at hcost\n  simp only [sub_mul, add_mul, one_mul] at hadd_lo hadd_hi hsub_lo hsub_hi\n  apply abs_le.mpr\n  constructor\n  · linarith only [hin, hout, hcost, hadd_lo, hsub_hi]\n  · linarith only [hin, hout, hcost, hadd_hi, hsub_lo]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "33387aa2f70f8ab7f401a2b657c94d27",
+    "name": "evm_rms_snr_reciprocal_square_identity",
+    "domain": "constellation_modulation_evm",
+    "statement_nl": "给定有限指标集 s 上的复参考符号 x 与接收符号 y。令 X=∑‖x(i)‖²>0、D=∑‖y(i)−x(i)‖²>0，EVM=√(D/X)，SNR=X/D。则 EVM>0，EVM²·SNR=1，且对任意 ε>0，EVM≤ε 当且仅当 SNR≥1/ε²。",
+    "method_hint": "先证明 D/X>0，用正平方根的平方还原 D/X 后与 X/D 相乘。对正阈值，利用 Real.sqrt_le_left 和正分母交叉相乘，把两侧都化为 D≤Xε²。",
+    "keywords_en": [
+      "RMS EVM",
+      "error vector magnitude",
+      "linear SNR",
+      "reference energy",
+      "error energy",
+      "reciprocal square",
+      "threshold equivalence"
+    ],
+    "code": "theorem evm_rms_snr_reciprocal_square_identity\n    {ι : Type*} (s : Finset ι) (x y : ι → ℂ)\n    (hx : 0 < ∑ i ∈ s, ‖x i‖ ^ 2) (he : 0 < ∑ i ∈ s, ‖y i - x i‖ ^ 2) :\n    let evm : ℝ := Real.sqrt ((∑ i ∈ s, ‖y i - x i‖ ^ 2) / (∑ i ∈ s, ‖x i‖ ^ 2))\n    let snr : ℝ := (∑ i ∈ s, ‖x i‖ ^ 2) / (∑ i ∈ s, ‖y i - x i‖ ^ 2)\n    (0 < evm) ∧ (evm ^ 2 * snr = 1) ∧\n      (∀ (ε : ℝ), 0 < ε → (evm ≤ ε ↔ 1 / ε ^ 2 ≤ snr)) := by\n  dsimp only\n  have hratio := div_pos he hx\n  refine ⟨Real.sqrt_pos.mpr hratio, ?_, ?_⟩\n  · rw [Real.sq_sqrt hratio.le]\n    field_simp [hx.ne', he.ne']\n  · intro ε hε\n    rw [Real.sqrt_le_left hε.le, div_le_iff₀ hx, div_le_div_iff₀ (pow_pos hε 2) he,\n      one_mul, mul_comm (ε ^ 2)]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "df38552048c5cfae363a49aa812c35ab",
+    "name": "nyquist_isi_free_pulse_exact_recovery",
+    "domain": "constellation_modulation_evm",
+    "statement_nl": "设 s 是整数的有限子集，n∈s，a、g 为整数索引的实序列。若 g(0)=1 且每个非零整数 m 都满足 g(m)=0，则 ∑ₖ∈ₛ a(k)g(n−k)=a(n)。",
+    "method_hint": "用 Finset.sum_eq_single_of_mem 保留 k=n 的项。对 k≠n，由 n−k≠0 得到对应脉冲样值为零；保留项由 g(0)=1 化为 a(n)。",
+    "keywords_en": [
+      "Nyquist criterion",
+      "zero ISI",
+      "intersymbol interference",
+      "sampled pulse",
+      "finite convolution",
+      "symbol recovery",
+      "integer delay"
+    ],
+    "code": "theorem nyquist_isi_free_pulse_exact_recovery\n    (s : Finset ℤ) (a g : ℤ → ℝ) (n : ℤ) (hn : n ∈ s)\n    (hg0 : g 0 = 1) (hgzero : ∀ m : ℤ, m ≠ 0 → g m = 0) :\n    ∑ k ∈ s, a k * g (n - k) = a n := by\n  rw [Finset.sum_eq_single_of_mem n hn]\n  · rw [sub_self, hg0, mul_one]\n  · intro k _ hkn\n    rw [hgzero (n - k) (sub_ne_zero.mpr hkn.symm), mul_zero]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "717379a9ec016e6bf45db6e8fff10472",
+    "name": "psk_constellation_modulus_and_adjacent_chord",
+    "domain": "constellation_modulation_evm",
+    "statement_nl": "给定实数 A≥0、正自然数 M 和任意自然数 k。令 s(j)=A exp(2π𝑖j/M)，则 ‖s(k)‖=A 且 ‖s(k+1)−s(k)‖=2A|sin(π/M)|。",
+    "method_hint": "令 θ=2π/M。用纯虚指数的模为 1 得到包络，再将相邻点之差写成 s(k)(exp(𝑖θ)−1)。由 Complex.norm_exp_I_mul_ofReal_sub_one 将第二个因子的模化为 2|sin(θ/2)|。",
+    "keywords_en": [
+      "M-PSK",
+      "phase shift keying",
+      "constant envelope",
+      "complex exponential",
+      "adjacent chord",
+      "Euclidean distance",
+      "half-angle identity"
+    ],
+    "code": "theorem psk_constellation_modulus_and_adjacent_chord\n    (A : ℝ) (hA : 0 ≤ A) (M k : ℕ) (hM : 0 < M) :\n    let s (j : ℕ) : ℂ :=\n      (A : ℂ) * Complex.exp ((2 * Real.pi * (j : ℝ) / (M : ℝ) : ℂ) * Complex.I)\n    (‖s k‖ = A) ∧ (‖s (k + 1) - s k‖ = 2 * A * |Real.sin (Real.pi / (M : ℝ))|) := by\n  intro s\n  let θ : ℝ := 2 * Real.pi / (M : ℝ)\n  have hM' : 0 < (M : ℝ) := by exact_mod_cast hM\n  have hhalf : θ / 2 = Real.pi / (M : ℝ) := by\n    dsimp only [θ]\n    field_simp [hM'.ne'] <;> ring\n  have hcast : (2 * Real.pi * (k : ℝ) / (M : ℝ) : ℂ) =\n      ((2 * Real.pi * (k : ℝ) / (M : ℝ) : ℝ) : ℂ) := by\n    push_cast <;> ring\n  have hnorm : ‖s k‖ = A := by\n    unfold s\n    rw [norm_mul, hcast, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real,\n      Real.norm_eq_abs, abs_of_nonneg hA]\n  have hphase : (2 * Real.pi * ((k + 1 : ℕ) : ℝ) / (M : ℝ) : ℂ) * Complex.I =\n      (2 * Real.pi * (k : ℝ) / (M : ℝ) : ℂ) * Complex.I + (θ : ℂ) * Complex.I := by\n    dsimp only [θ]\n    push_cast <;> ring\n  have hdiff : s (k + 1) - s k = s k * (Complex.exp ((θ : ℂ) * Complex.I) - 1) := by\n    unfold s\n    rw [hphase, Complex.exp_add, mul_sub, mul_one, ← mul_assoc (A : ℂ)]\n  have hchord : ‖Complex.exp ((θ : ℂ) * Complex.I) - 1‖ = 2 * |Real.sin (θ / 2)| := by\n    rw [mul_comm (θ : ℂ) Complex.I, Complex.norm_exp_I_mul_ofReal_sub_one,\n      Real.norm_eq_abs, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]\n  refine ⟨hnorm, ?_⟩\n  rw [hdiff, norm_mul, hnorm, hchord, hhalf]\n  ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "4fcd449eb965a79d6a68178481ba2964",
+    "name": "square_qam_product_energy_separability",
+    "domain": "constellation_modulation_evm",
+    "statement_nl": "给定非空有限指标集 sI、sQ 和实电平函数 a、b。在 sI×sQ 上等权平均复符号 a(i)+𝑖b(j) 的模平方，所得能量等于 a(i)² 在 sI 上的均值与 b(j)² 在 sQ 上的均值之和。",
+    "method_hint": "将复模平方展开为 a(i)²+b(j)²，拆分两重求和。每个同相分量出现 |sQ| 次，每个正交分量出现 |sI| 次。利用两轴基数均为正，约去各自的重复计数。",
+    "keywords_en": [
+      "square QAM",
+      "quadrature amplitude modulation",
+      "Cartesian product",
+      "mean symbol energy",
+      "in-phase",
+      "quadrature",
+      "norm squared",
+      "finite sum"
+    ],
+    "code": "theorem square_qam_product_energy_separability\n    {ι κ : Type*} (sI : Finset ι) (sQ : Finset κ) (hsI : sI.Nonempty) (hsQ : sQ.Nonempty)\n    (a : ι → ℝ) (b : κ → ℝ) :\n    let E2D : ℝ := (∑ i ∈ sI, ∑ j ∈ sQ, ‖(⟨a i, b j⟩ : ℂ)‖ ^ 2) /\n      ((sI.card : ℝ) * (sQ.card : ℝ))\n    let EI : ℝ := (∑ i ∈ sI, (a i) ^ 2) / (sI.card : ℝ)\n    let EQ : ℝ := (∑ j ∈ sQ, (b j) ^ 2) / (sQ.card : ℝ)\n    E2D = EI + EQ := by\n  have hi : 0 < (sI.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr hsI\n  have hq : 0 < (sQ.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr hsQ\n  have henergy (i : ι) (j : κ) : ‖(⟨a i, b j⟩ : ℂ)‖ ^ 2 = (a i) ^ 2 + (b j) ^ 2 := by\n    rw [← Complex.normSq_eq_norm_sq, sq, sq] <;> rfl\n  dsimp only\n  simp only [henergy, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,\n    ← Finset.mul_sum]\n  field_simp [hi.ne', hq.ne'] <;> ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "396dfd28aee344fb34d64fff5030d883",
+    "name": "dp_group_privacy_k_step_scaling",
+    "domain": "differential_privacy_mech",
+    "statement_nl": "给定任意类型 D、实值函数 P、序列 x:ℕ→D、实数 ε 和自然数 k。若 j≤k 时 P(xⱼ)≥0，且每个 j<k 都满足 P(xⱼ)≤exp(ε)P(xⱼ₊₁)，则 P(x₀)≤exp(kε)P(xₖ)。",
+    "method_hint": "对 k 归纳。零步时指数因子为 1；后继步先把假设限制到前 k 步，再将最后一步的不等式乘以正数 exp(kε)，用 Real.exp_add 合并指数。",
+    "keywords_en": [
+      "group privacy",
+      "adjacency chain",
+      "k-step scaling",
+      "multiplicative bound",
+      "natural number induction",
+      "Real.exp_add"
+    ],
+    "code": "theorem dp_group_privacy_k_step_scaling\n    {D : Type*} (P : D → ℝ) (x : ℕ → D) (ε : ℝ) (k : ℕ)\n    (hnonneg : ∀ j ≤ k, 0 ≤ P (x j))\n    (hstep : ∀ j < k, P (x j) ≤ Real.exp ε * P (x (j + 1))) :\n    P (x 0) ≤ Real.exp ((k : ℝ) * ε) * P (x k) := by\n  induction k with\n  | zero => simp\n  | succ k ih =>\n    have hprefix := ih\n      (fun j hj => hnonneg j (Nat.le_succ_of_le hj))\n      (fun j hj => hstep j (Nat.lt_succ_of_lt hj))\n    calc\n      P (x 0) ≤ Real.exp ((k : ℝ) * ε) * P (x k) := hprefix\n      _ ≤ Real.exp ((k : ℝ) * ε) * (Real.exp ε * P (x (k + 1))) :=\n        mul_le_mul_of_nonneg_left (hstep k (Nat.lt_succ_self k)) (Real.exp_pos _).le\n      _ = Real.exp (((k.succ : ℕ) : ℝ) * ε) * P (x k.succ) := by\n        rw [Nat.cast_succ, add_mul, one_mul, Real.exp_add, mul_assoc]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "acaccf05d7847d5c755bc2acc210750c",
+    "name": "dp_parallel_composition_max_budget",
+    "domain": "differential_privacy_mech",
+    "statement_nl": "设 s 为非空有限集，p、q 在 s 上非负，ε 为实值预算函数。若 i₀∈s，除 i₀ 外各项 pᵢ=qᵢ，且 pᵢ₀≤exp(εᵢ₀)qᵢ₀，则 ∏_{i∈s} pᵢ≤exp(max_{i∈s} εᵢ)∏_{i∈s} qᵢ。",
+    "method_hint": "用 Finset.mul_prod_erase 分离 i₀，以 Finset.prod_congr 比较其余因子。由 Finset.le_sup' 和指数单调性放大局部预算，再乘以非负的公共乘积。",
+    "keywords_en": [
+      "differential privacy",
+      "parallel composition",
+      "disjoint partitions",
+      "maximum budget",
+      "Finset.prod",
+      "Finset.sup'",
+      "Real.exp"
+    ],
+    "code": "theorem dp_parallel_composition_max_budget\n    {ι : Type*} [DecidableEq ι] (s : Finset ι) (hs : s.Nonempty)\n    (p q ε : ι → ℝ) (i0 : ι) (hi0 : i0 ∈ s)\n    (hp : ∀ i ∈ s, 0 ≤ p i) (hq : ∀ i ∈ s, 0 ≤ q i)\n    (hsame : ∀ i ∈ s, i ≠ i0 → p i = q i)\n    (hdp : p i0 ≤ Real.exp (ε i0) * q i0) :\n    (∏ i ∈ s, p i) ≤ Real.exp (s.sup' hs ε) * (∏ i ∈ s, q i) := by\n  have hrest : (∏ i ∈ s.erase i0, p i) = ∏ i ∈ s.erase i0, q i := by\n    refine Finset.prod_congr rfl ?_\n    intro i hi\n    obtain ⟨hne, hmem⟩ := Finset.mem_erase.mp hi\n    exact hsame i hmem hne\n  have hpos : 0 ≤ ∏ i ∈ s.erase i0, p i :=\n    Finset.prod_nonneg fun i hi => hp i (Finset.mem_erase.mp hi).2\n  have hmax : Real.exp (ε i0) ≤ Real.exp (s.sup' hs ε) :=\n    Real.exp_le_exp.mpr (Finset.le_sup' ε hi0)\n  calc\n    (∏ i ∈ s, p i) = p i0 * ∏ i ∈ s.erase i0, p i :=\n      (Finset.mul_prod_erase s p hi0).symm\n    _ ≤ (Real.exp (s.sup' hs ε) * q i0) * ∏ i ∈ s.erase i0, p i :=\n      mul_le_mul_of_nonneg_right\n        (hdp.trans (mul_le_mul_of_nonneg_right hmax (hq i0 hi0))) hpos\n    _ = Real.exp (s.sup' hs ε) * (∏ i ∈ s, q i) := by\n      rw [hrest, mul_assoc, Finset.mul_prod_erase s q hi0]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d9980f66ff1d402103cc122031c2b9d3",
+    "name": "laplace_mechanism_density_ratio_dp",
+    "domain": "differential_privacy_mech",
+    "statement_nl": "设 z、μ₁、μ₂、b、Δ 为实数，b>0 且 |μ₁−μ₂|≤Δ。令 K(μ)=exp(−|z−μ|/b)，则 K(μ₁)≤exp(Δ/b)K(μ₂)，同时 K(μ₂)≤exp(Δ/b)K(μ₁)。",
+    "method_hint": "由三角不等式得 |z−c|≤|z−a|+Δ。移项后除以正尺度 b，利用指数单调性和 Real.exp_add 得到一个方向。交换中心并使用 abs_sub_comm 得到另一方向。",
+    "keywords_en": [
+      "Laplace mechanism",
+      "density ratio",
+      "two-sided privacy bound",
+      "global sensitivity",
+      "positive scale",
+      "triangle inequality",
+      "Real.exp"
+    ],
+    "code": "theorem laplace_mechanism_density_ratio_dp\n    (z μ1 μ2 b Δ : ℝ) (hb : 0 < b) (hΔ : |μ1 - μ2| ≤ Δ) :\n    let kern (μ : ℝ) : ℝ := Real.exp (-|z - μ| / b)\n    (kern μ1 ≤ Real.exp (Δ / b) * kern μ2) ∧\n    (kern μ2 ≤ Real.exp (Δ / b) * kern μ1) := by\n  intro kern\n  have bound (a c : ℝ) (hac : |a - c| ≤ Δ) :\n      kern a ≤ Real.exp (Δ / b) * kern c := by\n    have htri : |z - c| ≤ |z - a| + Δ := by\n      calc\n        |z - c| = |(z - a) + (a - c)| := by rw [sub_add_sub_cancel]\n        _ ≤ |z - a| + |a - c| := abs_add_le _ _\n        _ ≤ |z - a| + Δ := add_le_add le_rfl hac\n    unfold kern\n    rw [← Real.exp_add, ← add_div]\n    apply Real.exp_le_exp.mpr\n    refine div_le_div_of_nonneg_right ?_ hb.le\n    linarith only [htri]\n  exact ⟨bound μ1 μ2 hΔ, bound μ2 μ1 (by rw [abs_sub_comm]; exact hΔ)⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "bf0deb90e90f15b72b2cdaf4221c5140",
+    "name": "randomized_response_unbiased_and_dp",
+    "domain": "differential_privacy_mech",
+    "statement_nl": "对 ε>0 和任意实数 x，令 p=exp(ε)/(1+exp(ε))，noisy=px+(1−p)(1−x)，debiased=(noisy−(1−p))/(2p−1)。则 1/2<p<1，p/(1−p)=exp(ε)，且 debiased=x。",
+    "method_hint": "由 exp(ε)>1 和正分母得 p 的严格上下界。用 p(1+exp(ε))=exp(ε) 化简赔率。由 2p−1>0 清除去偏分母，以环恒等式恢复 x。",
+    "keywords_en": [
+      "Warner randomized response",
+      "local differential privacy",
+      "truthful probability",
+      "likelihood ratio",
+      "unbiased estimator",
+      "affine debiasing"
+    ],
+    "code": "theorem randomized_response_unbiased_and_dp\n    (ε x : ℝ) (hε : 0 < ε) :\n    let p : ℝ := Real.exp ε / (1 + Real.exp ε)\n    let noisy : ℝ := p * x + (1 - p) * (1 - x)\n    let debiased : ℝ := (noisy - (1 - p)) / (2 * p - 1)\n    (1 / 2 < p ∧ p < 1) ∧ (p / (1 - p) = Real.exp ε) ∧ (debiased = x) := by\n  intro p noisy debiased\n  have he : 1 < Real.exp ε := by\n    simpa only [Real.exp_zero] using (Real.exp_lt_exp.mpr hε)\n  have hd : 0 < 1 + Real.exp ε := by linarith\n  have hlo : 1 / 2 < p := by\n    unfold p\n    rw [lt_div_iff₀ hd]\n    linarith\n  have hhi : p < 1 := by\n    unfold p\n    rw [div_lt_iff₀ hd]\n    linarith\n  refine ⟨⟨hlo, hhi⟩, ?_, ?_⟩\n  · apply (div_eq_iff (sub_pos.mpr hhi).ne').mpr\n    have hp : p * (1 + Real.exp ε) = Real.exp ε := by\n      unfold p\n      exact div_mul_cancel₀ _ hd.ne'\n    linarith only [hp]\n  · have hslope : 0 < 2 * p - 1 := by linarith only [hlo]\n    unfold debiased noisy\n    apply (div_eq_iff hslope.ne').mpr\n    ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "8d3ff9449faa43c007df7e9d33299853",
+    "name": "edf_hyperperiod_utilization_schedulability",
+    "domain": "formal_queue_network_calc",
+    "statement_nl": "对有限任务集、实数执行量 Cᵢ、正周期 Tᵢ 和 H>0，令 work=∑ᵢ(H/Tᵢ)Cᵢ，util=∑ᵢ Cᵢ/Tᵢ。则 work=H·util，且 work≤H 当且仅当 util≤1。",
+    "method_hint": "将 H 分配到利用率各项，乘以正周期核对每项等式。再将容量上限归一化为 H/H=1，以 H>0 保持不等式方向。",
+    "keywords_en": [
+      "earliest deadline first",
+      "EDF",
+      "hyperperiod",
+      "processor utilization",
+      "periodic tasks",
+      "workload",
+      "unit capacity",
+      "finite sum"
+    ],
+    "code": "theorem edf_hyperperiod_utilization_schedulability\n    {ι : Type*} (tasks : Finset ι) (C T : ι → ℝ) (H : ℝ)\n    (hH : 0 < H) (hT : ∀ i ∈ tasks, 0 < T i) :\n    let work : ℝ := ∑ i ∈ tasks, (H / T i) * C i\n    let util : ℝ := ∑ i ∈ tasks, C i / T i\n    (work = H * util) ∧ (work ≤ H ↔ util ≤ 1) := by\n  intro work util\n  have hwork : work = H * util := by\n    unfold work util\n    rw [Finset.mul_sum]\n    refine Finset.sum_congr rfl ?_\n    intro i hi\n    have hn := (hT i hi).ne'\n    rw [div_mul_eq_mul_div, div_eq_iff hn, mul_assoc H, div_mul_cancel₀ _ hn]\n  refine ⟨hwork, ?_⟩\n  rw [hwork, ← div_self hH.ne', le_div_iff₀ hH, mul_comm util]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "68ebfb2518567cb72962844723f3713d",
+    "name": "gps_weighted_fair_queueing_rate_guarantee",
+    "domain": "formal_queue_network_calc",
+    "statement_nl": "在容量 R>0 的流体 GPS 服务器中，有限流集 S 的权重均为正，活跃集 A⊆S 且 i₀∈A。令 rX(i)=R·wᵢ/(∑ⱼ∈X wⱼ)。则 ∑ᵢ∈A rA(i)=R，且 rS(i₀)≤rA(i₀)、rS(i₀)>0。",
+    "method_hint": "由 i₀∈A 证明活跃权重和为正。把公因子和共同分母移出有限和，约去活跃权重和。由 A⊆S 推出总权重和不小于活跃权重和，固定正分子后比较两种份额。",
+    "keywords_en": [
+      "generalized processor sharing",
+      "GPS",
+      "weighted fair queueing",
+      "fluid model",
+      "active set",
+      "work conservation",
+      "guaranteed rate",
+      "positive weights"
+    ],
+    "code": "theorem gps_weighted_fair_queueing_rate_guarantee\n    {ι : Type*} (all active : Finset ι) (hSub : active ⊆ all)\n    (w : ι → ℝ) (R : ℝ) (hR : 0 < R) (hw : ∀ i ∈ all, 0 < w i)\n    (i0 : ι) (hi0 : i0 ∈ active) :\n    let rActive (i : ι) : ℝ := R * (w i / ∑ j ∈ active, w j)\n    let rGuar (i : ι) : ℝ := R * (w i / ∑ j ∈ all, w j)\n    (∑ i ∈ active, rActive i = R) ∧ (rGuar i0 ≤ rActive i0) ∧ (0 < rGuar i0) := by\n  intro rActive rGuar\n  have hA : 0 < ∑ j ∈ active, w j :=\n    Finset.sum_pos (fun j hj => hw j (hSub hj)) ⟨i0, hi0⟩\n  have hsum : ∑ j ∈ active, w j ≤ ∑ j ∈ all, w j :=\n    Finset.sum_le_sum_of_subset_of_nonneg hSub (fun j hj _ => (hw j hj).le)\n  have hi := hw i0 (hSub hi0)\n  refine ⟨?_, ?_, ?_⟩\n  · unfold rActive\n    rw [← Finset.mul_sum, ← Finset.sum_div, div_self hA.ne', mul_one]\n  · exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left hi.le hA hsum) hR.le\n  · exact mul_pos hR (div_pos hi (hA.trans_le hsum))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "7560c4dc83d6c4be73361560a4b7f87a",
+    "name": "leaky_bucket_envelope_subadditivity_merge",
+    "domain": "formal_queue_network_calc",
+    "statement_nl": "令 αᵢ(u)=σᵢ+ρᵢu，σ₁,σ₂≥0，ρ₁,ρ₂ 为任意实数，m(u)=min(α₁(u),α₂(u))。对非负时长 s,t，α₁(s+t)≤α₁(s)+α₁(t)，α₁(t)+α₂(t)=(σ₁+σ₂)+(ρ₁+ρ₂)t，且 m(s+t)≤m(s)+m(t)。",
+    "method_hint": "单桶次可加性的余量为 σ₁，聚合式由分配律得到。双桶按 s 和 t 处各自取到最小值的桶分类。若两处选中不同的桶，用斜率较小的一条直线估计 m(s+t)，再用另一桶的非负突发量和非负时长比较。",
+    "keywords_en": [
+      "leaky bucket",
+      "arrival envelope",
+      "subadditivity",
+      "aggregate traffic",
+      "dual token bucket",
+      "pointwise minimum",
+      "nonnegative durations",
+      "affine bound"
+    ],
+    "code": "theorem leaky_bucket_envelope_subadditivity_merge\n    (σ1 ρ1 σ2 ρ2 s t : ℝ) (hσ1 : 0 ≤ σ1) (hσ2 : 0 ≤ σ2)\n    (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    let α1 (u : ℝ) : ℝ := σ1 + ρ1 * u\n    let α2 (u : ℝ) : ℝ := σ2 + ρ2 * u\n    let αMin (u : ℝ) : ℝ := min (α1 u) (α2 u)\n    (α1 (s + t) ≤ α1 s + α1 t) ∧\n    (α1 t + α2 t = (σ1 + σ2) + (ρ1 + ρ2) * t) ∧\n    (αMin (s + t) ≤ αMin s + αMin t) := by\n  intro α1 α2 αMin\n  refine ⟨?_, ?_, ?_⟩\n  · unfold α1\n    linarith only [hσ1]\n  · unfold α1 α2\n    ring\n  · have h1 : αMin (s + t) ≤ α1 (s + t) := min_le_left _ _\n    have h2 : αMin (s + t) ≤ α2 (s + t) := min_le_right _ _\n    change αMin (s + t) ≤ min (α1 s) (α2 s) + min (α1 t) (α2 t)\n    simp only [min_def]\n    unfold α1 at h1 ⊢\n    unfold α2 at h2 ⊢\n    rcases le_total ρ1 ρ2 with h | h <;>\n      split_ifs <;>\n      linarith only [h1, h2, hσ1, hσ2, mul_le_mul_of_nonneg_right h hs,\n        mul_le_mul_of_nonneg_right h ht]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "615d4ab3550e7331760c9f903bd54eb0",
+    "name": "network_calculus_leaky_bucket_delay_backlog",
+    "domain": "formal_queue_network_calc",
+    "statement_nl": "给定漏桶到达曲线 α(u)=σ+ρu 和速率时延服务曲线 β(u)=max(0,R(u−T))。若 σ、ρ、T、t 非负，R>0 且 ρ≤R，则垂直差 α(t)−β(t)≤σ+ρT，水平平移满足 α(t)≤β(t+T+σ/R)。",
+    "method_hint": "在 t≤T 时用 ρ(t−T)≤0，在 t≥T 时用 ρ(t−T)≤R(t−T)，统一得到 ρ(t−T)≤β(t)。平移后服务曲线的线性部分等于 Rt+σ，非负且不小于到达量。",
+    "keywords_en": [
+      "deterministic network calculus",
+      "leaky bucket",
+      "rate-latency service curve",
+      "backlog bound",
+      "delay bound",
+      "vertical deviation",
+      "horizontal deviation",
+      "stability"
+    ],
+    "code": "theorem network_calculus_leaky_bucket_delay_backlog\n    (σ ρ R T t : ℝ) (hσ : 0 ≤ σ) (hρ : 0 ≤ ρ) (hR : 0 < R)\n    (hT : 0 ≤ T) (hstab : ρ ≤ R) (ht : 0 ≤ t) :\n    let α (u : ℝ) : ℝ := σ + ρ * u\n    let β (u : ℝ) : ℝ := max 0 (R * (u - T))\n    (α t - β t ≤ σ + ρ * T) ∧ (α t ≤ β (t + T + σ / R)) := by\n  intro α β\n  constructor\n  · have hservice : ρ * (t - T) ≤ β t := by\n      unfold β\n      rcases le_total t T with h | h\n      · exact (mul_nonpos_of_nonneg_of_nonpos hρ (sub_nonpos.mpr h)).trans\n          (le_max_left _ _)\n      · exact (mul_le_mul_of_nonneg_right hstab (sub_nonneg.mpr h)).trans\n          (le_max_right _ _)\n    unfold α\n    linarith only [hservice]\n  · have hshift : R * (t + T + σ / R - T) = R * t + σ := by\n      calc\n        _ = R * t + σ / R * R := by ring\n        _ = R * t + σ := by rw [div_mul_cancel₀ _ hR.ne']\n    unfold α β\n    rw [hshift, max_eq_right (add_nonneg (mul_nonneg hR.le ht) hσ), add_comm σ]\n    exact add_le_add (mul_le_mul_of_nonneg_right hstab ht) le_rfl",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "946386e3928b5353bfddbc290183e32f",
+    "name": "clock_gating_power_breakeven_criterion",
+    "domain": "hls_scheduling_retiming",
+    "statement_nl": "设动态功率 Pdyn>0，门控比例 0≤α≤1。基准功率为 Pdyn+Pleak，门控后为 (1−α)·Pdyn+Pov+Pleak。净节省为 α·Pdyn−Pov，严格节能当且仅当 Pov/Pdyn<α，功率不增当且仅当 Pov/Pdyn≤α。",
+    "method_hint": "先由 α∈[0,1] 确认节省的动态功率 α·Pdyn 属于 [0,Pdyn]。消去共同的漏电功率并扣除门控开销。将严格节能与功率不增分别转换为净节省为正与非负，再用 Pdyn>0 将开销归一化。",
+    "keywords_en": [
+      "clock gating",
+      "dynamic power",
+      "leakage",
+      "gating overhead",
+      "breakeven threshold",
+      "strict savings"
+    ],
+    "code": "theorem clock_gating_power_breakeven_criterion\n    (Pdyn Pleak Pov α : ℝ) (hPdyn : 0 < Pdyn) (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :\n    let Pbase : ℝ := Pdyn + Pleak\n    let Pgated : ℝ := (1 - α) * Pdyn + Pov + Pleak\n    (Pbase - Pgated = α * Pdyn - Pov) ∧\n    (Pgated < Pbase ↔ Pov / Pdyn < α) ∧\n    (Pgated ≤ Pbase ↔ Pov / Pdyn ≤ α) := by\n  intro Pbase Pgated\n  let avoided : Set.Icc (0 : ℝ) Pdyn :=\n    ⟨α * Pdyn, mul_nonneg hα0 hPdyn.le, mul_le_of_le_one_left hPdyn.le hα1⟩\n  have saving : Pbase - Pgated = avoided.val - Pov := by\n    dsimp only [Pbase, Pgated, avoided]\n    ring\n  refine ⟨saving, ?_, ?_⟩\n  · rw [← sub_pos, saving, sub_pos, div_lt_iff₀ hPdyn]\n  · rw [← sub_nonneg, saving, sub_nonneg, div_le_iff₀ hPdyn]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "78371fdb52ecab19c5c6d484718c82e0",
+    "name": "hls_loop_pipeline_recurrence_ii_bound",
+    "domain": "hls_scheduling_retiming",
+    "statement_nl": "给定自然数 L、d、II、N、Lpipe，若 d≥1、N≥1 且 L≤d·II，则 II≥L/d。总周期数 T=(N−1)·II+Lpipe 同时满足 T≥Lpipe 和 T≥(N−1)·(L/d)+Lpipe，其中比值按实数计算。",
+    "method_hint": "将递归约束嵌入实数，除以正依赖距离 d。由 N≥1 将自然数减法转为实数减法并确定乘数非负，再乘以 N−1 并加上 Lpipe。",
+    "keywords_en": [
+      "HLS",
+      "loop pipelining",
+      "initiation interval",
+      "dependence distance",
+      "recurrence latency",
+      "pipeline fill"
+    ],
+    "code": "theorem hls_loop_pipeline_recurrence_ii_bound\n    (L d II N Lpipe : ℕ) (hd : 1 ≤ d) (hN : 1 ≤ N) (hII : L ≤ d * II) :\n    let T : ℕ := (N - 1) * II + Lpipe\n    ((L : ℝ) / (d : ℝ) ≤ (II : ℝ)) ∧ (Lpipe ≤ T) ∧\n      ((N - 1 : ℝ) * ((L : ℝ) / (d : ℝ)) + (Lpipe : ℝ) ≤ (T : ℝ)) := by\n  intro T\n  have hd' : (0 : ℝ) < d := by exact_mod_cast (show 0 < d from hd)\n  have bound : (L : ℝ) / d ≤ II := by\n    apply (div_le_iff₀ hd').2\n    rw [mul_comm]\n    exact_mod_cast hII\n  refine ⟨bound, Nat.le_add_left _ _, ?_⟩\n  have hn : (1 : ℝ) ≤ N := by exact_mod_cast hN\n  dsimp only [T]\n  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_sub hN, Nat.cast_one]\n  exact add_le_add (mul_le_mul_of_nonneg_left bound (sub_nonneg.mpr hn)) le_rfl",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0b9919bd91ccdc72226cf06f395b2d17",
+    "name": "hls_resource_and_recurrence_mii_bound",
+    "domain": "hls_scheduling_retiming",
+    "statement_nl": "设 P、d 为正实数。若资源需求和循环依赖满足 U≤P·II、L≤d·II，则 II 分别不小于 U/P、L/d，也不小于两者的最大值。",
+    "method_hint": "分别用正分母除法保序得到两个实数下界，再用 max_le 合并。保留两个分量以区分资源瓶颈和循环依赖瓶颈。",
+    "keywords_en": [
+      "HLS",
+      "modulo scheduling",
+      "ResMII",
+      "RecMII",
+      "minimum initiation interval",
+      "resource capacity"
+    ],
+    "code": "theorem hls_resource_and_recurrence_mii_bound\n    (U P L d II : ℝ) (hP : 0 < P) (hd : 0 < d)\n    (hRes : U ≤ P * II) (hRec : L ≤ d * II) :\n    (U / P ≤ II) ∧ (L / d ≤ II) ∧ (max (U / P) (L / d) ≤ II) := by\n  have res : U / P ≤ II := (div_le_iff₀ hP).2 (by rwa [mul_comm])\n  have recBound : L / d ≤ II := (div_le_iff₀ hd).2 (by rwa [mul_comm])\n  exact ⟨res, recBound, max_le res recBound⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "6c5601b644e8c9010a535ee220fa3499",
+    "name": "retiming_path_cycle_registers_conservation",
+    "domain": "hls_scheduling_retiming",
+    "statement_nl": "对任意整数边权 w、整数重定时标号 r 和含 k 条边的路径，令 wr(u,v)=w(u,v)+r(v)−r(u)。重定时后路径权重等于原权重加上终点与起点的标号差。若终点与起点相同，环路权重精确不变。",
+    "method_hint": "在 Fin (k+1) 上分别从首项和末项拆分顶点标号之和。将两式相减，得到 Fin k 上相邻标号差的望远镜求和式。把 path 限制到前 k+1 个顶点，再用闭合条件消去端点差。",
+    "keywords_en": [
+      "Leiserson-Saxe",
+      "retiming",
+      "register count",
+      "path potential",
+      "cycle invariance",
+      "telescoping sum"
+    ],
+    "code": "theorem retiming_path_cycle_registers_conservation\n    {V : Type*} (w : V → V → ℤ) (r : V → ℤ) (k : ℕ) (path : ℕ → V) :\n    let wr (u v : V) : ℤ := w u v + r v - r u\n    ((∑ i ∈ Finset.range k, wr (path i) (path (i + 1))) =\n      (∑ i ∈ Finset.range k, w (path i) (path (i + 1))) + r (path k) - r (path 0)) ∧\n    (path k = path 0 → (∑ i ∈ Finset.range k, wr (path i) (path (i + 1))) =\n      ∑ i ∈ Finset.range k, w (path i) (path (i + 1))) := by\n  intro wr\n  have telescope (p : Fin (k + 1) → V) :\n      (∑ i : Fin k, wr (p i.castSucc) (p i.succ)) =\n      (∑ i : Fin k, w (p i.castSucc) (p i.succ)) + r (p (Fin.last k)) - r (p 0) := by\n    have balance := (Fin.sum_univ_succ (fun i : Fin (k + 1) => r (p i))).symm.trans\n      (Fin.sum_univ_castSucc (fun i : Fin (k + 1) => r (p i)))\n    simp only [wr, Finset.sum_sub_distrib, Finset.sum_add_distrib]\n    linarith only [balance]\n  have shift : (∑ i ∈ Finset.range k, wr (path i) (path (i + 1))) =\n      (∑ i ∈ Finset.range k, w (path i) (path (i + 1))) + r (path k) - r (path 0) := by\n    rw [← Fin.sum_univ_eq_sum_range, ← Fin.sum_univ_eq_sum_range]\n    exact telescope (fun i => path i.val)\n  refine ⟨shift, ?_⟩\n  intro closed\n  rw [shift, closed, add_sub_cancel_right]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "cae806de6d5ceb887d0031aad6b3f10f",
+    "name": "friis_cascade_noise_factor_dominance",
+    "domain": "link_budget_friis_thermal",
+    "statement_nl": "两级接收机的线性噪声因子 F₁、F₂ 均至少为 1。比较首级功率增益 0<G₁≤G₂，令 Ftot(G)=F₁+(F₂−1)/G。则 F₁≤Ftot(G₂)≤Ftot(G₁)，且对每个 ε>0，Ftot(G₁)−F₁≤ε 当且仅当 G₁≥(F₂−1)/ε。",
+    "method_hint": "由 F₂−1≥0 及增益为正得到下界。增大分母不会增加非负的后级贡献。将容差条件和增益阈值分别乘以正数 G₁ 和 ε，两者化为同一不等式。",
+    "keywords_en": [
+      "Friis noise formula",
+      "cascade noise factor",
+      "noise figure",
+      "RF receiver",
+      "first-stage power gain",
+      "second-stage excess noise",
+      "gain threshold",
+      "linear units"
+    ],
+    "code": "theorem friis_cascade_noise_factor_dominance\n    (F1 F2 G1 G2 : ℝ) (hF1 : 1 ≤ F1) (hF2 : 1 ≤ F2)\n    (hG1 : 0 < G1) (hG12 : G1 ≤ G2) :\n    let Ftot (G : ℝ) : ℝ := F1 + (F2 - 1) / G\n    (F1 ≤ Ftot G2) ∧ (Ftot G2 ≤ Ftot G1) ∧\n    (∀ (ε : ℝ), 0 < ε → (Ftot G1 - F1 ≤ ε ↔ (F2 - 1) / ε ≤ G1)) := by\n  intro Ftot\n  have hnoise := sub_nonneg.mpr hF2\n  have hG2 := hG1.trans_le hG12\n  unfold Ftot\n  refine ⟨le_add_of_nonneg_right (div_nonneg hnoise hG2.le),\n    add_le_add le_rfl (div_le_div_of_nonneg_left hnoise hG1 hG12), ?_⟩\n  intro ε hε\n  rw [add_sub_cancel_left, div_le_iff₀ hG1, div_le_iff₀ hε, mul_comm ε G1]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "79be0cc37f4c1a500dcbb3f13864b97b",
+    "name": "friis_free_space_path_loss_scaling",
+    "domain": "link_budget_friis_thermal",
+    "statement_nl": "在自由空间 Friis 模型中，发射功率 Pt、天线线性增益 Gt、Gr、波长 λ、距离 d 和缩放系数 α、β 均为正。令 Pr(λ,d)=Pt·Gt·Gr·(λ/(4πd))²。则 Pr(λ,d)>0，Pr(λ,αd)=Pr(λ,d)/α²，Pr(βλ,d)=β²Pr(λ,d)。",
+    "method_hint": "利用 π、功率、增益、波长和距离的正性证明接收功率为正。对距离缩放式清除分母，对波长缩放式将 β 提到商外后展开乘积的平方。",
+    "keywords_en": [
+      "Friis transmission equation",
+      "free-space path loss",
+      "FSPL",
+      "link budget",
+      "received power",
+      "antenna gain",
+      "inverse-square law",
+      "wavelength scaling"
+    ],
+    "code": "theorem friis_free_space_path_loss_scaling\n    (Pt Gt Gr lam d α β : ℝ) (hPt : 0 < Pt) (hGt : 0 < Gt)\n    (hGr : 0 < Gr) (hlam : 0 < lam) (hd : 0 < d) (hα : 0 < α) (hβ : 0 < β) :\n    let Pr (l dist : ℝ) : ℝ := Pt * Gt * Gr * (l / (4 * Real.pi * dist)) ^ 2\n    (0 < Pr lam d) ∧ (Pr lam (α * d) = Pr lam d / α ^ 2) ∧\n    (Pr (β * lam) d = β ^ 2 * Pr lam d) := by\n  intro Pr\n  unfold Pr\n  have hπ := Real.pi_pos\n  refine ⟨by positivity, ?_, ?_⟩\n  · field_simp <;> ring\n  · rw [mul_div_assoc, mul_pow β]\n    ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0d123d967a3d5f032a40542dafd644fd",
+    "name": "thermal_noise_eb_n0_bandwidth_identity",
+    "domain": "link_budget_friis_thermal",
+    "statement_nl": "设接收功率 Pr≥0，玻尔兹曼常数 kB、绝对温度 T、等效噪声带宽 B 和比特率 R 均为正。经典 Johnson–Nyquist 热噪声模型取 N₀=kB·T，SNR=Pr/(N₀B)，Eb/N₀=(Pr/R)/N₀。则 Eb/N₀=SNR·(B/R)，且 SNR 和 Eb/N₀ 均非负。",
+    "method_hint": "先证明 N₀>0。将 SNR 乘以 B/R，利用 B>0 约去带宽并重排分母。两项非负性都来自非负功率和正分母，无须约去 Pr。",
+    "keywords_en": [
+      "Johnson-Nyquist noise",
+      "thermal noise",
+      "Boltzmann constant",
+      "noise power spectral density",
+      "equivalent noise bandwidth",
+      "SNR",
+      "Eb/N0",
+      "bit rate"
+    ],
+    "code": "theorem thermal_noise_eb_n0_bandwidth_identity\n    (Pr kB T B R : ℝ) (hPr : 0 ≤ Pr) (hkB : 0 < kB) (hT : 0 < T)\n    (hB : 0 < B) (hR : 0 < R) :\n    let N0 : ℝ := kB * T\n    let snr : ℝ := Pr / (N0 * B)\n    let ebN0 : ℝ := (Pr / R) / N0\n    (ebN0 = snr * (B / R)) ∧ (0 ≤ snr) ∧ (0 ≤ ebN0) := by\n  intro N0 snr ebN0\n  have hN0 : 0 < N0 := mul_pos hkB hT\n  refine ⟨?_, div_nonneg hPr (mul_pos hN0 hB).le,\n    div_nonneg (div_nonneg hPr hR.le) hN0.le⟩\n  unfold ebN0 snr\n  field_simp <;> ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "48e416f277dbc92f00c41b409cf033cb",
+    "name": "ula_half_wavelength_anti_grating_lobe",
+    "domain": "link_budget_friis_thermal",
+    "statement_nl": "均匀线阵的波长 λ>0，阵元间距 0<d<λ/2。对任意实角 θ₁、θ₂，两方向的相邻阵元相位增量之差 Δφ=2π(d/λ)(sin θ₁−sin θ₂) 满足 |Δφ|<2π，因而不可能是 2π 的非零整数倍。",
+    "method_hint": "用三角不等式及正弦绝对值上界把方向正弦差的绝对值限制在 2 以内（含 2）。再用 d/λ<1/2 和 2π>0 得到严格相位界。",
+    "keywords_en": [
+      "uniform linear array",
+      "ULA",
+      "spatial Nyquist sampling",
+      "half-wavelength spacing",
+      "grating lobe",
+      "direction sine",
+      "phase aliasing",
+      "endfire"
+    ],
+    "code": "theorem ula_half_wavelength_anti_grating_lobe\n    (d lam θ1 θ2 : ℝ) (hd0 : 0 < d) (hlam : 0 < lam) (hnyq : d < lam / 2) :\n    let Δφ : ℝ := 2 * Real.pi * (d / lam) * (Real.sin θ1 - Real.sin θ2)\n    |Δφ| < 2 * Real.pi := by\n  intro Δφ\n  have hsin : |Real.sin θ1 - Real.sin θ2| ≤ 2 := by\n    rw [sub_eq_add_neg]\n    calc\n      _ ≤ |Real.sin θ1| + |(-Real.sin θ2)| := abs_add_le _ _\n      _ ≤ 1 + 1 := by\n        rw [abs_neg]\n        exact add_le_add (Real.abs_sin_le_one θ1) (Real.abs_sin_le_one θ2)\n      _ = 2 := by norm_num\n  have hratio : d / lam < 1 / 2 := by\n    apply (div_lt_iff₀ hlam).mpr\n    linarith only [hnyq]\n  have hπ : 0 < 2 * Real.pi := mul_pos (by norm_num) Real.pi_pos\n  have hscale := mul_pos hπ (div_pos hd0 hlam)\n  unfold Δφ\n  rw [abs_mul, abs_of_pos hscale]\n  calc\n    _ ≤ 2 * Real.pi * (d / lam) * 2 := mul_le_mul_of_nonneg_left hsin hscale.le\n    _ < 2 * Real.pi * (1 / 2) * 2 :=\n      mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hratio hπ) (by norm_num)\n    _ = 2 * Real.pi := by ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "eb64ea4bf340d4873788f1e356540cbb",
+    "name": "controllability_gramian_loewner_monotone_psd",
+    "domain": "lyapunov_lqr_stability",
+    "statement_nl": "设 A 为有限维实方阵，B 为行数相同的实矩阵，W(N)=∑_{k<N}(AᵏB)(AᵏB)ᵀ。对任意自然数 N 和任意实状态向量 v，有 W(N)ᵀ=W(N)，且 0≤vᵀW(N)v≤vᵀW(N+1)v。",
+    "method_hint": "令 M=AᴺB。将末项 MMᵀ 从 W(N+1) 中拆出，转置后该项不变，且 vᵀMMᵀv 是 Mᵀv 的各分量平方和。以 W(0)=0 为起点，分别归纳证明对称性和二次型非负性。",
+    "keywords_en": [
+      "controllability Gramian",
+      "Loewner order",
+      "positive semidefinite",
+      "symmetry",
+      "matrix powers",
+      "finite horizon",
+      "quadratic form",
+      "Gram factor",
+      "monotone sequence",
+      "reachability"
+    ],
+    "code": "open scoped Matrix\n\ntheorem controllability_gramian_loewner_monotone_psd\n    {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A : Matrix n n ℝ) (B : Matrix n m ℝ) :\n    let W (N : ℕ) : Matrix n n ℝ := ∑ k ∈ Finset.range N, (A ^ k * B) * (A ^ k * B)ᵀ\n    ∀ (N : ℕ) (v : n → ℝ),\n      ((W N)ᵀ = W N) ∧ (0 ≤ dotProduct v ((W N).mulVec v)) ∧\n      (dotProduct v ((W N).mulVec v) ≤ dotProduct v ((W (N + 1)).mulVec v)) := by\n  intro W N v\n  have step (k : ℕ) : W (k + 1) = W k + (A ^ k * B) * (A ^ k * B)ᵀ := by\n    simp only [W, Finset.sum_range_succ]\n  have gram (M : Matrix n m ℝ) : 0 ≤ dotProduct v ((M * Mᵀ).mulVec v) := by\n    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]\n    unfold dotProduct\n    exact Finset.sum_nonneg fun i _ => mul_self_nonneg ((Mᵀ.mulVec v) i)\n  have mono (k : ℕ) :\n      dotProduct v ((W k).mulVec v) ≤ dotProduct v ((W (k + 1)).mulVec v) := by\n    rw [step k, Matrix.add_mulVec, dotProduct_add]\n    exact le_add_of_nonneg_right (gram (A ^ k * B))\n  refine ⟨?_, ?_, mono N⟩\n  · induction N with\n    | zero => simp [W]\n    | succ k ih =>\n      rw [step k, Matrix.transpose_add, ih, Matrix.transpose_mul, Matrix.transpose_transpose]\n  · induction N with\n    | zero => simp [W]\n    | succ k ih => exact ih.trans (mono k)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "80b8d83b91620b864e5588e614eb0671",
+    "name": "discrete_lqr_scalar_bellman_riccati_opt",
+    "domain": "lyapunov_lqr_stability",
+    "statement_nl": "对实数 a、b、x、u 及 q≥0、r>0、p≥0，令 D=r+pb²、u★=−(pab/D)x、J(c)=qx²+rc²+p(ax+bc)²、pNext=q+pa²r/D。则 J(u★)=pNext·x²，J(u)=J(u★)+D(u−u★)²，J(u★)≤J(u)，且 pNext≥0。",
+    "method_hint": "由 r>0 和 pb²≥0 得 D>0。对任意控制量 c，清分母并验证 J(c)=pNext·x²+D(c−u★)²。代入 u★ 得最优值，代入 u 得代价差。平方项与 Riccati 更新中的分式均非负。",
+    "keywords_en": [
+      "scalar LQR",
+      "Bellman optimality",
+      "Riccati recursion",
+      "one-step cost",
+      "state feedback",
+      "completing the square",
+      "optimality gap",
+      "positive curvature",
+      "terminal cost",
+      "discrete time"
+    ],
+    "code": "theorem discrete_lqr_scalar_bellman_riccati_opt\n    (a b q r p x u : ℝ) (hq : 0 ≤ q) (hr : 0 < r) (hp : 0 ≤ p) :\n    let D : ℝ := r + p * b ^ 2\n    let uOpt : ℝ := -(p * a * b / D) * x\n    let J (ctrl : ℝ) : ℝ := q * x ^ 2 + r * ctrl ^ 2 + p * (a * x + b * ctrl) ^ 2\n    let pNext : ℝ := q + p * a ^ 2 * r / D\n    (J uOpt = pNext * x ^ 2) ∧\n      (J u = J uOpt + D * (u - uOpt) ^ 2) ∧\n      (J uOpt ≤ J u) ∧ (0 ≤ pNext) := by\n  intro D uOpt J pNext\n  have hD : 0 < r + p * b ^ 2 := add_pos_of_pos_of_nonneg hr (mul_nonneg hp (sq_nonneg b))\n  have square (c : ℝ) : J c = pNext * x ^ 2 + D * (c - uOpt) ^ 2 := by\n    dsimp only [J, pNext, uOpt, D]\n    field_simp [hD.ne'] <;> ring\n  have value : J uOpt = pNext * x ^ 2 := by\n    simpa only [sub_self, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] using square uOpt\n  have gap : J u = J uOpt + D * (u - uOpt) ^ 2 := by\n    rw [value]\n    exact square u\n  refine ⟨value, gap, ?_, ?_⟩\n  · rw [gap]\n    exact le_add_of_nonneg_right (mul_nonneg hD.le (sq_nonneg _))\n  · exact add_nonneg hq (div_nonneg (mul_nonneg (mul_nonneg hp (sq_nonneg a)) hr.le) hD.le)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "4472afe6459fd5af69db9d8d70f3ae95",
+    "name": "discrete_lyapunov_energy_telescoping_decay",
+    "domain": "lyapunov_lqr_stability",
+    "statement_nl": "设有限维实方阵 A、P、Q 满足 AᵀPA−P=−Q，且对任意 v，V(v)=vᵀPv≥0、stage(v)=vᵀQv≥0。沿轨迹 xₖ₊₁=Axₖ，每一步均有 V(xₖ₊₁)=V(xₖ)−stage(xₖ)≤V(xₖ)。对任意自然数 N，∑_{k<N} stage(xₖ)=V(x₀)−V(x_N)≤V(x₀)。",
+    "method_hint": "将下一步能量写成 xₖᵀ(AᵀPA)xₖ，代入 AᵀPA=P−Q。利用 Q 的二次型非负得到单步不增。对 N 归纳累加单步恒等式，最后利用终端能量非负得到总耗散上界。",
+    "keywords_en": [
+      "discrete-time system",
+      "Lyapunov equation",
+      "quadratic energy",
+      "dissipation",
+      "state transition",
+      "telescoping sum",
+      "nonnegative quadratic form",
+      "energy budget",
+      "finite horizon",
+      "nonincreasing energy"
+    ],
+    "code": "open scoped Matrix\n\ntheorem discrete_lyapunov_energy_telescoping_decay\n    {n : Type*} [Fintype n] (A P Q : Matrix n n ℝ) (x : ℕ → n → ℝ)\n    (hLyap : Aᵀ * P * A - P = -Q)\n    (hPpsd : ∀ v : n → ℝ, 0 ≤ dotProduct v (P.mulVec v))\n    (hQpsd : ∀ v : n → ℝ, 0 ≤ dotProduct v (Q.mulVec v))\n    (hstep : ∀ k : ℕ, x (k + 1) = A.mulVec (x k)) :\n    let V (v : n → ℝ) : ℝ := dotProduct v (P.mulVec v)\n    let stage (v : n → ℝ) : ℝ := dotProduct v (Q.mulVec v)\n    ∀ N : ℕ,\n      (∀ k : ℕ, V (x (k + 1)) = V (x k) - stage (x k)) ∧\n      (∀ k : ℕ, V (x (k + 1)) ≤ V (x k)) ∧\n      ((∑ k ∈ Finset.range N, stage (x k)) = V (x 0) - V (x N)) ∧\n      ((∑ k ∈ Finset.range N, stage (x k)) ≤ V (x 0)) := by\n  intro V stage N\n  have hmat : Aᵀ * P * A = P - Q := by\n    rw [sub_eq_add_neg, add_comm]\n    exact sub_eq_iff_eq_add.mp hLyap\n  have loss (k : ℕ) : V (x (k + 1)) = V (x k) - stage (x k) := by\n    calc\n      V (x (k + 1)) = dotProduct (x k) ((Aᵀ * P * A).mulVec (x k)) := by\n        rw [hstep k]\n        symm\n        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,\n          ← Matrix.mulVec_transpose, Matrix.transpose_transpose]\n      _ = V (x k) - stage (x k) := by\n        rw [hmat, Matrix.sub_mulVec, dotProduct_sub]\n  have total : (∑ k ∈ Finset.range N, stage (x k)) = V (x 0) - V (x N) := by\n    induction N with\n    | zero => simp\n    | succ k ih =>\n      rw [Finset.sum_range_succ, ih, loss k]\n      ring\n  refine ⟨loss, ?_, total, ?_⟩\n  · intro k\n    rw [loss k]\n    exact sub_le_self _ (hQpsd (x k))\n  · rw [total]\n    exact sub_le_self _ (hPpsd (x N))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "8c25090c1fd6818fdb1d5335801a55f3",
+    "name": "exponential_lti_impulse_bibo_l1_bound",
+    "domain": "lyapunov_lqr_stability",
+    "statement_nl": "设实冲激响应 h 满足对所有自然数 k 有 |h(k)|≤Crᵏ，其中 C≥0、0≤r<1。对任意自然数 N，∑_{k<N}|h(k)| 同时不超过 C(1−rᴺ)/(1−r) 和 C/(1−r)。",
+    "method_hint": "对绝对值的逐项上界求和，提出 C。利用有限几何和乘以 1−r 等于 1−rᴺ，并用 1−r>0 消去分母。再由 Crᴺ≥0 得到与 N 无关的统一上界。",
+    "keywords_en": [
+      "LTI system",
+      "impulse response",
+      "BIBO gain",
+      "exponential decay",
+      "absolute sum",
+      "l1 norm",
+      "geometric series",
+      "finite horizon",
+      "uniform bound",
+      "discrete time"
+    ],
+    "code": "theorem exponential_lti_impulse_bibo_l1_bound\n    (h : ℕ → ℝ) (C r : ℝ) (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1)\n    (hdecay : ∀ k : ℕ, |h k| ≤ C * r ^ k) (N : ℕ) :\n    (∑ k ∈ Finset.range N, |h k|) ≤ C * (1 - r ^ N) / (1 - r) ∧\n    (∑ k ∈ Finset.range N, |h k|) ≤ C / (1 - r) := by\n  have hd : 0 < 1 - r := sub_pos.mpr hr1\n  have finite_bound : (∑ k ∈ Finset.range N, |h k|) ≤ C * (1 - r ^ N) / (1 - r) := by\n    calc\n      _ ≤ ∑ k ∈ Finset.range N, C * r ^ k := Finset.sum_le_sum fun k _ => hdecay k\n      _ = C * (1 - r ^ N) / (1 - r) := by\n        apply (eq_div_iff hd.ne').mpr\n        rw [← Finset.mul_sum, mul_assoc, geom_sum_mul_neg]\n  refine ⟨finite_bound, finite_bound.trans ?_⟩\n  apply div_le_div_of_nonneg_right _ hd.le\n  rw [mul_sub, mul_one]\n  exact sub_le_self _ (mul_nonneg hC (pow_nonneg hr0 N))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "2db6dc6290874f17d161089839e66189",
+    "name": "massive_mimo_mrt_sir_coherence_bound",
+    "domain": "massive_mimo_favorable_prop",
+    "statement_nl": "两条有限维复信道的能量分别为 A=∑ᵢ|h₁ᵢ|²>0、D=∑ᵢ|h₂ᵢ|²>0。给定 ε>0，假设干扰功率 I=|∑ᵢ conj(h₁ᵢ)h₂ᵢ|²≤ε²AD。则 I>0 时，MRT 信干比 A²/I 至少为 A/(ε²D)；无论 I 是否为零，均保留 I≤ε²AD。",
+    "method_hint": "先保留相关性假设作为第二个结论。仅在 I>0 的分支中，用两个正分母交叉相乘。将 I≤ε²AD 两侧乘以 A，再把 A(ε²AD) 重排为 A²(ε²D)。",
+    "keywords_en": [
+      "massive MIMO",
+      "favorable propagation",
+      "maximum ratio transmission",
+      "SIR",
+      "channel coherence",
+      "Hermitian inner product",
+      "dotProduct",
+      "zero interference"
+    ],
+    "code": "theorem massive_mimo_mrt_sir_coherence_bound\n    {M : Type*} [Fintype M] (h1 h2 : M → ℂ) (ε : ℝ)\n    (hε : 0 < ε)\n    (h1pos : 0 < ∑ i : M, ‖h1 i‖ ^ 2)\n    (h2pos : 0 < ∑ i : M, ‖h2 i‖ ^ 2)\n    (hcorr : ‖dotProduct (star h1) h2‖ ^ 2 ≤\n      ε ^ 2 * (∑ i : M, ‖h1 i‖ ^ 2) * (∑ i : M, ‖h2 i‖ ^ 2)) :\n    let sigPow : ℝ := (∑ i : M, ‖h1 i‖ ^ 2) ^ 2\n    let intPow : ℝ := ‖dotProduct (star h1) h2‖ ^ 2\n    (0 < intPow → (∑ i : M, ‖h1 i‖ ^ 2) / (ε ^ 2 * (∑ i : M, ‖h2 i‖ ^ 2)) ≤\n      sigPow / intPow) ∧\n    (intPow ≤ ε ^ 2 * (∑ i : M, ‖h1 i‖ ^ 2) * (∑ i : M, ‖h2 i‖ ^ 2)) := by\n  intro sigPow intPow\n  refine ⟨?_, hcorr⟩\n  intro hint\n  apply (div_le_div_iff₀ (mul_pos (pow_pos hε 2) h2pos) hint).mpr\n  refine (mul_le_mul_of_nonneg_left hcorr h1pos.le).trans ?_\n  unfold sigPow\n  exact le_of_eq (by ring)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "b92ae2ca62fbeca0b3cacccd89997409",
+    "name": "mimo_mmse_precoder_push_through_duality",
+    "domain": "massive_mimo_favorable_prop",
+    "statement_nl": "设 H 为 K×M 复矩阵，α∈ℂ。若 K 阶矩阵 B₁ 满足 (HHᴴ+αIₖ)B₁=Iₖ，M 阶矩阵 B₂ 满足 B₂(HᴴH+αIₘ)=Iₘ，则 HᴴB₁=B₂Hᴴ。",
+    "method_hint": "用分配律、结合律和标量乘法证明 (HᴴH+αIₘ)Hᴴ=Hᴴ(HHᴴ+αIₖ)。左乘 B₂、右乘 B₁，保持因子次序，分别用左逆和右逆条件消去对应的方阵。",
+    "keywords_en": [
+      "MIMO",
+      "MMSE",
+      "regularized zero forcing",
+      "precoder",
+      "combiner",
+      "push-through identity",
+      "rectangular matrix",
+      "one-sided inverse"
+    ],
+    "code": "open scoped Matrix\n\ntheorem mimo_mmse_precoder_push_through_duality\n    {M K : Type*} [Fintype M] [DecidableEq M] [Fintype K] [DecidableEq K]\n    (H : Matrix K M ℂ) (α : ℂ) (B1 : Matrix K K ℂ) (B2 : Matrix M M ℂ)\n    (hB1 : (H * Hᴴ + α • (1 : Matrix K K ℂ)) * B1 = 1)\n    (hB2 : B2 * (Hᴴ * H + α • (1 : Matrix M M ℂ)) = 1) :\n    Hᴴ * B1 = B2 * Hᴴ := by\n  have push : (Hᴴ * H + α • (1 : Matrix M M ℂ)) * Hᴴ =\n      Hᴴ * (H * Hᴴ + α • (1 : Matrix K K ℂ)) := by\n    rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc,\n      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]\n  calc\n    Hᴴ * B1 = (B2 * (Hᴴ * H + α • (1 : Matrix M M ℂ))) * Hᴴ * B1 := by\n      rw [hB2, Matrix.one_mul]\n    _ = B2 * (Hᴴ * (H * Hᴴ + α • (1 : Matrix K K ℂ))) * B1 := by\n      rw [Matrix.mul_assoc B2, push]\n    _ = B2 * Hᴴ := by\n      rw [Matrix.mul_assoc B2, Matrix.mul_assoc Hᴴ, hB1, Matrix.mul_one]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a8f5d75a6691de8c85c7e7fd428d8a14",
+    "name": "orthogonal_pilot_ls_channel_recovery",
+    "domain": "massive_mimo_favorable_prop",
+    "statement_nl": "设 H 为 M×K 复信道矩阵，Φ 为 K×τ 复导频矩阵，N 为 M×τ 复噪声矩阵。若 P∈ℂ 非零且 ΦΦᴴ=PIₖ，令 Y=HΦ+N，估计量 Ĥ=P⁻¹(YΦᴴ)。则 Ĥ=H+P⁻¹(NΦᴴ)，且 N=0 时 Ĥ=H。",
+    "method_hint": "将 (HΦ+N)Φᴴ 展开为 H(ΦΦᴴ)+NΦᴴ，代入行正交条件。把标量 P 提到矩阵乘积外，用 P⁻¹P=1 还原信道，再代入零噪声。",
+    "keywords_en": [
+      "orthogonal pilots",
+      "least squares",
+      "channel estimation",
+      "pilot contamination",
+      "conjugate transpose",
+      "row Gram matrix",
+      "projected noise",
+      "noiseless recovery"
+    ],
+    "code": "open scoped Matrix\n\ntheorem orthogonal_pilot_ls_channel_recovery\n    {M K τ : Type*} [Fintype M] [Fintype K] [DecidableEq K] [Fintype τ]\n    (H : Matrix M K ℂ) (Φ : Matrix K τ ℂ) (N : Matrix M τ ℂ)\n    (P : ℂ) (hP : P ≠ 0) (hOrth : Φ * Φᴴ = P • (1 : Matrix K K ℂ)) :\n    let Y : Matrix M τ ℂ := H * Φ + N\n    let Hhat : Matrix M K ℂ := P⁻¹ • (Y * Φᴴ)\n    (Hhat = H + P⁻¹ • (N * Φᴴ)) ∧ (N = 0 → Hhat = H) := by\n  intro Y Hhat\n  have hrec : Hhat = H + P⁻¹ • (N * Φᴴ) := by\n    unfold Hhat Y\n    rw [Matrix.add_mul, Matrix.mul_assoc, hOrth, Matrix.mul_smul, Matrix.mul_one,\n      smul_add, smul_smul, inv_mul_cancel₀ hP, one_smul]\n  refine ⟨hrec, ?_⟩\n  intro hN\n  rw [hrec, hN, Matrix.zero_mul, smul_zero, add_zero]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "5b24fa685433db3bb762a82229312650",
+    "name": "shannon_hartley_infinite_bandwidth_ceiling",
+    "domain": "massive_mimo_favorable_prop",
+    "statement_nl": "对任意带宽 B>0、功率 P≥0 和噪声功率谱密度 N₀>0，按自然对数计的容量满足 0≤B ln(1+P/(BN₀))≤P/N₀。",
+    "method_hint": "令 x=P/(BN₀)≥0。由 1+x≥1 得 ln(1+x)≥0，再对正数 1+x 使用 ln(1+x)≤(1+x)−1。乘以 B 并约去非零因子 B 得到与带宽无关的上界。",
+    "keywords_en": [
+      "Shannon-Hartley",
+      "wideband capacity",
+      "power-limited regime",
+      "noise spectral density",
+      "natural logarithm",
+      "nats per second",
+      "Real.log_le_sub_one_of_pos",
+      "zero power"
+    ],
+    "code": "theorem shannon_hartley_infinite_bandwidth_ceiling\n    (B P N0 : ℝ) (hB : 0 < B) (hP : 0 ≤ P) (hN0 : 0 < N0) :\n    0 ≤ B * Real.log (1 + P / (B * N0)) ∧\n    B * Real.log (1 + P / (B * N0)) ≤ P / N0 := by\n  have hx : 0 ≤ P / (B * N0) := div_nonneg hP (mul_pos hB hN0).le\n  constructor\n  · exact mul_nonneg hB.le (Real.log_nonneg (le_add_of_nonneg_right hx))\n  · calc\n      B * Real.log (1 + P / (B * N0)) ≤ B * ((1 + P / (B * N0)) - 1) :=\n        mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (add_pos_of_pos_of_nonneg\n          zero_lt_one hx)) hB.le\n      _ = P / N0 := by\n        rw [add_sub_cancel_left]\n        field_simp [hB.ne', hN0.ne'] <;> ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d150c535a900f7048162e43a96f57276",
+    "name": "hadamard_product_l1_frobenius_cauchy_bound",
+    "domain": "matrix_kronecker_hadamard",
+    "statement_nl": "设 A、B 为同形的有限维复矩阵，Hᵢⱼ=AᵢⱼBᵢⱼ。则 (∑ᵢⱼ |Hᵢⱼ|)² ≤ (∑ᵢⱼ |Aᵢⱼ|²)(∑ᵢⱼ |Bᵢⱼ|²)。零矩阵和空指标也允许。",
+    "method_hint": "在行列指标的笛卡尔积上，对两个实值函数 (i,j)↦|Aᵢⱼ|、(i,j)↦|Bᵢⱼ| 应用 Finset.sum_mul_sq_le_sq_mul_sq。以 Fintype.sum_prod_type 和 norm_mul 还原双重求和及乘积的模。",
+    "keywords_en": [
+      "Hadamard product",
+      "Schur product",
+      "entrywise multiplication",
+      "entrywise l1 norm",
+      "Frobenius norm",
+      "Cauchy-Schwarz inequality",
+      "complex modulus",
+      "finite sum"
+    ],
+    "code": "open scoped BigOperators\n\ntheorem hadamard_product_l1_frobenius_cauchy_bound\n    {m n : Type*} [Fintype m] [Fintype n] (A B : Matrix m n ℂ) :\n    let H : Matrix m n ℂ := Matrix.of (fun i j => A i j * B i j)\n    (∑ i : m, ∑ j : n, ‖H i j‖) ^ 2 ≤\n      (∑ i : m, ∑ j : n, ‖A i j‖ ^ 2) * (∑ i : m, ∑ j : n, ‖B i j‖ ^ 2) := by\n  intro H\n  simpa only [H, Matrix.of_apply, norm_mul, Fintype.sum_prod_type] using\n    Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (m × n))\n      (fun x => ‖A x.1 x.2‖) (fun x => ‖B x.1 x.2‖)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d4b9ca622170e2e40c2a545dc60111fb",
+    "name": "kronecker_mixed_product_and_adjoint",
+    "domain": "matrix_kronecker_hadamard",
+    "statement_nl": "设复矩阵 A、B、C、D 的形状依次为 m×n、p×q、n×k、q×r，内指标 n、q 有限。则 (A⊗B)(C⊗D)=(AC)⊗(BD)，且 (A⊗B)ᴴ=Aᴴ⊗Bᴴ。",
+    "method_hint": "使用 Matrix.kroneckerMap (· * ·)，行、列指标均按先左因子后右因子配对。将 Matrix.mul_kronecker_mul 按 A、C、B、D 实例化并取等式的对称式，再应用 Matrix.conjTranspose_kronecker。",
+    "keywords_en": [
+      "Kronecker product",
+      "mixed-product property",
+      "conjugate transpose",
+      "rectangular matrix",
+      "complex matrix",
+      "tensor product",
+      "factor order",
+      "product index"
+    ],
+    "code": "open scoped Matrix\n\ntheorem kronecker_mixed_product_and_adjoint\n    {m n k p q r : Type*} [Fintype n] [Fintype q]\n    (A : Matrix m n ℂ) (B : Matrix p q ℂ) (C : Matrix n k ℂ) (D : Matrix q r ℂ) :\n    (Matrix.kroneckerMap (· * ·) A B * Matrix.kroneckerMap (· * ·) C D =\n      Matrix.kroneckerMap (· * ·) (A * C) (B * D)) ∧\n    ((Matrix.kroneckerMap (· * ·) A B)ᴴ = Matrix.kroneckerMap (· * ·) Aᴴ Bᴴ) := by\n  exact ⟨(Matrix.mul_kronecker_mul A C B D).symm, Matrix.conjTranspose_kronecker A B⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "3f1b0333e21ba89fee9bfae03537b095",
+    "name": "kronecker_trace_and_frobenius_multiplicative",
+    "domain": "matrix_kronecker_hadamard",
+    "statement_nl": "设 A、B 为任意阶有限维复方阵，K=A⊗B。则 tr(K)=tr(A)tr(B)，且 ‖K‖_F²=‖A‖_F²‖B‖_F²，其中 Frobenius 范数平方为全部元素的模平方和。",
+    "method_hint": "显式逐项定义 K，迹等式应用 Matrix.trace_kronecker。用复数模的乘法性分开每项的模平方，再以 Fintype.sum_prod_type 和有限和分配律先分离列指标，后分离行指标。",
+    "keywords_en": [
+      "Kronecker product",
+      "matrix trace",
+      "Frobenius norm",
+      "squared norm",
+      "multiplicativity",
+      "complex matrix",
+      "product index",
+      "energy factorization"
+    ],
+    "code": "open scoped BigOperators\n\ntheorem kronecker_trace_and_frobenius_multiplicative\n    {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m m ℂ) (B : Matrix n n ℂ) :\n    let K : Matrix (m × n) (m × n) ℂ := Matrix.of (fun i j => A i.1 j.1 * B i.2 j.2)\n    (Matrix.trace K = Matrix.trace A * Matrix.trace B) ∧\n    ((∑ i : m × n, ∑ j : m × n, ‖K i j‖ ^ 2) =\n      (∑ i : m, ∑ j : m, ‖A i j‖ ^ 2) * (∑ i : n, ∑ j : n, ‖B i j‖ ^ 2)) := by\n  intro K\n  refine ⟨Matrix.trace_kronecker A B, ?_⟩\n  have factor (f : m → ℝ) (g : n → ℝ) :\n      (∑ x : m × n, f x.1 * g x.2) = (∑ i, f i) * (∑ j, g j) := by\n    rw [Fintype.sum_prod_type, Finset.sum_mul]\n    simp only [Finset.mul_sum]\n  have row (i : m × n) :\n      (∑ j : m × n, ‖K i j‖ ^ 2) =\n        (∑ j : m, ‖A i.1 j‖ ^ 2) * (∑ j : n, ‖B i.2 j‖ ^ 2) := by\n    simp only [K, Matrix.of_apply, norm_mul, mul_pow]\n    exact factor (fun j => ‖A i.1 j‖ ^ 2) (fun j => ‖B i.2 j‖ ^ 2)\n  simp_rw [row]\n  exact factor (fun i => ∑ j, ‖A i j‖ ^ 2) (fun i => ∑ j, ‖B i j‖ ^ 2)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "01e9a51afbadd89ccb24e6e5b67ea89a",
+    "name": "kronecker_unitary_and_projector_closure",
+    "domain": "matrix_kronecker_hadamard",
+    "statement_nl": "设 m×n、p×q 的复矩阵 U、V 分别满足 UᴴU=I、VᴴV=I，P、Q 分别为 m 阶和 p 阶自伴幂等复方阵。则 U⊗V 的列正交归一，P⊗Q 自伴且幂等。",
+    "method_hint": "共轭转置后用混合积公式将列 Gram 矩阵化为 (UᴴU)⊗(VᴴV)，再用 I⊗I=I。对 P⊗Q 分别利用自伴性和幂等性，不要求 P=UUᴴ 或 Q=VVᴴ。",
+    "keywords_en": [
+      "Kronecker product",
+      "orthonormal columns",
+      "isometry",
+      "Gram matrix",
+      "orthogonal projector",
+      "Hermitian matrix",
+      "idempotence",
+      "conjugate transpose"
+    ],
+    "code": "open scoped Matrix\n\ntheorem kronecker_unitary_and_projector_closure\n    {m n p q : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]\n    [Fintype p] [DecidableEq p] [Fintype q] [DecidableEq q]\n    (U : Matrix m n ℂ) (V : Matrix p q ℂ) (P : Matrix m m ℂ) (Q : Matrix p p ℂ)\n    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1)\n    (hPH : Pᴴ = P) (hPI : P * P = P) (hQH : Qᴴ = Q) (hQI : Q * Q = Q) :\n    ((Matrix.kroneckerMap (· * ·) U V)ᴴ * Matrix.kroneckerMap (· * ·) U V = 1) ∧\n    ((Matrix.kroneckerMap (· * ·) P Q)ᴴ = Matrix.kroneckerMap (· * ·) P Q) ∧\n    (Matrix.kroneckerMap (· * ·) P Q * Matrix.kroneckerMap (· * ·) P Q =\n      Matrix.kroneckerMap (· * ·) P Q) := by\n  refine ⟨?_, ?_, ?_⟩\n  · rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hU, hV,\n      Matrix.one_kronecker_one]\n  · rw [Matrix.conjTranspose_kronecker, hPH, hQH]\n  · rw [← Matrix.mul_kronecker_mul, hPI, hQI]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c35f7475dc2c3dff3f9b4a67ffec3f65",
+    "name": "gilbert_varshamov_maximal_code_volume_bound",
+    "domain": "polar_bch_coding_algebra",
+    "statement_nl": "设 C 为长度 n 的二元码，d≥1。若每个长度 n 的二元向量都与某个 C 中的码字相距至多 d−1，且 V 为全假向量中心、半径 d−1 的闭汉明球基数，则 2ⁿ ≤ |C|·V。",
+    "method_hint": "利用 d≥1 将距离至多 d−1 换成距离小于 d，由覆盖条件得到全空间包含于各码字中心球的并。用逐位异或双射证明每个球的基数为 V，再以 |C|·V 控制并集的基数。",
+    "keywords_en": [
+      "Gilbert-Varshamov bound",
+      "maximal code",
+      "covering radius",
+      "Hamming ball",
+      "binary code",
+      "union bound",
+      "volume lower bound",
+      "XOR translation"
+    ],
+    "code": "theorem gilbert_varshamov_maximal_code_volume_bound\n    {n : ℕ} (C : Finset (Fin n → Bool)) (d : ℕ) (hd : 1 ≤ d)\n    (hmax : ∀ x : Fin n → Bool, ∃ c ∈ C, hammingDist c x ≤ d - 1) :\n    let V : ℕ := (Finset.univ.filter\n      (fun y : Fin n → Bool => hammingDist (fun _ => false) y ≤ d - 1)).card\n    2 ^ n ≤ C.card * V := by\n  intro V\n  let ball (c : Fin n → Bool) : Finset (Fin n → Bool) :=\n    Finset.univ.filter (fun x => hammingDist c x < d)\n  have hradius (k : ℕ) : k < d ↔ k ≤ d - 1 := by omega\n  have hcover : Finset.univ ⊆ C.biUnion ball := by\n    intro x _\n    obtain ⟨c, hc, hx⟩ := hmax x\n    exact Finset.mem_biUnion.mpr\n      ⟨c, hc, Finset.mem_filter.mpr ⟨Finset.mem_univ x, (hradius _).mpr hx⟩⟩\n  have hvol (c : Fin n → Bool) : (ball c).card = V := by\n    unfold V\n    let shift : (Fin n → Bool) → (Fin n → Bool) := fun y i => xor (y i) (c i)\n    have hinv : Function.Involutive shift := by\n      intro y\n      funext i\n      change xor (xor (y i) (c i)) (c i) = y i\n      cases y i <;> cases c i <;> rfl\n    let e : (Fin n → Bool) ≃ (Fin n → Bool) :=\n      { toFun := shift, invFun := shift, left_inv := hinv, right_inv := hinv }\n    apply Finset.card_equiv e\n    intro y\n    have hdist : hammingDist c y = hammingDist (fun _ => false) (e y) := by\n      letI : Zero Bool := ⟨false⟩\n      change hammingDist c y = hammingDist (0 : Fin n → Bool) (e y)\n      rw [hammingDist_zero_left]\n      unfold hammingDist hammingNorm\n      apply congrArg Finset.card\n      apply Finset.filter_congr\n      intro i _\n      change c i ≠ y i ↔ xor (y i) (c i) ≠ false\n      cases c i <;> cases y i <;> decide\n    simp only [ball, Finset.mem_filter, Finset.mem_univ, true_and, hdist, hradius]\n  calc\n    2 ^ n = (Finset.univ : Finset (Fin n → Bool)).card := by\n      rw [Finset.card_univ, Fintype.card_pi_const Bool n, Fintype.card_bool]\n    _ ≤ (C.biUnion ball).card := Finset.card_le_card hcover\n    _ ≤ C.card * V := Finset.card_biUnion_le_card_mul C ball V (fun c _ => (hvol c).le)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "09d9494d1b99903337169a1542c7e5b8",
+    "name": "hamming_ball_translation_invariance_binary",
+    "domain": "polar_bch_coding_algebra",
+    "statement_nl": "在长度为 n 的全部布尔向量中，以任意 c 为中心、半径为自然数 r 的闭汉明球与同半径的全假向量中心球具有相同的基数。",
+    "method_hint": "逐位异或 c 得到自逆映射。以 false 为零元，逐坐标验证 c 到 y 的汉明距离等于异或结果的汉明重量，也就是该结果到全假向量的距离。用 Finset.card_equiv 比较两个筛选集。",
+    "keywords_en": [
+      "Hamming ball",
+      "binary cube",
+      "translation invariance",
+      "Hamming distance",
+      "Hamming weight",
+      "XOR involution",
+      "bijection",
+      "finite cardinality"
+    ],
+    "code": "theorem hamming_ball_translation_invariance_binary\n    {n : ℕ} (c : Fin n → Bool) (r : ℕ) :\n    let ball (center : Fin n → Bool) : Finset (Fin n → Bool) :=\n      Finset.univ.filter (fun y => hammingDist center y ≤ r)\n    (ball c).card = (ball (fun _ => false)).card := by\n  intro ball\n  let shift : (Fin n → Bool) → (Fin n → Bool) := fun y i => xor (y i) (c i)\n  have hinv : Function.Involutive shift := by\n    intro y\n    funext i\n    change xor (xor (y i) (c i)) (c i) = y i\n    cases y i <;> cases c i <;> rfl\n  let e : (Fin n → Bool) ≃ (Fin n → Bool) :=\n    { toFun := shift, invFun := shift, left_inv := hinv, right_inv := hinv }\n  apply Finset.card_equiv e\n  intro y\n  have hdist : hammingDist c y = hammingDist (fun _ => false) (e y) := by\n    letI : Zero Bool := ⟨false⟩\n    change hammingDist c y = hammingDist (0 : Fin n → Bool) (e y)\n    rw [hammingDist_zero_left]\n    unfold hammingDist hammingNorm\n    apply congrArg Finset.card\n    apply Finset.filter_congr\n    intro i _\n    change c i ≠ y i ↔ xor (y i) (c i) ≠ false\n    cases c i <;> cases y i <;> decide\n  simp only [ball, Finset.mem_filter, Finset.mem_univ, true_and, hdist]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "2a28406d608049c01bedbc4457867df2",
+    "name": "polar_arikan_2x2_involution_gf2",
+    "domain": "polar_bch_coding_algebra",
+    "statement_nl": "在 ZMod 2 上取矩阵 G₂ = [[1,0],[1,1]]。则 G₂² = I。对任意二元列向量 u，连续左乘两次 G₂ 恢复 u，左乘一次的两个坐标分别为 u₀ 和 u₀+u₁。",
+    "method_hint": "枚举行列下标，把每个矩阵乘积项展开为两项之和，在 ZMod 2 中计算。利用矩阵乘法与 mulVec 的相容性得到往返恒等式，再分别展开两行的点积核对输出顺序。",
+    "keywords_en": [
+      "polar code",
+      "Arikan kernel",
+      "binary field",
+      "ZMod 2",
+      "involution",
+      "matrix multiplication",
+      "column vector",
+      "encoder roundtrip",
+      "XOR"
+    ],
+    "code": "open scoped Matrix\n\ntheorem polar_arikan_2x2_involution_gf2 :\n    let G2 : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![1, 0; 1, 1]\n    (G2 * G2 = 1) ∧\n      (∀ u : Fin 2 → ZMod 2, G2.mulVec (G2.mulVec u) = u) ∧\n      (∀ u : Fin 2 → ZMod 2, (G2.mulVec u) 0 = u 0 ∧ (G2.mulVec u) 1 = u 0 + u 1) := by\n  intro G2\n  have hG : G2 * G2 = 1 := by\n    apply Matrix.ext\n    intro i j\n    fin_cases i <;> fin_cases j <;>\n      simp [G2, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> decide\n  refine ⟨hG, ?_, ?_⟩\n  · intro u\n    rw [Matrix.mulVec_mulVec, hG, Matrix.one_mulVec]\n  · intro u\n    simp [G2, Matrix.mulVec, dotProduct, Fin.sum_univ_two]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "ae4eacb940f211418895e103501d21ac",
+    "name": "syndrome_coset_equivalence_linear_code",
+    "domain": "polar_bch_coding_algebra",
+    "statement_nl": "给定任意有限行列指标集上的二元矩阵 H 和列向量 y₁、y₂、c。综合征 Hy₁ 与 Hy₂ 相等当且仅当 H(y₁−y₂)=0。若 Hc=0，则 H(y₁+c)=Hy₁。",
+    "method_hint": "用 mulVec 对减法的分配律把差向量的综合征写成综合征之差，随后使用差为零的等价条件。再对和使用分配律并代入 Hc=0。",
+    "keywords_en": [
+      "linear code",
+      "parity-check matrix",
+      "syndrome",
+      "coset",
+      "kernel",
+      "binary vector",
+      "ZMod 2",
+      "translation invariance"
+    ],
+    "code": "theorem syndrome_coset_equivalence_linear_code\n    {r n : Type*} [Fintype r] [Fintype n] (H : Matrix r n (ZMod 2))\n    (y1 y2 c : n → ZMod 2) :\n    (H.mulVec y1 = H.mulVec y2 ↔ H.mulVec (y1 - y2) = 0) ∧\n      (H.mulVec c = 0 → H.mulVec (y1 + c) = H.mulVec y1) := by\n  constructor\n  · rw [Matrix.mulVec_sub, sub_eq_zero]\n  · intro hc\n    rw [Matrix.mulVec_add, hc, add_zero]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "9692bff6c897d3d15fd626350aa310d6",
+    "name": "adagrad_sqrt_telescoping_sum_bound",
+    "domain": "sgd_momentum_adam_bounds",
+    "statement_nl": "设 ε>0，实数列 a 在 0≤k<n 上非负，S(m)=ε+∑_{j<m}a(j)。则 ∑_{k<n}a(k)/√S(k+1) ≤ 2(√S(n)−√ε)，包括 n=0。",
+    "method_hint": "对 n 归纳。利用 S(k+1)=S(k)+a(k) 与前缀的正性，乘去单步分母 √S(k+1)。右减左恰为 (√S(k+1)−√S(k))²，逐项累加即得望远镜界。",
+    "keywords_en": [
+      "AdaGrad",
+      "Duchi-Hazan-Singer",
+      "adaptive learning rate",
+      "square root",
+      "telescoping sum",
+      "prefix sum",
+      "nonnegative increments",
+      "post-update denominator",
+      "positive offset",
+      "induction"
+    ],
+    "code": "theorem adagrad_sqrt_telescoping_sum_bound\n    (n : ℕ) (a : ℕ → ℝ) (ε : ℝ) (hε : 0 < ε) (ha : ∀ k < n, 0 ≤ a k) :\n    let S (m : ℕ) : ℝ := ε + ∑ j ∈ Finset.range m, a j\n    (∑ k ∈ Finset.range n, a k / Real.sqrt (S (k + 1))) ≤\n      2 * (Real.sqrt (S n) - Real.sqrt ε) := by\n  intro S\n  induction n with\n  | zero => simp [S]\n  | succ n ih =>\n    have hprev : ∀ k < n, 0 ≤ a k :=\n      fun k hk => ha k (Nat.lt_succ_of_lt hk)\n    have hpos : 0 < S n :=\n      add_pos_of_pos_of_nonneg hε\n        (Finset.sum_nonneg fun k hk => hprev k (Finset.mem_range.mp hk))\n    have hrec : S (n + 1) = S n + a n := by\n      simp only [S, Finset.sum_range_succ, add_assoc]\n    have hnext : 0 < S (n + 1) := by\n      rw [hrec]\n      exact add_pos_of_pos_of_nonneg hpos (ha n (Nat.lt_succ_self n))\n    have hstep : a n / Real.sqrt (S (n + 1)) ≤\n        2 * (Real.sqrt (S (n + 1)) - Real.sqrt (S n)) := by\n      apply (div_le_iff₀ (Real.sqrt_pos.2 hnext)).2\n      nlinarith only [hrec, Real.sq_sqrt hpos.le, Real.sq_sqrt hnext.le,\n        sq_nonneg (Real.sqrt (S (n + 1)) - Real.sqrt (S n))]\n    rw [Finset.sum_range_succ]\n    linarith only [ih hprev, hstep]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "44025e0205f8f6776cb0f3638fb59c10",
+    "name": "cosine_annealing_schedule_bounds_and_points",
+    "domain": "sgd_momentum_adam_bounds",
+    "statement_nl": "设 ηMin≤ηMax、T>0，lr(u)=ηMin+(ηMax−ηMin)(1+cos(πu/T))/2。对所有实数 t，ηMin≤lr(t)≤ηMax，且 lr(0)=ηMax、lr(T)=ηMin、lr(T/2)=(ηMin+ηMax)/2。",
+    "method_hint": "将 −1≤cos(πt/T)≤1 乘以非负的学习率跨度。利用 T≠0 化简相位，再代入 cos(0)、cos(π) 与 cos(π/2) 的精确值。",
+    "keywords_en": [
+      "cosine annealing",
+      "learning rate schedule",
+      "half period",
+      "phase",
+      "cosine range",
+      "endpoint values",
+      "midpoint",
+      "positive horizon",
+      "constant schedule",
+      "real time"
+    ],
+    "code": "theorem cosine_annealing_schedule_bounds_and_points\n    (ηMin ηMax T t : ℝ) (hη : ηMin ≤ ηMax) (hT : 0 < T) :\n    let lr (u : ℝ) : ℝ := ηMin + (ηMax - ηMin) * (1 + Real.cos (Real.pi * u / T)) / 2\n    (ηMin ≤ lr t ∧ lr t ≤ ηMax) ∧ (lr 0 = ηMax) ∧ (lr T = ηMin) ∧\n      (lr (T / 2) = (ηMin + ηMax) / 2) := by\n  intro lr\n  have hgap := sub_nonneg.mpr hη\n  have hfull : Real.pi * T / T = Real.pi := by field_simp [hT.ne']\n  have hhalf : Real.pi * (T / 2) / T = Real.pi / 2 := by\n    rw [← mul_div_assoc, div_right_comm, hfull]\n  unfold lr\n  refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_⟩\n  · linarith only [mul_le_mul_of_nonneg_left (Real.neg_one_le_cos (Real.pi * t / T)) hgap]\n  · linarith only [mul_le_mul_of_nonneg_left (Real.cos_le_one (Real.pi * t / T)) hgap]\n  · rw [mul_zero, zero_div, Real.cos_zero]\n    ring\n  · rw [hfull, Real.cos_pi]\n    ring\n  · rw [hhalf, Real.cos_pi_div_two]\n    ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c02d0351844f3e2688ca797d57725795",
+    "name": "huber_loss_symmetry_and_envelope_bounds",
+    "domain": "sgd_momentum_adam_bounds",
+    "statement_nl": "给定 δ>0，|r|≤δ 时 H(r)=r²/2，否则 H(r)=δ(|r|−δ/2)。对任意实残差 r，H(r) 非负，H(−r)=H(r)，且 H(r)≤r²/2、H(r)≤δ|r|。",
+    "method_hint": "先用绝对值与平方的偶性证明对称性。内段用 |r|²≤δ|r|；外段的二次上界与线性上界分别比 H(r) 大 (|r|−δ)²/2 和 δ²/2。",
+    "keywords_en": [
+      "Huber loss",
+      "robust regression",
+      "residual",
+      "positive threshold",
+      "even function",
+      "nonnegativity",
+      "quadratic envelope",
+      "linear envelope",
+      "piecewise loss",
+      "completing the square"
+    ],
+    "code": "theorem huber_loss_symmetry_and_envelope_bounds\n    (δ r : ℝ) (hδ : 0 < δ) :\n    let huber (x : ℝ) : ℝ := if |x| ≤ δ then x ^ 2 / 2 else δ * (|x| - δ / 2)\n    (0 ≤ huber r) ∧ (huber (-r) = huber r) ∧ (huber r ≤ r ^ 2 / 2) ∧\n      (huber r ≤ δ * |r|) := by\n  intro huber\n  have hsym : huber (-r) = huber r := by\n    simp only [huber, abs_neg, show (-r) ^ 2 = r ^ 2 by ring]\n  refine ⟨?_, hsym, ?_, ?_⟩\n  · unfold huber\n    split\n    · exact div_nonneg (sq_nonneg r) (by norm_num)\n    · exact mul_nonneg hδ.le (by linarith)\n  · unfold huber\n    split\n    · exact le_rfl\n    · nlinarith only [sq_abs r, sq_nonneg (|r| - δ)]\n  · unfold huber\n    split\n    · rename_i h\n      nlinarith only [sq_abs r, sq_nonneg r, mul_le_mul_of_nonneg_right h (abs_nonneg r)]\n    · nlinarith only [sq_nonneg δ]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d4ee1007068f51e2c45ac5bafff82c1e",
+    "name": "polyak_ruppert_convex_average_bound",
+    "domain": "sgd_momentum_adam_bounds",
+    "statement_nl": "在任意实向量空间 E 上，设 f:E→ℝ 在全空间上凸，T 为正整数，x 为任意迭代序列。令 x̄=(1/T)•∑_{t<T}x(t)，则 f(x̄)≤(∑_{t<T}f(x(t)))/T。",
+    "method_hint": "将 T 转为正实数，证明 T 个均匀权重 1/T 非负且总和为 1。对点列 x 应用 ConvexOn.map_sum_le，再把常数标量提出两侧的有限和。",
+    "keywords_en": [
+      "Polyak-Ruppert averaging",
+      "Jensen inequality",
+      "convex objective",
+      "iterate averaging",
+      "uniform weights",
+      "convex combination",
+      "finite sum",
+      "real vector space",
+      "scalar multiplication",
+      "positive horizon"
+    ],
+    "code": "theorem polyak_ruppert_convex_average_bound\n    {E : Type*} [AddCommGroup E] [Module ℝ E]\n    (f : E → ℝ) (hf : ConvexOn ℝ Set.univ f) (T : ℕ) (hT : 0 < T) (x : ℕ → E) :\n    let xBar : E := ((1 : ℝ) / (T : ℝ)) • (∑ t ∈ Finset.range T, x t)\n    f xBar ≤ (∑ t ∈ Finset.range T, f (x t)) / (T : ℝ) := by\n  intro xBar\n  have hpos : 0 < (T : ℝ) := by exact_mod_cast hT\n  have hmass : (∑ _t ∈ Finset.range T, (1 : ℝ) / (T : ℝ)) = 1 := by\n    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, one_div, mul_inv_cancel₀ hpos.ne']\n  have hj := hf.map_sum_le (t := Finset.range T) (w := fun _ => (1 : ℝ) / (T : ℝ))\n    (p := x) (fun _ _ => div_nonneg zero_le_one hpos.le) hmass (fun _ _ => Set.mem_univ _)\n  rw [← Finset.smul_sum, ← Finset.smul_sum, smul_eq_mul] at hj\n  calc\n    f xBar ≤ ((1 : ℝ) / (T : ℝ)) * (∑ t ∈ Finset.range T, f (x t)) := hj\n    _ = (∑ t ∈ Finset.range T, f (x t)) / (T : ℝ) := by ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d40dad3ea9e6d5e14f054e37f4bc82d7",
+    "name": "accumulated_mac_rounding_error_linear_bound",
+    "domain": "systolic_dataflow_pe",
+    "statement_nl": "设 K 为自然数，p、e、acc 为实序列，acc(0)=0，且对所有自然数 k 有 acc(k+1)=acc(k)+p(k)+e(k)。若 ε≥0 且每个 k<K 满足 |e(k)|≤ε，则 acc(K)=∑_{k<K} p(k)+∑_{k<K} e(k)，并且 |acc(K)−∑_{k<K} p(k)|≤Kε。",
+    "method_hint": "先对任意前缀长度归纳，用 Finset.sum_range_succ 和 abel 分开乘积和与误差和。代入 K 消去乘积和，以有限和三角不等式和逐项上界控制误差，再计算 K 项常数和。",
+    "keywords_en": [
+      "multiply-accumulate",
+      "MAC",
+      "rounding error",
+      "absolute error",
+      "additive perturbation",
+      "accumulator",
+      "worst-case bound",
+      "finite sum",
+      "triangle inequality"
+    ],
+    "code": "theorem accumulated_mac_rounding_error_linear_bound\n    (K : ℕ) (p e : ℕ → ℝ) (ε : ℝ) (hε : 0 ≤ ε) (he : ∀ k < K, |e k| ≤ ε)\n    (acc : ℕ → ℝ) (h0 : acc 0 = 0)\n    (hstep : ∀ k : ℕ, acc (k + 1) = acc k + p k + e k) :\n    (acc K = (∑ k ∈ Finset.range K, p k) + (∑ k ∈ Finset.range K, e k)) ∧\n      (|acc K - ∑ k ∈ Finset.range K, p k| ≤ (K : ℝ) * ε) := by\n  have splitAcc (n : ℕ) : acc n =\n      (∑ k ∈ Finset.range n, p k) + (∑ k ∈ Finset.range n, e k) := by\n    induction n with\n    | zero => simp [h0]\n    | succ n ih =>\n      rw [hstep, ih, Finset.sum_range_succ, Finset.sum_range_succ]\n      abel\n  refine ⟨splitAcc K, ?_⟩\n  rw [splitAcc K, add_sub_cancel_left]\n  calc\n    _ ≤ ∑ k ∈ Finset.range K, |e k| := Finset.abs_sum_le_sum_abs _ _\n    _ ≤ ∑ _k ∈ Finset.range K, |ε| := by\n      exact Finset.sum_le_sum fun k hk => (he k (Finset.mem_range.mp hk)).trans (le_abs_self ε)\n    _ = (K : ℝ) * ε := by rw [abs_of_nonneg hε, Finset.sum_const, Finset.card_range, nsmul_eq_mul]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "eccfbcff263b34244af4051fedd79390",
+    "name": "blocked_matrix_mul_partition_equivalence",
+    "domain": "systolic_dataflow_pe",
+    "statement_nl": "在任意半环上，A、B 各由四个可为矩形的块经 Matrix.fromBlocks 拼接。若 A 的两段列指标与 B 的两段行指标分别相同且有限，则 AB 等于由四个输出块拼成的矩阵，每个输出块 Cᵢⱼ=Aᵢ₁B₁ⱼ+Aᵢ₂B₂ⱼ。外侧行列指标无需有限。",
+    "method_hint": "按左上、右上、左下、右下的顺序依次给出 A 和 B 的八个块，应用 Matrix.fromBlocks_multiply。分拆的是公共求和指标 k₁ ⊕ k₂，两个部分不能漏项。",
+    "keywords_en": [
+      "blocked GEMM",
+      "matrix partition",
+      "Matrix.fromBlocks",
+      "rectangular blocks",
+      "semiring",
+      "finite inner dimension",
+      "partial sums",
+      "systolic dataflow"
+    ],
+    "code": "theorem blocked_matrix_mul_partition_equivalence\n    {m1 m2 k1 k2 n1 n2 R : Type*} [Fintype k1] [Fintype k2] [Semiring R]\n    (A11 : Matrix m1 k1 R) (A12 : Matrix m1 k2 R)\n    (A21 : Matrix m2 k1 R) (A22 : Matrix m2 k2 R)\n    (B11 : Matrix k1 n1 R) (B12 : Matrix k1 n2 R)\n    (B21 : Matrix k2 n1 R) (B22 : Matrix k2 n2 R) :\n    Matrix.fromBlocks A11 A12 A21 A22 * Matrix.fromBlocks B11 B12 B21 B22 =\n      Matrix.fromBlocks (A11 * B11 + A12 * B21) (A11 * B12 + A12 * B22)\n        (A21 * B11 + A22 * B21) (A21 * B12 + A22 * B22) := by\n  exact Matrix.fromBlocks_multiply A11 A12 A21 A22 B11 B12 B21 B22",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "13dae42e5fe84f5acf6a26bc5269fc15",
+    "name": "strassen_2x2_block_matrix_identity",
+    "domain": "systolic_dataflow_pe",
+    "statement_nl": "设八个块均为同一有限指标上的方阵，元素属于任意环，乘法无需交换。令 M₁=(A₁₁+A₂₂)(B₁₁+B₂₂)，M₂=(A₂₁+A₂₂)B₁₁，M₃=A₁₁(B₁₂−B₂₂)，M₄=A₂₂(B₂₁−B₁₁)，M₅=(A₁₁+A₁₂)B₂₂，M₆=(A₂₁−A₁₁)(B₁₁+B₁₂)，M₇=(A₁₂−A₂₂)(B₂₁+B₂₂)。两块矩阵相乘所得四块按行依次为 M₁+M₄−M₅+M₇、M₃+M₅、M₂+M₄、M₁−M₂+M₃+M₆。",
+    "method_hint": "先用 Matrix.fromBlocks_multiply 展开左端，再用 congr 1 比较四块。展开七个局部乘积，对加减分别应用矩阵左右分配律。将每个有序乘积视为一个加法项，用 abel 消去相反项。",
+    "keywords_en": [
+      "Strassen",
+      "seven products",
+      "block matrix",
+      "noncommutative ring",
+      "Matrix.fromBlocks",
+      "distributivity",
+      "ordered factors",
+      "abel"
+    ],
+    "code": "theorem strassen_2x2_block_matrix_identity\n    {n R : Type*} [Fintype n] [Ring R]\n    (A11 A12 A21 A22 B11 B12 B21 B22 : Matrix n n R) :\n    let M1 := (A11 + A22) * (B11 + B22)\n    let M2 := (A21 + A22) * B11\n    let M3 := A11 * (B12 - B22)\n    let M4 := A22 * (B21 - B11)\n    let M5 := (A11 + A12) * B22\n    let M6 := (A21 - A11) * (B11 + B12)\n    let M7 := (A12 - A22) * (B21 + B22)\n    Matrix.fromBlocks A11 A12 A21 A22 * Matrix.fromBlocks B11 B12 B21 B22 =\n      Matrix.fromBlocks (M1 + M4 - M5 + M7) (M3 + M5) (M2 + M4) (M1 - M2 + M3 + M6) := by\n  intro M1 M2 M3 M4 M5 M6 M7\n  rw [Matrix.fromBlocks_multiply]\n  simp only [M1, M2, M3, M4, M5, M6, M7, Matrix.add_mul, Matrix.mul_add,\n    Matrix.sub_mul, Matrix.mul_sub]\n  congr 1 <;> abel",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "fbebfdf6eee3b5ae931bd91d5f2d6623",
+    "name": "systolic_2d_array_latency_and_utilization",
+    "domain": "systolic_dataflow_pe",
+    "statement_nl": "对正整数 M、N、K，设单次计算周期数 T=M+N+K−2，利用率 util=K/T，按实数运算。则 T>0 且 0<util≤1。对任意 0<η<1，达到 util≥η 的充要条件是 K≥η(M+N−2)/(1−η)。",
+    "method_hint": "把三个下界转入实数，推出 0<K≤T。用正分母除法比较得到利用率范围。再以 1−η>0 和 T>0 分别消去阈值两侧的分母，用 T 的表达式整理不等式。",
+    "keywords_en": [
+      "systolic array",
+      "processing element",
+      "PE utilization",
+      "cycle accounting",
+      "fill and drain",
+      "wavefront",
+      "latency",
+      "reduction depth",
+      "utilization threshold"
+    ],
+    "code": "theorem systolic_2d_array_latency_and_utilization\n    (M N K : ℕ) (hM : 1 ≤ M) (hN : 1 ≤ N) (hK : 1 ≤ K) :\n    let T : ℝ := (M : ℝ) + (N : ℝ) + (K : ℝ) - 2\n    let util : ℝ := (K : ℝ) / T\n    (0 < T) ∧ (0 < util ∧ util ≤ 1) ∧\n      (∀ (η : ℝ), 0 < η → η < 1 →\n        ((η / (1 - η)) * ((M : ℝ) + (N : ℝ) - 2) ≤ (K : ℝ) ↔ η ≤ util)) := by\n  intro T util\n  have hm : (1 : ℝ) ≤ M := by exact_mod_cast hM\n  have hn : (1 : ℝ) ≤ N := by exact_mod_cast hN\n  have hk : (1 : ℝ) ≤ K := by exact_mod_cast hK\n  have hpos : 0 < (K : ℝ) := lt_of_lt_of_le zero_lt_one hk\n  have hcap : (K : ℝ) ≤ T := by\n    unfold T\n    linarith only [hm, hn]\n  have ht : 0 < T := hpos.trans_le hcap\n  refine ⟨ht, ⟨div_pos hpos ht, (div_le_one ht).mpr hcap⟩, ?_⟩\n  intro η _ hη\n  unfold util\n  rw [div_mul_eq_mul_div, div_le_iff₀ (sub_pos.mpr hη), le_div_iff₀ ht]\n  have hcycles : (M : ℝ) + (N : ℝ) - 2 + (K : ℝ) = T := by\n    unfold T\n    ring\n  rw [mul_sub (K : ℝ), mul_one, le_sub_iff_add_le, mul_comm (K : ℝ) η,\n    ← mul_add, hcycles]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "697dcbc449e40dd2c25a74aba1716738",
+    "name": "circular_autocorrelation_toeplitz_hermitian_psd",
+    "domain": "toeplitz_levinson_autocorr",
+    "statement_nl": "设 N>0，x:ℤ/Nℤ→ℂ，Rᵢⱼ=∑ₖ x(k−i)·conj(x(k−j))，所有下标均按模 N 计算。则 Rᴴ=R，且对任意复向量 v，vᴴRv 等于实数 ∑ₖ|∑ᵢ conj(vᵢ)·x(k−i)|² 在复数域中的像，因而其实部非负。",
+    "method_hint": "令 Aᵢₖ=x(k−i)，逐项验证 R=AAᴴ。取 w=Aᴴv，将 vᴴRv 化为 wᴴw。利用共轭不改变模长，把能量写成 ∑ₖ|conj(wₖ)|²，再用 conj(wₖ)=∑ᵢ conj(vᵢ)·Aᵢₖ 得到指定滤波形式。",
+    "keywords_en": [
+      "circular autocorrelation",
+      "Toeplitz matrix",
+      "circulant matrix",
+      "Hermitian symmetry",
+      "positive semidefinite",
+      "Gram factorization",
+      "ZMod",
+      "complex conjugation",
+      "quadratic form",
+      "filtered energy"
+    ],
+    "code": "open scoped Matrix\n\ntheorem circular_autocorrelation_toeplitz_hermitian_psd\n    {N : ℕ} [NeZero N] (x : ZMod N → ℂ) :\n    let R : Matrix (ZMod N) (ZMod N) ℂ := Matrix.of (fun i j =>\n      ∑ k : ZMod N, x (k - i) * starRingEnd ℂ (x (k - j)))\n    (Rᴴ = R) ∧\n    (∀ v : ZMod N → ℂ, dotProduct (star v) (R.mulVec v) =\n      ((∑ k : ZMod N, ‖∑ i : ZMod N, starRingEnd ℂ (v i) * x (k - i)‖ ^ 2 : ℝ) : ℂ)) ∧\n    (∀ v : ZMod N → ℂ, 0 ≤ (dotProduct (star v) (R.mulVec v)).re) := by\n  intro R\n  let A : Matrix (ZMod N) (ZMod N) ℂ := Matrix.of (fun i k => x (k - i))\n  have hR : R = A * Aᴴ := by\n    apply Matrix.ext\n    intro i j\n    simp only [R, A, Matrix.of_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,\n      Complex.star_def]\n  have energy (w : ZMod N → ℂ) :\n      dotProduct (star w) w = ((∑ k : ZMod N, ‖(star w) k‖ ^ 2 : ℝ) : ℂ) := by\n    rw [dotProduct, Complex.ofReal_sum]\n    apply Finset.sum_congr rfl\n    intro k _\n    change star (w k) * w k = ((‖star (w k)‖ ^ 2 : ℝ) : ℂ)\n    rw [Complex.star_def, Complex.norm_conj, mul_comm, Complex.mul_conj,\n      Complex.normSq_eq_norm_sq]\n  have hquad (v : ZMod N → ℂ) : dotProduct (star v) (R.mulVec v) =\n      ((∑ k : ZMod N, ‖∑ i : ZMod N, starRingEnd ℂ (v i) * x (k - i)‖ ^ 2 : ℝ) : ℂ) := by\n    have h := energy (Aᴴ.mulVec v)\n    rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec,\n      Matrix.mulVec_mulVec, ← hR] at h\n    exact h\n  refine ⟨?_, hquad, ?_⟩\n  · rw [hR, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]\n  · intro v\n    rw [hquad v, Complex.ofReal_re]\n    exact Finset.sum_nonneg fun k _ => sq_nonneg _",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a7efb42f287ae49356cf26ffe4ca9730",
+    "name": "levinson_schur_prediction_error_monotone",
+    "domain": "toeplitz_levinson_autocorr",
+    "statement_nl": "设 E 为实序列，k 为复反射系数序列。若 E(0)≥0，且每个 m≥0 都有 |k(m)|≤1 和 E(m+1)=(1−|k(m)|²)E(m)，则 E(m)≥0，E(m+1)≤E(m)，并且 E(m)=(∏_{0≤j<m}(1−|k(j)|²))E(0)。",
+    "method_hint": "由模长界得每一步的乘子非负，归纳证明 E(m) 非负。将相邻误差之差写成 |k(m)|²E(m) 得到单调性。另从空积出发，逐次把第 m 项并入前缀乘积，无需除以预测误差。",
+    "keywords_en": [
+      "Levinson-Durbin recursion",
+      "Schur recursion",
+      "prediction error",
+      "reflection coefficient",
+      "unit disk",
+      "nonnegativity",
+      "monotone decay",
+      "finite product",
+      "induction",
+      "linear prediction"
+    ],
+    "code": "theorem levinson_schur_prediction_error_monotone\n    (E : ℕ → ℝ) (k : ℕ → ℂ) (hE0 : 0 ≤ E 0) (hk : ∀ m : ℕ, ‖k m‖ ≤ 1)\n    (hstep : ∀ m : ℕ, E (m + 1) = (1 - ‖k m‖ ^ 2) * E m) :\n    (∀ m : ℕ, 0 ≤ E m) ∧\n    (∀ m : ℕ, E (m + 1) ≤ E m) ∧\n    (∀ m : ℕ, E m = (∏ j ∈ Finset.range m, (1 - ‖k j‖ ^ 2)) * E 0) := by\n  have hfactor (m : ℕ) : 0 ≤ 1 - ‖k m‖ ^ 2 := by\n    apply sub_nonneg.mpr\n    simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg (k m)) (hk m) 2\n  have hpos (m : ℕ) : 0 ≤ E m := by\n    induction m with\n    | zero => exact hE0\n    | succ m ih =>\n      rw [hstep m]\n      exact mul_nonneg (hfactor m) ih\n  refine ⟨hpos, ?_, ?_⟩\n  · intro m\n    rw [hstep m, sub_mul, one_mul]\n    exact sub_le_self _ (mul_nonneg (sq_nonneg _) (hpos m))\n  · intro m\n    induction m with\n    | zero => simp\n    | succ m ih =>\n      rw [hstep m, ih, Finset.prod_range_succ]\n      ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "767193873633c928e0710e06af3dbca1",
+    "name": "wiener_orthogonality_principle_mse_optimality",
+    "domain": "toeplitz_levinson_autocorr",
+    "statement_nl": "给定有限行列的实矩阵 X、目标 d 和权重 w★、w。若对任意 v 都有 (d−Xw★)ᵀXv=0，记 err(u)=(d−Xu)ᵀ(d−Xu)，则 err(w)=err(w★)+‖X(w−w★)‖₂²，且 err(w★)≤err(w)。",
+    "method_hint": "令 r=d−Xw★、y=X(w−w★)。由线性性得 d−Xw=r−y。用 v=w−w★ 代入正交条件，配合实点积的对称性消去两个交叉项。剩余的 yᵀy 为平方和，故最优性对任意 w 成立。",
+    "keywords_en": [
+      "Wiener filter",
+      "orthogonality principle",
+      "least squares",
+      "residual energy",
+      "Pythagorean identity",
+      "column space",
+      "global optimality",
+      "dot product",
+      "excess squared error",
+      "rank deficiency"
+    ],
+    "code": "theorem wiener_orthogonality_principle_mse_optimality\n    {m n : Type*} [Fintype m] [Fintype n] (X : Matrix m n ℝ) (d : m → ℝ)\n    (wStar w : n → ℝ)\n    (horth : ∀ v : n → ℝ, dotProduct (d - X.mulVec wStar) (X.mulVec v) = 0) :\n    let err (u : n → ℝ) : ℝ := dotProduct (d - X.mulVec u) (d - X.mulVec u)\n    (err w = err wStar + dotProduct (X.mulVec (w - wStar)) (X.mulVec (w - wStar))) ∧\n    (err wStar ≤ err w) := by\n  intro err\n  let r := d - X.mulVec wStar\n  let y := X.mulVec (w - wStar)\n  have hr : d - X.mulVec w = r - y := by\n    dsimp only [r, y]\n    rw [Matrix.mulVec_sub]\n    abel\n  have hc : dotProduct r y = 0 := horth (w - wStar)\n  have hsplit : err w = err wStar + dotProduct y y := by\n    change dotProduct (d - X.mulVec w) (d - X.mulVec w) = dotProduct r r + dotProduct y y\n    rw [hr, sub_dotProduct, dotProduct_sub r r y, dotProduct_sub y r y, dotProduct_comm y r, hc]\n    ring\n  refine ⟨hsplit, ?_⟩\n  rw [hsplit]\n  apply le_add_of_nonneg_right\n  unfold dotProduct\n  exact Finset.sum_nonneg fun i _ => mul_self_nonneg (y i)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "2560c4f36b8cb56ac558c1b847decf93",
+    "name": "zero_padded_signal_energy_invariance",
+    "domain": "toeplitz_levinson_autocorr",
+    "statement_nl": "设 N、M 为自然数且 N≤M，x:ℕ→ℂ。令 xPad(k) 在 k<N 时等于 x(k)，其余位置为零。则 ∑_{0≤k<M}|xPad(k)|²=∑_{0≤k<N}|x(k)|²。",
+    "method_hint": "用 N≤M 证明前 N 个下标组成的集合包含于前 M 个下标。补入的每项都为零，故可缩短求和区间；再在原区间逐项将 xPad(k) 换回 x(k)。",
+    "keywords_en": [
+      "zero padding",
+      "signal energy",
+      "finite sum",
+      "complex samples",
+      "squared modulus",
+      "range inclusion",
+      "support",
+      "empty signal",
+      "energy invariance",
+      "discrete time"
+    ],
+    "code": "theorem zero_padded_signal_energy_invariance\n    (N M : ℕ) (hNM : N ≤ M) (x : ℕ → ℂ) :\n    let xPad (k : ℕ) : ℂ := if k < N then x k else 0\n    (∑ k ∈ Finset.range M, ‖xPad k‖ ^ 2) = ∑ k ∈ Finset.range N, ‖x k‖ ^ 2 := by\n  intro xPad\n  have hsub : Finset.range N ⊆ Finset.range M := by\n    intro k hk\n    exact Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_range.mp hk) hNM)\n  calc\n    _ = ∑ k ∈ Finset.range N, ‖xPad k‖ ^ 2 := by\n      symm\n      apply Finset.sum_subset hsub\n      intro k _ hk\n      have h : ¬ k < N := fun hlt => hk (Finset.mem_range.mpr hlt)\n      simp [xPad, h]\n    _ = _ := by\n      apply Finset.sum_congr rfl\n      intro k hk\n      simp only [xPad, if_pos (Finset.mem_range.mp hk)]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "acbcda3b76873d81eb8805160b7897d6",
+    "name": "fir_filter_bit_growth_guard_bits",
+    "domain": "fixed_point_overflow_dsp",
+    "statement_nl": "设 L、g 为自然数，h、x 为 Fin L 上的实数序列。若 M≥0，每个 |xᵢ|≤M，且 ∑ᵢ|hᵢ|≤2^g，则 |∑ᵢ hᵢxᵢ|≤2^g·M。",
+    "method_hint": "用 Finset.abs_sum_le_sum_abs 和 abs_mul 把输出幅值控制在 ∑ᵢ |hᵢ|·|xᵢ| 以内。逐项使用 |xᵢ|≤M，提出 M 后用其非负性和系数绝对值和的上界。",
+    "keywords_en": [
+      "FIR filter",
+      "accumulator range",
+      "guard bits",
+      "coefficient L1 norm",
+      "bounded input",
+      "finite sum"
+    ],
+    "code": "theorem fir_filter_bit_growth_guard_bits\n    (L g : ℕ) (h : Fin L → ℝ) (x : Fin L → ℝ) (M : ℝ)\n    (hM : 0 ≤ M) (hx : ∀ i : Fin L, |x i| ≤ M)\n    (hl1 : ∑ i : Fin L, |h i| ≤ (2 : ℝ) ^ g) :\n    |∑ i : Fin L, h i * x i| ≤ (2 : ℝ) ^ g * M := by\n  calc\n    _ ≤ ∑ i : Fin L, |h i * x i| := Finset.abs_sum_le_sum_abs _ _\n    _ ≤ ∑ i : Fin L, |h i| * M := by\n      apply Finset.sum_le_sum\n      intro i _\n      rw [abs_mul]\n      exact mul_le_mul_of_nonneg_left (hx i) (abs_nonneg _)\n    _ = (∑ i : Fin L, |h i|) * M := by rw [Finset.sum_mul]\n    _ ≤ (2 : ℝ) ^ g * M := mul_le_mul_of_nonneg_right hl1 hM",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "35e7659f16922959de1675483a134c4b",
+    "name": "fixed_point_shift_composition_scale",
+    "domain": "fixed_point_overflow_dsp",
+    "statement_nl": "对任意整数 x 及自然数 a、b，⌊⌊x/2^a⌋/2^b⌋=⌊x/2^(a+b)⌋。将 x 转为实数后，精确缩放也满足 (x/2^a)/2^b=x/2^(a+b)。",
+    "method_hint": "两式均用 pow_add 展开分母。整数式由 2^a 非负及 Int.ediv_ediv_of_nonneg 得出；实数式用 div_div 合并两次除法。",
+    "keywords_en": [
+      "arithmetic right shift",
+      "Euclidean division",
+      "floor composition",
+      "negative operands",
+      "exact real scaling"
+    ],
+    "code": "theorem fixed_point_shift_composition_scale\n    (x : ℤ) (a b : ℕ) :\n    ((x / (2 : ℤ) ^ a) / (2 : ℤ) ^ b = x / (2 : ℤ) ^ (a + b)) ∧\n    (((x : ℝ) / (2 : ℝ) ^ a) / (2 : ℝ) ^ b = (x : ℝ) / (2 : ℝ) ^ (a + b)) := by\n  constructor\n  · rw [pow_add]\n    exact Int.ediv_ediv_of_nonneg (by positivity)\n  · rw [pow_add, div_div]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "f431ec27cd6e08c4d317fb8018c44ce1",
+    "name": "signed_clamp_lipschitz_error_bound",
+    "domain": "fixed_point_overflow_dsp",
+    "statement_nl": "给定实数 B≥0 及 x、y，令 c(u)=max(−B,min(B,u))。则 |c(x)|≤B；若 |x|≤B 则 c(x)=x；|c(x)−c(y)|≤|x−y|；且 |c(x)−x|=max(0,|x|−B)。",
+    "method_hint": "用 abs_le 处理值域和区间内恒等性。分别对 min、max 分支证明单向差值上界，再交换两点得到绝对值界。误差在区间内为零，越界时按 x 的正负化为到相应端点的距离。",
+    "keywords_en": [
+      "symmetric clamp",
+      "signed saturation",
+      "nonexpansive map",
+      "1-Lipschitz",
+      "exact clipping error"
+    ],
+    "code": "theorem signed_clamp_lipschitz_error_bound\n    (B x y : ℝ) (hB : 0 ≤ B) :\n    let clamp (u : ℝ) : ℝ := max (-B) (min B u)\n    (|clamp x| ≤ B) ∧ (|x| ≤ B → clamp x = x) ∧\n    (|clamp x - clamp y| ≤ |x - y|) ∧\n    (|clamp x - x| = max 0 (|x| - B)) := by\n  intro clamp\n  have hBB : -B ≤ B := by linarith\n  have hfix (hx : |x| ≤ B) : clamp x = x := by\n    obtain ⟨hl, hu⟩ := abs_le.mp hx\n    unfold clamp\n    rw [min_eq_right hu, max_eq_right hl]\n  have hstep (u v : ℝ) : clamp u - clamp v ≤ |u - v| := by\n    have hn := abs_nonneg (u - v)\n    have hmin : min B u - min B v ≤ |u - v| := by\n      simp only [min_def]\n      split_ifs <;> linarith [le_abs_self (u - v)]\n    simp only [clamp, max_def]\n    split_ifs <;> linarith\n  refine ⟨?_, hfix, ?_, ?_⟩\n  · unfold clamp\n    exact abs_le.mpr ⟨le_max_left _ _, max_le hBB (min_le_left _ _)⟩\n  · refine abs_le.mpr ⟨?_, hstep x y⟩\n    have hrev := hstep y x\n    rw [abs_sub_comm y x] at hrev\n    linarith\n  · rcases le_or_gt |x| B with hx | hx\n    · rw [hfix hx, sub_self, abs_zero, max_eq_left (sub_nonpos.mpr hx)]\n    rw [max_eq_right (sub_nonneg.mpr hx.le)]\n    unfold clamp\n    rcases le_total x 0 with hn | hp\n    · rw [abs_of_nonpos hn] at hx ⊢\n      have hl : x ≤ -B := by linarith\n      rw [min_eq_right (hl.trans hBB), max_eq_left hl, abs_of_nonneg (sub_nonneg.mpr hl)]\n      ring\n    · rw [abs_of_nonneg hp] at hx ⊢\n      have hu : B ≤ x := by linarith\n      rw [min_eq_left hu, max_eq_right hBB, abs_of_nonpos (sub_nonpos.mpr hu)]\n      ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c650027de557607e938e2f678ead77d0",
+    "name": "signed_q_format_overflow_range_check",
+    "domain": "fixed_point_overflow_dsp",
+    "statement_nl": "设 w≥1 为位宽，整数 x、y 均在 [−2^(w−1), 2^(w−1)) 内。精确和 x+y 落在 [−2^w, 2^w) 内；若 x<0≤y 或 y<0≤x，则和仍在原位宽的区间内。",
+    "method_hint": "由 w−1+1=w 和 pow_succ 得到 2^w=2^(w−1)·2。分别相加上下界；异号时用 omega 按符号分支，利用和介于两加数之间。",
+    "keywords_en": [
+      "signed Q format",
+      "two's complement",
+      "addition overflow",
+      "one-bit headroom",
+      "opposite signs"
+    ],
+    "code": "theorem signed_q_format_overflow_range_check\n    (w : ℕ) (hw : 1 ≤ w) (x y : ℤ)\n    (hx : -(2 : ℤ) ^ (w - 1) ≤ x ∧ x < (2 : ℤ) ^ (w - 1))\n    (hy : -(2 : ℤ) ^ (w - 1) ≤ y ∧ y < (2 : ℤ) ^ (w - 1)) :\n    (-(2 : ℤ) ^ w ≤ x + y ∧ x + y < (2 : ℤ) ^ w) ∧\n    ((x < 0 ∧ 0 ≤ y) ∨ (0 ≤ x ∧ y < 0) →\n      -(2 : ℤ) ^ (w - 1) ≤ x + y ∧ x + y < (2 : ℤ) ^ (w - 1)) := by\n  constructor\n  · have hpow : (2 : ℤ) ^ w = (2 : ℤ) ^ (w - 1) * 2 := by\n      rw [← pow_succ, Nat.sub_add_cancel hw]\n    rw [hpow]\n    exact ⟨by linarith [hx.1, hy.1], by linarith [hx.2, hy.2]⟩\n  · intro hsign\n    omega",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "d1fdb7fd18bf8e6bfd4f2bb1fc03ef8b",
+    "name": "coupled_2x2_fisher_schur_crlb_penalty",
+    "domain": "isac_cramer_rao_fisher",
+    "statement_nl": "设距离与多普勒的 Fisher 矩阵 F=[[a,b],[b,d]]，其中 a,d>0 且 b²<ad。记 Δ=ad−b²，则 Δ>0，第一参数的耦合下界 d/Δ 不低于未耦合下界 1/a，差额恰为 b²/(aΔ)，两者相等当且仅当 b=0。",
+    "method_hint": "展开行列式和伴随矩阵，得到 (F⁻¹)₀₀=d/Δ。Schur 补 a−b²/d=Δ/d 为正且不超过 a，取倒数得到比较。通分后用 ad−Δ=b² 算出差额，再由分母非零判定取等条件。",
+    "keywords_en": [
+      "ISAC",
+      "range-Doppler coupling",
+      "Fisher information matrix",
+      "Schur complement",
+      "2x2 inverse",
+      "nuisance parameter",
+      "CRLB inflation"
+    ],
+    "code": "open scoped Matrix\n\ntheorem coupled_2x2_fisher_schur_crlb_penalty\n    (a d b : ℝ) (ha : 0 < a) (hd : 0 < d) (hdet : b ^ 2 < a * d) :\n    let F : Matrix (Fin 2) (Fin 2) ℝ := !![a, b; b, d]\n    let detF : ℝ := a * d - b ^ 2\n    let crlb1_coupled : ℝ := d / detF\n    let crlb1_uncoupled : ℝ := 1 / a\n    (0 < detF) ∧ (crlb1_uncoupled ≤ crlb1_coupled) ∧\n      (crlb1_coupled - crlb1_uncoupled = b ^ 2 / (a * detF)) ∧\n      (crlb1_coupled = crlb1_uncoupled ↔ b = 0) := by\n  intro F detF crlb1_coupled crlb1_uncoupled\n  have hpos : 0 < detF := sub_pos.mpr hdet\n  have hmatrix : F.det = detF := by\n    rw [Matrix.det_fin_two]\n    change a * d - b * b = a * d - b ^ 2\n    rw [sq]\n  have hentry : (F⁻¹) 0 0 = crlb1_coupled := by\n    rw [Matrix.inv_def, Ring.inverse_eq_inv, hmatrix, Matrix.smul_apply,\n      smul_eq_mul, Matrix.adjugate_fin_two]\n    change detF⁻¹ * d = d / detF\n    rw [div_eq_mul_inv, mul_comm]\n  have hschur : a - b ^ 2 / d = detF / d := by\n    unfold detF\n    field_simp <;> ring\n  have heffective : (F⁻¹) 0 0 = 1 / (a - b ^ 2 / d) := by\n    rw [hentry, hschur]\n    change d / detF = 1 / (detF / d)\n    rw [one_div, inv_div]\n  have hgap : crlb1_coupled - crlb1_uncoupled = b ^ 2 / (a * detF) := by\n    calc\n      d / detF - 1 / a = (a * d - detF) / (a * detF) := by\n        field_simp [ha.ne', hpos.ne'] <;> ring\n      _ = b ^ 2 / (a * detF) := by rw [show a * d - detF = b ^ 2 from sub_sub_cancel _ _]\n  refine ⟨hpos, ?_, hgap, ?_⟩\n  · rw [← hentry, heffective]\n    have hspos : 0 < a - b ^ 2 / d := by\n      rw [hschur]\n      exact div_pos hpos hd\n    exact one_div_le_one_div_of_le hspos (sub_le_self a (div_nonneg (sq_nonneg b) hd.le))\n  · rw [← sub_eq_zero, hgap, div_eq_iff (mul_pos ha hpos).ne', zero_mul]\n    simp [sq]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0050a0cadc53a5e479a0c976b7639683",
+    "name": "fisher_info_additive_crlb_monotone",
+    "domain": "isac_cramer_rao_fisher",
+    "statement_nl": "在独立观测的标量 Fisher 信息可加模型中，设非空有限集 s 上每项 Jᵢ 都为正，i₀∈s。则总信息 Jtot=∑ᵢ∈s Jᵢ>0，融合下界 1/Jtot≤1/Jᵢ₀；对任意追加信息 Jextra≥0，1/(Jtot+Jextra)≤1/Jtot。",
+    "method_hint": "用 Finset.sum_pos 得到总信息为正，用 Finset.single_le_sum 比较指定项与总和。两次对正数取倒数，分别比较单项与总和、总和与追加后的总和。",
+    "keywords_en": [
+      "ISAC",
+      "Fisher information",
+      "additive information",
+      "Cramer-Rao lower bound",
+      "CRLB",
+      "independent observations",
+      "reciprocal monotonicity"
+    ],
+    "code": "theorem fisher_info_additive_crlb_monotone\n    {ι : Type*} (s : Finset ι) (hs : s.Nonempty)\n    (J : ι → ℝ) (hJ : ∀ i ∈ s, 0 < J i) (i0 : ι) (hi0 : i0 ∈ s) :\n    let Jtot : ℝ := ∑ i ∈ s, J i\n    (0 < Jtot) ∧ (1 / Jtot ≤ 1 / J i0) ∧\n      (∀ (Jextra : ℝ), 0 ≤ Jextra → 1 / (Jtot + Jextra) ≤ 1 / Jtot) := by\n  intro Jtot\n  have hpos : 0 < Jtot := Finset.sum_pos hJ hs\n  have hle : J i0 ≤ Jtot :=\n    Finset.single_le_sum (f := J) (fun i hi => (hJ i hi).le) hi0\n  refine ⟨hpos, one_div_le_one_div_of_le (hJ i0 hi0) hle, ?_⟩\n  intro Jextra hextra\n  exact one_div_le_one_div_of_le hpos (le_add_of_nonneg_right hextra)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c48791f01967ff553943cf407288e37f",
+    "name": "isac_snr_fusion_harmonic_variance_bound",
+    "domain": "isac_cramer_rao_fisher",
+    "statement_nl": "若两个传感器的方差 v₁,v₂ 均为正，令逆方差融合值 vFused=1/(1/v₁+1/v₂)。则 vFused=v₁v₂/(v₁+v₂)>0，且 vFused<v₁、vFused<v₂。",
+    "method_hint": "先将精度之和通分再取倒数。利用 v₁+v₂>0 消去两个严格不等式的分母，分别归结为 v₁²>0 与 v₂²>0。",
+    "keywords_en": [
+      "ISAC",
+      "sensor fusion",
+      "SNR",
+      "inverse variance weighting",
+      "precision addition",
+      "harmonic variance",
+      "strict improvement"
+    ],
+    "code": "theorem isac_snr_fusion_harmonic_variance_bound\n    (v1 v2 : ℝ) (h1 : 0 < v1) (h2 : 0 < v2) :\n    let vFused : ℝ := 1 / (1 / v1 + 1 / v2)\n    (vFused = v1 * v2 / (v1 + v2)) ∧ (0 < vFused) ∧\n      (vFused < v1) ∧ (vFused < v2) := by\n  intro vFused\n  have hprec : 1 / v1 + 1 / v2 = (v1 + v2) / (v1 * v2) := by\n    field_simp <;> ring\n  have hf : vFused = v1 * v2 / (v1 + v2) := by\n    unfold vFused\n    rw [hprec, one_div, inv_div]\n  have hs := add_pos h1 h2\n  refine ⟨hf, ?_⟩\n  rw [hf]\n  refine ⟨div_pos (mul_pos h1 h2) hs, (div_lt_iff₀ hs).mpr ?_, (div_lt_iff₀ hs).mpr ?_⟩\n  · nlinarith [mul_pos h1 h1]\n  · nlinarith [mul_pos h2 h2]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "b6ada6f519706c64e75b63ba20f5dfcd",
+    "name": "ula_doa_aperture_cubic_fisher_scaling",
+    "domain": "isac_cramer_rao_fisher",
+    "statement_nl": "对 N≥2 个等间距阵元，以阵元间距为单位取坐标 k=0,…,N−1、阵心 m=(N−1)/2。到达角 Fisher 信息中的中心化孔径平方和精确等于 ∑ₖ(k−m)²=N(N²−1)/12。",
+    "method_hint": "固定最终阵心 m，对前 n 个阵元归纳。保留偏心项 n(m−(n−1)/2)²，先验算 n=2，再用 Finset.sum_range_succ 加入坐标 n。令 n=N 后偏心项消失。",
+    "keywords_en": [
+      "ULA",
+      "uniform linear array",
+      "DOA",
+      "centered aperture",
+      "second moment",
+      "Fisher information",
+      "cubic scaling"
+    ],
+    "code": "theorem ula_doa_aperture_cubic_fisher_scaling (N : ℕ) (hN : 2 ≤ N) :\n    let m : ℝ := ((N : ℝ) - 1) / 2\n    ∑ k ∈ Finset.range N, ((k : ℝ) - m) ^ 2 =\n      (N : ℝ) * ((N : ℝ) ^ 2 - 1) / 12 := by\n  intro m\n  have moment (n : ℕ) (hn : 2 ≤ n) :\n      ∑ k ∈ Finset.range n, ((k : ℝ) - m) ^ 2 =\n        (n : ℝ) * ((n : ℝ) ^ 2 - 1) / 12 +\n          (n : ℝ) * (m - ((n : ℝ) - 1) / 2) ^ 2 := by\n    induction n, hn using Nat.le_induction with\n    | base =>\n      rw [Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]\n      norm_num <;> ring\n    | succ n _ ih =>\n      rw [Finset.sum_range_succ, ih]\n      push_cast\n      ring\n  simpa [m] using moment N hN",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "a03953d46d3a6e3b15948f1f115c6a4f",
+    "name": "mesh2d_manhattan_metric_and_diameter",
+    "domain": "noc_mesh_routing_deadlock",
+    "statement_nl": "在 W,H≥1 的二维矩形网格 Fin W × Fin H 上，令 d(p,q)=|pₓ−qₓ|+|pᵧ−qᵧ|，各坐标先转为整数再作差。对任意 a,b,c，d(a,b)=d(b,a)，d(a,c)≤d(a,b)+d(b,c)，且 d(a,b)≤(W−1)+(H−1)。从 (0,0) 到 (W−1,H−1) 恰取上界。",
+    "method_hint": "逐轴利用取负不改变绝对值及绝对值的三角不等式。由 Fin 的上下界控制两个跨度，再代入对角点核对等号。",
+    "keywords_en": [
+      "network on chip",
+      "2D mesh",
+      "Manhattan distance",
+      "triangle inequality",
+      "mesh diameter",
+      "opposite corners"
+    ],
+    "code": "theorem mesh2d_manhattan_metric_and_diameter\n    (W H : ℕ) (hW : 1 ≤ W) (hH : 1 ≤ H) (a b c : Fin W × Fin H) :\n    let dist (p q : Fin W × Fin H) : ℕ :=\n      Int.natAbs ((p.1.1 : ℤ) - (q.1.1 : ℤ)) + Int.natAbs ((p.2.1 : ℤ) - (q.2.1 : ℤ))\n    (dist a b = dist b a) ∧\n    (dist a c ≤ dist a b + dist b c) ∧\n    (dist a b ≤ (W - 1) + (H - 1)) ∧\n    (dist (⟨0, hW⟩, ⟨0, hH⟩) (⟨W - 1, by omega⟩, ⟨H - 1, by omega⟩) =\n      (W - 1) + (H - 1)) := by\n  intro dist\n  have symmAxis (x y : ℤ) : Int.natAbs (x - y) = Int.natAbs (y - x) := by\n    rw [← Int.neg_sub x y, Int.natAbs_neg]\n  have triAxis (x y z : ℤ) :\n      Int.natAbs (x - z) ≤ Int.natAbs (x - y) + Int.natAbs (y - z) := by\n    simpa only [sub_add_sub_cancel] using Int.natAbs_add_le (x - y) (y - z)\n  have span (n : ℕ) (i j : Fin n) : Int.natAbs ((i.val : ℤ) - (j.val : ℤ)) ≤ n - 1 := by\n    omega\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · unfold dist\n    rw [symmAxis a.1.val b.1.val, symmAxis a.2.val b.2.val]\n  · unfold dist\n    rw [Nat.add_add_add_comm]\n    exact Nat.add_le_add (triAxis a.1.val b.1.val c.1.val) (triAxis a.2.val b.2.val c.2.val)\n  · exact Nat.add_le_add (span W a.1 b.1) (span H a.2 b.2)\n  · simp [dist]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "9291db5a5e81f2c9bd8f4517cd3b304a",
+    "name": "noc_bisection_bandwidth_throughput_ceiling",
+    "domain": "noc_mesh_routing_deadlock",
+    "statement_nl": "设 N>0，二分割总带宽 Bc≥0，每节点注入速率 R≥0。在一半注入流量跨越割面且跨割负载满足 (N/2)R≤Bc 时，R≤2Bc/N。",
+    "method_hint": "零注入时右端非负。其余情形用 N>0 消去分母，将跨割约束两边乘 2 并整理乘积。",
+    "keywords_en": [
+      "NoC",
+      "bisection bandwidth",
+      "uniform traffic",
+      "injection rate",
+      "cut capacity",
+      "throughput ceiling"
+    ],
+    "code": "theorem noc_bisection_bandwidth_throughput_ceiling\n    (N Bc R : ℝ) (hN : 0 < N) (hBc : 0 ≤ Bc) (hR : 0 ≤ R)\n    (hcross : (N / 2) * R ≤ Bc) :\n    R ≤ 2 * Bc / N := by\n  rcases eq_or_lt_of_le hR with hz | _\n  · rw [← hz]\n    exact div_nonneg (mul_nonneg (by norm_num) hBc) hN.le\n  apply (le_div_iff₀ hN).mpr\n  linarith only [hcross]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "810654918972b641ba93b28f993695bf",
+    "name": "wormhole_flit_pipeline_latency_formula",
+    "domain": "noc_mesh_routing_deadlock",
+    "statement_nl": "设跳数 H≥1，包长 L≥1 个微片，路由时间 tr 和单微片传输时间 tw 均为自然数。令 T_wh=H(tr+tw)+(L−1)tw，T_sf=H(tr+L·tw)。则 T_wh≤T_sf，差值 T_sf−T_wh=(H−1)(L−1)tw。若 H,L≥2 且 tw≥1，则 T_wh<T_sf。",
+    "method_hint": "用正性将 H、L 各写成前驱加一，先证明 T_sf=T_wh+(H−1)(L−1)tw，避免自然数截断减法。由增量非负得弱不等式，三个因子均正时得到严格不等式。",
+    "keywords_en": [
+      "wormhole routing",
+      "store-and-forward",
+      "flit pipeline",
+      "tail latency",
+      "serialization time",
+      "hop count"
+    ],
+    "code": "theorem wormhole_flit_pipeline_latency_formula\n    (H L tr tw : ℕ) (hH : 1 ≤ H) (hL : 1 ≤ L) :\n    let T_wh : ℕ := H * (tr + tw) + (L - 1) * tw\n    let T_sf : ℕ := H * (tr + L * tw)\n    (T_wh ≤ T_sf) ∧\n    (T_sf - T_wh = (H - 1) * (L - 1) * tw) ∧\n    (2 ≤ H → 2 ≤ L → 1 ≤ tw → T_wh < T_sf) := by\n  intro T_wh T_sf\n  have gap : T_sf = T_wh + (H - 1) * (L - 1) * tw := by\n    unfold T_sf T_wh\n    rw [← Nat.sub_add_cancel hH, ← Nat.sub_add_cancel hL]\n    simp only [Nat.add_sub_cancel]\n    ring\n  rw [gap, Nat.add_sub_cancel_left]\n  refine ⟨Nat.le_add_right _ _, rfl, ?_⟩\n  intro hH2 hL2 htw\n  have hpos : 0 < (H - 1) * (L - 1) * tw :=\n    Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) htw\n  exact Nat.lt_add_of_pos_right hpos",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "c9a660afa3e9500578d3e1c30c6b67b5",
+    "name": "xy_dimension_order_routing_minimal_hops",
+    "domain": "noc_mesh_routing_deadlock",
+    "statement_nl": "在整数网格上，起点 s=(x₁,y₁)，终点 t=(x₂,y₂)，XY 转折点 m=(x₂,y₁)。曼哈顿距离满足 d(s,m)+d(m,t)=d(s,t)，且对任意中间点 p，d(s,t)≤d(s,p)+d(p,t)。",
+    "method_hint": "先消去两段各自不变的坐标。局部引理 route 同时核对逐跳性质：未到达时，优先沿 X 向目标移动一格，X 对齐后沿 Y 移动一格；步长为 1，剩余距离恰减 1。对任意中间点分轴应用三角不等式。",
+    "keywords_en": [
+      "XY routing",
+      "dimension-order routing",
+      "minimal hop count",
+      "Manhattan distance",
+      "unit step",
+      "waypoint"
+    ],
+    "code": "theorem xy_dimension_order_routing_minimal_hops (x1 y1 x2 y2 : ℤ) :\n    let mid : ℤ × ℤ := (x2, y1)\n    let d1 (p q : ℤ × ℤ) : ℕ := Int.natAbs (p.1 - q.1) + Int.natAbs (p.2 - q.2)\n    (d1 (x1, y1) mid + d1 mid (x2, y2) = d1 (x1, y1) (x2, y2)) ∧\n    (∀ p : ℤ × ℤ, d1 (x1, y1) (x2, y2) ≤ d1 (x1, y1) p + d1 p (x2, y2)) := by\n  intro mid d1\n  let advance (u v : ℤ) := if u < v then u + 1 else u - 1\n  let xyStep (x y : ℤ) : ℤ × ℤ :=\n    if x = x2 then (x, advance y y2) else (advance x x2, y)\n  have axisStep (u v : ℤ) (hne : u ≠ v) :\n      Int.natAbs (u - advance u v) = 1 ∧\n      Int.natAbs (advance u v - v) + 1 = Int.natAbs (u - v) := by\n    unfold advance\n    split <;> constructor <;> omega\n  have route (x y : ℤ) :\n      (d1 (x, y) (x2, y) + d1 (x2, y) (x2, y2) = d1 (x, y) (x2, y2)) ∧\n      ((x, y) ≠ (x2, y2) →\n        d1 (x, y) (xyStep x y) = 1 ∧\n        d1 (xyStep x y) (x2, y2) + 1 = d1 (x, y) (x2, y2)) := by\n    constructor\n    · simp [d1]\n    intro hne\n    by_cases hx : x = x2\n    · have hy : y ≠ y2 := fun he => hne (Prod.ext hx he)\n      simpa [xyStep, hx, d1] using axisStep y y2 hy\n    · obtain ⟨hunit, hdrop⟩ := axisStep x x2 hx\n      constructor\n      · simpa [xyStep, hx, d1] using hunit\n      · simp only [xyStep, if_neg hx, d1]\n        rw [Nat.add_right_comm, hdrop]\n  refine ⟨(route x1 y1).1, ?_⟩\n  intro p\n  have triAxis (x y z : ℤ) :\n      Int.natAbs (x - z) ≤ Int.natAbs (x - y) + Int.natAbs (y - z) := by\n    simpa only [sub_add_sub_cancel] using Int.natAbs_add_le (x - y) (y - z)\n  unfold d1\n  rw [Nat.add_add_add_comm]\n  exact Nat.add_le_add (triAxis x1 p.1 x2) (triAxis y1 p.2 y2)",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "459016d7a06cc3860f5b33b4521c67c8",
+    "name": "affine_ptq_clip_plus_round_error_bound",
+    "domain": "quantized_neural_activations",
+    "statement_nl": "给定 lo≤hi 和 Δ≥0，令 C(u)=max(lo,min(hi,u))。若实数重构值 q 满足 |C(x)−q|≤Δ/2，则 |x−q|≤|x−C(x)|+Δ/2。若 lo≤x≤hi，则 |x−q|≤Δ/2。",
+    "method_hint": "以 C(x) 为中间点应用三角不等式，再代入舍入误差界。区间内先证 lo≤min(hi,x)，再化简得到 C(x)=x。",
+    "keywords_en": [
+      "post-training quantization",
+      "affine quantization",
+      "clipping",
+      "rounding error",
+      "half step",
+      "saturation"
+    ],
+    "code": "theorem affine_ptq_clip_plus_round_error_bound\n    (x lo hi Δ q : ℝ) (hlo : lo ≤ hi) (hΔ : 0 ≤ Δ)\n    (hround : |max lo (min hi x) - q| ≤ Δ / 2) :\n    let clip (u : ℝ) : ℝ := max lo (min hi u)\n    |x - q| ≤ |x - clip x| + Δ / 2 ∧\n    (lo ≤ x → x ≤ hi → |x - q| ≤ Δ / 2) := by\n  intro clip\n  have hr : |clip x - q| ≤ Δ / 2 := hround\n  constructor\n  · exact (abs_sub_le x (clip x) q).trans (add_le_add le_rfl hr)\n  · intro hl hh\n    have hfix : clip x = x := by\n      dsimp only [clip]\n      rw [max_eq_right (le_min hlo hl), min_eq_right hh]\n    rw [hfix] at hr\n    exact hr",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "4cee0dbd26f42c2c76d0fcebcb9fb74d",
+    "name": "binary_sign_quantization_scale_optimality",
+    "domain": "quantized_neural_activations",
+    "statement_nl": "在非空有限指标集 s 上，令 n=|s|，当 xᵢ≥0 时 bᵢ=1，否则 bᵢ=−1。令 α*=∑ᵢ|xᵢ|/n，L(a)=∑ᵢ(xᵢ−abᵢ)²。对任意实数 α，L(α)=L(α*)+n(α−α*)²，因此 L(α*)≤L(α)。",
+    "method_hint": "按符号展开每一项，利用 bᵢ²=1 和 xᵢbᵢ=|xᵢ|。对二次式求和后代入 nα*=∑ᵢ|xᵢ|，配方得到精确损失差。非空性保证 n>0。",
+    "keywords_en": [
+      "XNOR-Net",
+      "binary sign quantization",
+      "optimal scale",
+      "mean absolute value",
+      "squared error",
+      "completion of squares"
+    ],
+    "code": "theorem binary_sign_quantization_scale_optimality\n    {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x : ι → ℝ) (α : ℝ) :\n    let b (i : ι) : ℝ := if 0 ≤ x i then 1 else -1\n    let αOpt : ℝ := (∑ i ∈ s, |x i|) / (s.card : ℝ)\n    let loss (a : ℝ) : ℝ := ∑ i ∈ s, (x i - a * b i) ^ 2\n    (loss α = loss αOpt + (s.card : ℝ) * (α - αOpt) ^ 2) ∧\n    (loss αOpt ≤ loss α) := by\n  intro b αOpt loss\n  have hn : 0 < (s.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hs)\n  have hsum : αOpt * (s.card : ℝ) = ∑ i ∈ s, |x i| := div_mul_cancel₀ _ hn.ne'\n  have expand_loss (a : ℝ) :\n      loss a = (∑ i ∈ s, (x i) ^ 2) - 2 * a * (∑ i ∈ s, |x i|) + (s.card : ℝ) * a ^ 2 := by\n    calc\n      loss a = ∑ i ∈ s, ((x i) ^ 2 - 2 * a * |x i| + a ^ 2) := by\n        apply Finset.sum_congr rfl\n        intro i _\n        by_cases hi : 0 ≤ x i\n        · simp only [b, if_pos hi, abs_of_nonneg hi] <;> ring\n        · simp only [b, if_neg hi, abs_of_neg (lt_of_not_ge hi)] <;> ring\n      _ = _ := by\n        rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,\n          Finset.sum_const, nsmul_eq_mul]\n  have hgap : loss α = loss αOpt + (s.card : ℝ) * (α - αOpt) ^ 2 := by\n    rw [expand_loss α, expand_loss αOpt, ← hsum]\n    ring\n  refine ⟨hgap, ?_⟩\n  rw [hgap]\n  exact le_add_of_nonneg_right (mul_nonneg hn.le (sq_nonneg _))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "cdf36d63a0f095af55a0d6f0f8b84d0d",
+    "name": "relu_lipschitz_nonneg_homogeneity",
+    "domain": "quantized_neural_activations",
+    "statement_nl": "令 R(u)=max(0,u)。对任意实数 x、y 和 α≥0，有 R(x)≥0、R(αx)=αR(x)、|R(x)−R(y)|≤|x−y|，且 R(x+y)≤R(x)+R(y)。",
+    "method_hint": "按 x 的符号展开最大值证明齐次性。由 R(v)≥v 和 R(v)≥0 得 R(u)≤|u−v|+R(v)，交换 u、v 得绝对值界。R(x)+R(y) 同时上界 0 和 x+y。",
+    "keywords_en": [
+      "ReLU",
+      "1-Lipschitz",
+      "nonnegative homogeneity",
+      "subadditivity",
+      "rectifier"
+    ],
+    "code": "theorem relu_lipschitz_nonneg_homogeneity\n    (x y α : ℝ) (hα : 0 ≤ α) :\n    let relu (u : ℝ) : ℝ := max 0 u\n    (0 ≤ relu x) ∧ (relu (α * x) = α * relu x) ∧\n    (|relu x - relu y| ≤ |x - y|) ∧ (relu (x + y) ≤ relu x + relu y) := by\n  intro relu\n  have hzero (u : ℝ) : 0 ≤ relu u := le_max_left _ _\n  have hid (u : ℝ) : u ≤ relu u := le_max_right _ _\n  refine ⟨hzero x, ?_, ?_, ?_⟩\n  · dsimp only [relu]\n    rcases le_total 0 x with hx | hx\n    · rw [max_eq_right hx, max_eq_right (mul_nonneg hα hx)]\n    · rw [max_eq_left hx, max_eq_left (mul_nonpos_of_nonneg_of_nonpos hα hx), mul_zero]\n  · have hstep (u v : ℝ) : relu u ≤ |u - v| + relu v := by\n      apply max_le (add_nonneg (abs_nonneg _) (hzero v))\n      linarith only [le_abs_self (u - v), hid v]\n    have hyx := hstep y x\n    rw [abs_sub_comm y x] at hyx\n    exact abs_le.mpr ⟨by linarith only [hyx], by linarith only [hstep x y]⟩\n  · exact max_le (add_nonneg (hzero x) (hzero y)) (add_le_add (hid x) (hid y))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "568b4e92b8da865e01bf35ee1f4fe464",
+    "name": "sigmoid_unit_interval_symmetry_deriv",
+    "domain": "quantized_neural_activations",
+    "statement_nl": "令 σ(u)=1/(1+exp(−u))。对每个实数 x，0<σ(x)<1，σ(−x)=1−σ(x)，σ 在 x 处的导数为 σ(x)(1−σ(x))，且该导数不超过 1/4。",
+    "method_hint": "指数严格为正，故分母大于 1。用 exp(x)exp(−x)=1 化简对称式，用链式法则与商法则构造 HasDerivAt，再由 (σ(x)−1/2)²≥0 得导数上界。",
+    "keywords_en": [
+      "sigmoid",
+      "logistic function",
+      "open unit interval",
+      "reflection symmetry",
+      "HasDerivAt",
+      "sharp derivative bound"
+    ],
+    "code": "theorem sigmoid_unit_interval_symmetry_deriv (x : ℝ) :\n    let σ (u : ℝ) : ℝ := 1 / (1 + Real.exp (-u))\n    (0 < σ x ∧ σ x < 1) ∧ (σ (-x) = 1 - σ x) ∧\n    HasDerivAt σ (σ x * (1 - σ x)) x ∧ (σ x * (1 - σ x) ≤ 1 / 4) := by\n  intro σ\n  have hd (u : ℝ) : 0 < 1 + Real.exp u := add_pos one_pos (Real.exp_pos u)\n  refine ⟨⟨div_pos one_pos (hd (-x)), ?_⟩, ?_, ?_, ?_⟩\n  · apply (div_lt_iff₀ (hd (-x))).mpr\n    linarith only [Real.exp_pos (-x)]\n  · have hprod : Real.exp x * Real.exp (-x) = 1 := by\n      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]\n    dsimp only [σ]\n    rw [neg_neg]\n    field_simp [(hd x).ne', (hd (-x)).ne'] <;> nlinarith only [hprod]\n  · have hid : HasDerivAt (fun u : ℝ => u) 1 x := hasDerivAt_id x\n    have he : HasDerivAt (fun u : ℝ => Real.exp (-u)) (Real.exp (-x) * (-1)) x :=\n      (Real.hasDerivAt_exp (-x)).comp x hid.neg\n    have hc : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 x := hasDerivAt_const (x := x) 1\n    have h := hc.div (hc.add he) (hd (-x)).ne'\n    change HasDerivAt σ _ x at h\n    convert h using 1\n    dsimp only [σ]\n    simp only [Pi.add_apply]\n    field_simp [(hd (-x)).ne'] <;> ring\n  · nlinarith only [sq_nonneg (σ x - 1 / 2)]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "376d6dc50be6cccef820b869a1e6d73a",
+    "name": "mad_le_std_deviation_cauchy_bound",
+    "domain": "robust_stats_huber_median",
+    "statement_nl": "对 n>0 个实观测，令 μ=∑ᵢxᵢ/n，MAD=∑ᵢ|xᵢ−μ|/n，V=∑ᵢ(xᵢ−μ)²/n。则 MAD≥0，MAD²≤V，且 MAD≤√V。",
+    "method_hint": "对绝对离差向量与全 1 向量应用有限和 Cauchy–Schwarz 不等式。用 |a|²=a² 化简两边，再利用 n>0 将平方和界归一化。由非负项求和及平方根的序关系得到其余两项。",
+    "keywords_en": [
+      "mean absolute deviation",
+      "arithmetic mean",
+      "population variance",
+      "standard deviation",
+      "empirical moments",
+      "absolute deviation",
+      "Cauchy-Schwarz",
+      "normalization",
+      "nonempty sample",
+      "root mean square"
+    ],
+    "code": "theorem mad_le_std_deviation_cauchy_bound\n    {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x : ι → ℝ) :\n    let μ : ℝ := (∑ i ∈ s, x i) / (s.card : ℝ)\n    let mad : ℝ := (∑ i ∈ s, |x i - μ|) / (s.card : ℝ)\n    let var : ℝ := (∑ i ∈ s, (x i - μ) ^ 2) / (s.card : ℝ)\n    (0 ≤ mad) ∧ (mad ^ 2 ≤ var) ∧ (mad ≤ Real.sqrt var) := by\n  intro μ mad var\n  have hn : 0 < (s.card : ℝ) := by exact_mod_cast Finset.card_pos.mpr hs\n  have hcs : (∑ i ∈ s, |x i - μ|) ^ 2 ≤\n      (∑ i ∈ s, (x i - μ) ^ 2) * (s.card : ℝ) := by\n    simpa [Finset.sum_const, nsmul_eq_mul, sq_abs] using\n      Finset.sum_mul_sq_le_sq_mul_sq s (fun i => |x i - μ|) (fun _ => (1 : ℝ))\n  have hsq : mad ^ 2 ≤ var := by\n    dsimp only [mad, var]\n    rw [div_pow, div_le_iff₀ (pow_pos hn 2), sq (s.card : ℝ), ← mul_assoc,\n      div_mul_cancel₀ _ hn.ne']\n    exact hcs\n  exact ⟨div_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg (x i - μ)) hn.le,\n    hsq, Real.le_sqrt_of_sq_le hsq⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "1e8c838abe03731ac7310d179db7920d",
+    "name": "pearson_empirical_correlation_unit_bound",
+    "domain": "robust_stats_huber_median",
+    "statement_nl": "对非空有限配对样本，以各自的算术平均数中心化。设 Sxx、Syy 为中心化平方和，Sxy 为中心化乘积和。若 Sxx>0 且 Syy>0，则经验 Pearson 相关系数 r=Sxy/√(Sxx·Syy) 满足 −1≤r≤1 且 r²≤1。",
+    "method_hint": "对两列中心化观测应用有限和 Cauchy–Schwarz 不等式，得 Sxy²≤Sxx·Syy。用乘积的严格正性化简根号的平方并约去分母，再由 |r|²=r² 取非负平方根。",
+    "keywords_en": [
+      "Pearson correlation",
+      "paired observations",
+      "empirical mean",
+      "centering",
+      "cross-deviation",
+      "positive scatter",
+      "Cauchy-Schwarz",
+      "unit interval bound",
+      "absolute correlation",
+      "squared correlation"
+    ],
+    "code": "theorem pearson_empirical_correlation_unit_bound\n    {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x y : ι → ℝ) :\n    let mx : ℝ := (∑ i ∈ s, x i) / (s.card : ℝ)\n    let my : ℝ := (∑ i ∈ s, y i) / (s.card : ℝ)\n    let sxx : ℝ := ∑ i ∈ s, (x i - mx) ^ 2\n    let syy : ℝ := ∑ i ∈ s, (y i - my) ^ 2\n    let sxy : ℝ := ∑ i ∈ s, (x i - mx) * (y i - my)\n    ∀ (hx : 0 < sxx) (hy : 0 < syy),\n      let r : ℝ := sxy / Real.sqrt (sxx * syy)\n      (-1 ≤ r ∧ r ≤ 1) ∧ r ^ 2 ≤ 1 := by\n  intro mx my sxx syy sxy hx hy r\n  have hcs : sxy ^ 2 ≤ sxx * syy :=\n    Finset.sum_mul_sq_le_sq_mul_sq s (fun i => x i - mx) (fun i => y i - my)\n  have hp : 0 < sxx * syy := mul_pos hx hy\n  have hr : r ^ 2 ≤ 1 := by\n    change (sxy / Real.sqrt (sxx * syy)) ^ 2 ≤ 1\n    rw [div_pow, Real.sq_sqrt hp.le, div_le_iff₀ hp, one_mul]\n    exact hcs\n  have habs : |r| ≤ Real.sqrt 1 := by\n    apply Real.le_sqrt_of_sq_le\n    rw [sq_abs]\n    exact hr\n  rw [Real.sqrt_one] at habs\n  exact ⟨abs_le.mp habs, hr⟩",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "514a35557ac295a6a73f059d5b3bf75c",
+    "name": "sample_median_l1_loss_optimality",
+    "domain": "robust_stats_huber_median",
+    "statement_nl": "在有限指标集 s 上取实样本 x。若不大于 m 和不小于 m 的观测数分别至少为样本量的一半，则对每个实数 c，∑ᵢ|xᵢ−m| ≤ ∑ᵢ|xᵢ−c|。偶数样本允许整个中位区间，空样本两侧均为零。",
+    "method_hint": "记 d=|m−c|。由三角不等式，每项损失增量加 d 后非负。当 m≤c 时，xᵢ≤m 的项加 d 后恰为 2d；当 c≤m 时改用 xᵢ≥m。对相应半数集合求和得到至少 |s|d，再消去平移项。",
+    "keywords_en": [
+      "sample median",
+      "L1 minimization",
+      "absolute loss",
+      "order statistics",
+      "half-sample counts",
+      "ties",
+      "median interval",
+      "reverse triangle inequality",
+      "finite sum",
+      "global optimality"
+    ],
+    "code": "theorem sample_median_l1_loss_optimality\n    {ι : Type*} [DecidableEq ι] (s : Finset ι) (x : ι → ℝ) (m c : ℝ)\n    (hle : 2 * (s.filter (fun i => x i ≤ m)).card ≥ s.card)\n    (hge : 2 * (s.filter (fun i => m ≤ x i)).card ≥ s.card) :\n    ∑ i ∈ s, |x i - m| ≤ ∑ i ∈ s, |x i - c| := by\n  have bound (p : ι → Prop) [DecidablePred p]\n      (half : s.card ≤ 2 * (s.filter p).card)\n      (gain : ∀ i, p i → |x i - c| - |x i - m| = |m - c|) :\n      ∑ i ∈ s, |x i - m| ≤ ∑ i ∈ s, |x i - c| := by\n    have count : (s.card : ℝ) ≤ 2 * ((s.filter p).card : ℝ) := by\n      exact_mod_cast half\n    have total : (s.card : ℝ) * |m - c| ≤\n        ∑ i ∈ s, (|x i - c| - |x i - m| + |m - c|) := by\n      calc\n        (s.card : ℝ) * |m - c| ≤ 2 * ((s.filter p).card : ℝ) * |m - c| :=\n          mul_le_mul_of_nonneg_right count (abs_nonneg _)\n        _ = ∑ i ∈ s.filter p, 2 * |m - c| := by\n          rw [Finset.sum_const, nsmul_eq_mul]\n          ring\n        _ ≤ _ := by\n          rw [Finset.sum_filter]\n          apply Finset.sum_le_sum\n          intro i _\n          by_cases hi : p i\n          · rw [if_pos hi, gain i hi]\n            exact (two_mul _).le\n          · have tri := abs_add_le (x i - c) (c - m)\n            rw [sub_add_sub_cancel, abs_sub_comm c m] at tri\n            rw [if_neg hi]\n            linarith only [tri]\n    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,\n      nsmul_eq_mul] at total\n    linarith only [total]\n  rcases le_total m c with h | h\n  · apply bound (fun i => x i ≤ m) hle\n    intro i hi\n    rw [abs_of_nonpos (sub_nonpos.mpr (hi.trans h)),\n      abs_of_nonpos (sub_nonpos.mpr hi), abs_of_nonpos (sub_nonpos.mpr h)]\n    ring\n  · apply bound (fun i => m ≤ x i) hge\n    intro i hi\n    rw [abs_of_nonneg (sub_nonneg.mpr (h.trans hi)),\n      abs_of_nonneg (sub_nonneg.mpr hi), abs_of_nonneg (sub_nonneg.mpr h)]\n    ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "62a65b6b1367a1527a23a555d9732c95",
+    "name": "weighted_least_squares_normal_eq_opt",
+    "domain": "robust_stats_huber_median",
+    "statement_nl": "对有限实矩阵 A、向量 b 与非负权重 w，令 J(u)=∑ᵢwᵢ(bᵢ−(Au)ᵢ)²。若每个方向 v 都满足 ∑ᵢwᵢ(bᵢ−(Ax★)ᵢ)(Av)ᵢ=0，则对任意 x，J(x)=J(x★)+∑ᵢwᵢ(A(x−x★))ᵢ²，且 J(x★)≤J(x)。",
+    "method_hint": "写出 b−Ax=(b−Ax★)−A(x−x★)。逐项展开平方，在方向 x−x★ 使用正规方程消去交叉项。剩余项由权重非负而非负，无需矩阵可逆。",
+    "keywords_en": [
+      "weighted least squares",
+      "normal equations",
+      "weighted orthogonality",
+      "linear regression",
+      "residual",
+      "quadratic expansion",
+      "nonnegative weights",
+      "rank deficiency",
+      "Pythagorean identity",
+      "global minimum"
+    ],
+    "code": "theorem weighted_least_squares_normal_eq_opt\n    {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)\n    (w : m → ℝ) (hw : ∀ i : m, 0 ≤ w i) (xStar x : n → ℝ)\n    (hnorm : ∀ v : n → ℝ, ∑ i : m, w i * ((b i - (A.mulVec xStar) i) * (A.mulVec v) i) = 0) :\n    let J (u : n → ℝ) : ℝ := ∑ i : m, w i * (b i - (A.mulVec u) i) ^ 2\n    (J x = J xStar + ∑ i : m, w i * ((A.mulVec (x - xStar)) i) ^ 2) ∧\n    (J xStar ≤ J x) := by\n  intro J\n  let r (i : m) := b i - (A.mulVec xStar) i\n  let d := A.mulVec (x - xStar)\n  have residual (i : m) : b i - (A.mulVec x) i = r i - d i := by\n    dsimp only [r, d]\n    rw [Matrix.mulVec_sub, Pi.sub_apply]\n    ring\n  have cross : ∑ i : m, w i * (r i * d i) = 0 := hnorm (x - xStar)\n  have splitJ : J x = J xStar + ∑ i : m, w i * (d i) ^ 2 := by\n    calc\n      J x = ∑ i : m, (w i * (r i) ^ 2 + w i * (d i) ^ 2 - 2 * (w i * (r i * d i))) := by\n        unfold J\n        apply Finset.sum_congr rfl\n        intro i _\n        rw [residual i]\n        ring\n      _ = _ := by\n        rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,\n          cross, mul_zero, sub_zero]\n  refine ⟨splitJ, ?_⟩\n  rw [splitJ]\n  exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ =>\n    mul_nonneg (hw i) (sq_nonneg (d i)))",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "0bfe2be794ce011956f1dee458a78392",
+    "name": "equal_rank_projector_sin_theta_symmetry",
+    "domain": "subspace_wedin_sin_theta",
+    "statement_nl": "设 P、Q 为同阶自伴幂等复矩阵，且 tr(P)=tr(Q)。则 ‖(I−P)Q‖_F²=‖P(I−Q)‖_F²，且 ‖P−Q‖_F²=2‖(I−P)Q‖_F²。",
+    "method_hint": "将元素模平方和嵌入复数域，写成 tr(XᴴX)。利用迹的循环性把 ‖AB‖_F² 化为 tr((AᴴA)(BBᴴ))。两项泄漏能量分别是 tr(Q)−tr(PQ) 和 tr(P)−tr(PQ)。展开差矩阵的 Gram 迹得到两者之和，再用等迹条件。",
+    "keywords_en": [
+      "Wedin sin theta",
+      "equal rank",
+      "orthogonal projector",
+      "Frobenius norm",
+      "principal angles",
+      "subspace leakage",
+      "trace cyclicity"
+    ],
+    "code": "open scoped Matrix\n\ntheorem equal_rank_projector_sin_theta_symmetry\n    {n : Type*} [Fintype n] [DecidableEq n] (P Q : Matrix n n ℂ)\n    (hPH : Pᴴ = P) (hPI : P * P = P) (hQH : Qᴴ = Q) (hQI : Q * Q = Q)\n    (hrank : Matrix.trace P = Matrix.trace Q) :\n    ((∑ i : n, ∑ j : n, ‖(((1 : Matrix n n ℂ) - P) * Q) i j‖ ^ 2) =\n      ∑ i : n, ∑ j : n, ‖(P * ((1 : Matrix n n ℂ) - Q)) i j‖ ^ 2) ∧\n    ((∑ i : n, ∑ j : n, ‖(P - Q) i j‖ ^ 2) =\n      2 * ∑ i : n, ∑ j : n, ‖(((1 : Matrix n n ℂ) - P) * Q) i j‖ ^ 2) := by\n  have gram (X : Matrix n n ℂ) :\n      ((∑ i : n, ∑ j : n, ‖X i j‖ ^ 2 : ℝ) : ℂ) = Matrix.trace (Xᴴ * X) := by\n    rw [Matrix.trace_mul_comm Xᴴ X]\n    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,\n      Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_sum]\n  have product (A B : Matrix n n ℂ) :\n      ((∑ i : n, ∑ j : n, ‖(A * B) i j‖ ^ 2 : ℝ) : ℂ) =\n        Matrix.trace ((Aᴴ * A) * (B * Bᴴ)) := by\n    rw [gram, Matrix.conjTranspose_mul, Matrix.mul_assoc Bᴴ Aᴴ, Matrix.trace_mul_comm Bᴴ]\n    simp only [Matrix.mul_assoc]\n  have comp (X : Matrix n n ℂ) (hX : X * X = X) : (1 - X) * (1 - X) = 1 - X := by\n    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hX, sub_self, sub_zero]\n  have hleft : ((∑ i : n, ∑ j : n, ‖((1 - P) * Q) i j‖ ^ 2 : ℝ) : ℂ) =\n      Matrix.trace Q - Matrix.trace (P * Q) := by\n    rw [product, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPH, hQH,\n      comp P hPI, hQI, Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub]\n  have hright : ((∑ i : n, ∑ j : n, ‖(P * (1 - Q)) i j‖ ^ 2 : ℝ) : ℂ) =\n      Matrix.trace P - Matrix.trace (P * Q) := by\n    rw [product, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPH, hQH,\n      hPI, comp Q hQI, Matrix.mul_sub, Matrix.mul_one, Matrix.trace_sub]\n  constructor\n  · apply Complex.ofReal_injective\n    rw [hleft, hright, hrank]\n  · apply Complex.ofReal_injective\n    rw [Complex.ofReal_mul, hleft, gram, Matrix.conjTranspose_sub, hPH, hQH]\n    simp only [Matrix.sub_mul, Matrix.mul_sub, hPI, hQI, Matrix.trace_sub]\n    rw [Matrix.trace_mul_comm Q P, hrank, show ((2 : ℝ) : ℂ) = 2 by norm_num]\n    ring",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "34ff8b1e4ae536fc3201ac2fa098801b",
+    "name": "orthogonal_complement_pythagorean_energy",
+    "domain": "subspace_wedin_sin_theta",
+    "statement_nl": "设 P 是有限维复空间上的自伴幂等矩阵。对任意向量 v，Pv+(I−P)v=v，且 ‖Pv‖₂²+‖(I−P)v‖₂²=‖v‖₂²。",
+    "method_hint": "重构使用 P+(I−P)=I。将 ‖Av‖₂² 写成 vᴴ(AᴴA)v，再利用 PᴴP+(I−P)ᴴ(I−P)=I 合并两项。全程不除以向量范数。",
+    "keywords_en": [
+      "orthogonal complement",
+      "Pythagorean identity",
+      "energy conservation",
+      "complex vector",
+      "Hermitian projector",
+      "quadratic form"
+    ],
+    "code": "open scoped Matrix\n\ntheorem orthogonal_complement_pythagorean_energy\n    {n : Type*} [Fintype n] [DecidableEq n] (P : Matrix n n ℂ)\n    (hPH : Pᴴ = P) (hPI : P * P = P) (v : n → ℂ) :\n    (P.mulVec v + ((1 : Matrix n n ℂ) - P).mulVec v = v) ∧\n    ((∑ i : n, ‖(P.mulVec v) i‖ ^ 2) +\n      (∑ i : n, ‖(((1 : Matrix n n ℂ) - P).mulVec v) i‖ ^ 2) = ∑ i : n, ‖v i‖ ^ 2) := by\n  have hsplit : P + (1 - P) = 1 := by rw [add_comm P, sub_add_cancel]\n  have hgram : Pᴴ * P + (1 - P)ᴴ * (1 - P) = 1 := by\n    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPH, hPI,\n      Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hPI,\n      sub_self, sub_zero, hsplit]\n  have energy (w : n → ℂ) :\n      ((∑ i : n, ‖w i‖ ^ 2 : ℝ) : ℂ) = dotProduct (star w) w := by\n    rw [Complex.ofReal_sum, dotProduct]\n    apply Finset.sum_congr rfl\n    intro i _\n    change ((‖w i‖ ^ 2 : ℝ) : ℂ) = star (w i) * w i\n    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]\n  have quad (A : Matrix n n ℂ) :\n      ((∑ i : n, ‖(A.mulVec v) i‖ ^ 2 : ℝ) : ℂ) =\n        dotProduct (star v) ((Aᴴ * A).mulVec v) := by\n    rw [energy, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]\n  constructor\n  · rw [← Matrix.add_mulVec, hsplit, Matrix.one_mulVec]\n  · apply Complex.ofReal_injective\n    rw [Complex.ofReal_add, quad P, quad (1 - P), energy v, ← dotProduct_add,\n      ← Matrix.add_mulVec, hgram, Matrix.one_mulVec]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "96137f403cdd683f47db70c4b4f5ab51",
+    "name": "rayleigh_quotient_unitary_similarity_inv",
+    "domain": "subspace_wedin_sin_theta",
+    "statement_nl": "设 A、U 为同阶复方阵，UᴴU=I，B=UᴴAU，y=Ux。则对任意 x 有 xᴴBx=yᴴAy 且 yᴴy=xᴴx。允许 x=0，A 无需自伴。",
+    "method_hint": "把 Bx 展开为 Uᴴ(A(Ux))，将左侧 Uᴴ 移到内积的第一项。对分母再将 (Ux)ᴴ(Ux) 写成 xᴴ(UᴴU)x，代入 UᴴU=I。",
+    "keywords_en": [
+      "Rayleigh quotient",
+      "Rayleigh-Ritz",
+      "unitary similarity",
+      "conjugate transpose",
+      "complex quadratic form",
+      "norm preservation"
+    ],
+    "code": "open scoped Matrix\n\ntheorem rayleigh_quotient_unitary_similarity_inv\n    {n : Type*} [Fintype n] [DecidableEq n] (A U : Matrix n n ℂ)\n    (hU : Uᴴ * U = 1) (x : n → ℂ) :\n    let B : Matrix n n ℂ := Uᴴ * A * U\n    let y : n → ℂ := U.mulVec x\n    (dotProduct (star x) (B.mulVec x) = dotProduct (star y) (A.mulVec y)) ∧\n    (dotProduct (star y) y = dotProduct (star x) x) := by\n  intro B y\n  constructor\n  · unfold B y\n    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,\n      Matrix.dotProduct_mulVec, Matrix.star_mulVec]\n  · unfold y\n    rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,\n      hU, Matrix.one_mulVec]",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
+  },
+  {
+    "id": "8d5a29fcdfef4c204a824cca1c1f0f7a",
+    "name": "subspace_leakage_trace_sandwich",
+    "domain": "subspace_wedin_sin_theta",
+    "statement_nl": "设 P、Q 为同阶复正交投影，秩可以不同。将实数 ‖PQ‖_F² 嵌入复数域后等于 tr(PQ)，且在实数域有 ‖PQ‖_F²≤‖Q‖_F²。",
+    "method_hint": "对 A=P 和 A=I−P 分别把 tr((AQ)ᴴAQ) 循环化为 tr((AᴴA)(QQᴴ))=tr(AQ)。两式相加得到 ‖Q‖_F²，再用补空间能量非负推出上界。",
+    "keywords_en": [
+      "subspace overlap",
+      "trace identity",
+      "Frobenius contraction",
+      "orthogonal projector",
+      "Gram matrix",
+      "complementary energy"
+    ],
+    "code": "open scoped Matrix\n\ntheorem subspace_leakage_trace_sandwich\n    {n : Type*} [Fintype n] [DecidableEq n] (P Q : Matrix n n ℂ)\n    (hPH : Pᴴ = P) (hPI : P * P = P) (hQH : Qᴴ = Q) (hQI : Q * Q = Q) :\n    ((∑ i : n, ∑ j : n, ‖(P * Q) i j‖ ^ 2 : ℝ) : ℂ) = Matrix.trace (P * Q) ∧\n    (∑ i : n, ∑ j : n, ‖(P * Q) i j‖ ^ 2) ≤ (∑ i : n, ∑ j : n, ‖Q i j‖ ^ 2) := by\n  have gram (X : Matrix n n ℂ) :\n      ((∑ i : n, ∑ j : n, ‖X i j‖ ^ 2 : ℝ) : ℂ) = Matrix.trace (Xᴴ * X) := by\n    rw [Matrix.trace_mul_comm Xᴴ X]\n    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,\n      Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_sum]\n  have overlap (A : Matrix n n ℂ) (hA : Aᴴ * A = A) :\n      ((∑ i : n, ∑ j : n, ‖(A * Q) i j‖ ^ 2 : ℝ) : ℂ) = Matrix.trace (A * Q) := by\n    rw [gram, Matrix.conjTranspose_mul, Matrix.mul_assoc Qᴴ Aᴴ, Matrix.trace_mul_comm Qᴴ,\n      ← Matrix.mul_assoc Aᴴ A Q, hA, Matrix.mul_assoc A Q Qᴴ, hQH, hQI]\n  have hp : Pᴴ * P = P := by rw [hPH, hPI]\n  have hc : (1 - P)ᴴ * (1 - P) = 1 - P := by\n    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPH, Matrix.sub_mul,\n      Matrix.one_mul, Matrix.mul_sub, Matrix.mul_one, hPI, sub_self, sub_zero]\n  refine ⟨overlap P hp, ?_⟩\n  have total : (∑ i : n, ∑ j : n, ‖(P * Q) i j‖ ^ 2) +\n      (∑ i : n, ∑ j : n, ‖((1 - P) * Q) i j‖ ^ 2) = ∑ i : n, ∑ j : n, ‖Q i j‖ ^ 2 := by\n    apply Complex.ofReal_injective\n    rw [Complex.ofReal_add, overlap P hp, overlap (1 - P) hc, gram Q, hQH, hQI,\n      Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub]\n    abel\n  have hn : 0 ≤ ∑ i : n, ∑ j : n, ‖((1 - P) * Q) i j‖ ^ 2 :=\n    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _\n  exact (le_add_of_nonneg_right hn).trans_eq total",
+    "standalone_certified": true,
+    "standalone_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "certified_lean_version": "v4.36.0"
   }
 ]

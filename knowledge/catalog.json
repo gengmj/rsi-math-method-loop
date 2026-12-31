@@ -1,4 +1,14 @@
 {
+  "semantic_drift": {
+    "benchmark": {
+      "file": "benchmarks/engineering_semantic_drift_probes.json",
+      "count": 80
+    },
+    "audit": {
+      "file": "audits/semantic_drift_audit_summary.json",
+      "count": 192
+    }
+  },
   "theorems": [
     {
       "kind": "theorem",
@@ -490,9 +500,14 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 81,
+      "count": 103,
       "file": "methods/library.json",
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
+    },
+    "certified_mathlib_lemmas": {
+      "count": 317,
+      "file": "methods/certified_mathlib_lemmas.json",
+      "summary": "独立认证的 Mathlib 引理、证明与公理依赖"
     },
     "formalisation_patterns": {
       "count": 16,

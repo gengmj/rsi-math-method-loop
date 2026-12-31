@@ -1,5 +1,6 @@
 """Public certified snippets and frontier method cards remain self-contained."""
 
+from collections import Counter
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
@@ -10,6 +11,7 @@ import unittest
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from method_loop.curate_audits import PRIVATE, strings
 from method_loop.lean_diag import official_guard_detailed
 
 
@@ -323,6 +325,138 @@ DOMAIN_CARDS = {
         "ece_binned_calibration_global_bias_bound",
         "binary_cross_entropy_proper_scoring_optimality",
     }),
+    "M-HW-09": ("adder_booth_arith", {
+        "full_adder_carry_save_conservation",
+        "booth_radix2_recoding_exact_sum",
+        "unsigned_saturating_add_monoid_bounds",
+        "power_of_two_bit_slice_reconstruction",
+    }),
+    "M-HW-10": ("systolic_dataflow_pe", {
+        "blocked_matrix_mul_partition_equivalence",
+        "strassen_2x2_block_matrix_identity",
+        "systolic_2d_array_latency_and_utilization",
+        "accumulated_mac_rounding_error_linear_bound",
+    }),
+    "M-HW-11": ("cache_coherence_arbiter", {
+        "round_robin_pointer_bijective_coverage",
+        "fifo_backpressure_occupancy_conservation",
+        "set_associative_cache_address_bijection",
+        "crc_gf2_polynomial_syndrome_linearity",
+    }),
+    "M-HW-12": ("hls_scheduling_retiming", {
+        "retiming_path_cycle_registers_conservation",
+        "hls_loop_pipeline_recurrence_ii_bound",
+        "hls_resource_and_recurrence_mii_bound",
+        "clock_gating_power_breakeven_criterion",
+    }),
+    "M-COMM-10": ("massive_mimo_favorable_prop", {
+        "massive_mimo_mrt_sir_coherence_bound",
+        "orthogonal_pilot_ls_channel_recovery",
+        "mimo_mmse_precoder_push_through_duality",
+        "shannon_hartley_infinite_bandwidth_ceiling",
+    }),
+    "M-COMM-11": ("constellation_modulation_evm", {
+        "psk_constellation_modulus_and_adjacent_chord",
+        "square_qam_product_energy_separability",
+        "evm_rms_snr_reciprocal_square_identity",
+        "nyquist_isi_free_pulse_exact_recovery",
+    }),
+    "M-COMM-12": ("polar_bch_coding_algebra", {
+        "polar_arikan_2x2_involution_gf2",
+        "syndrome_coset_equivalence_linear_code",
+        "hamming_ball_translation_invariance_binary",
+        "gilbert_varshamov_maximal_code_volume_bound",
+    }),
+    "M-COMM-13": ("link_budget_friis_thermal", {
+        "friis_cascade_noise_factor_dominance",
+        "friis_free_space_path_loss_scaling",
+        "thermal_noise_eb_n0_bandwidth_identity",
+        "ula_half_wavelength_anti_grating_lobe",
+    }),
+    "M-DSP-07": ("toeplitz_levinson_autocorr", {
+        "circular_autocorrelation_toeplitz_hermitian_psd",
+        "levinson_schur_prediction_error_monotone",
+        "wiener_orthogonality_principle_mse_optimality",
+        "zero_padded_signal_energy_invariance",
+    }),
+    "M-SUBSP-08": ("matrix_kronecker_hadamard", {
+        "kronecker_mixed_product_and_adjoint",
+        "kronecker_unitary_and_projector_closure",
+        "kronecker_trace_and_frobenius_multiplicative",
+        "hadamard_product_l1_frobenius_cauchy_bound",
+    }),
+    "M-HWCTRL-03": ("lyapunov_lqr_stability", {
+        "discrete_lyapunov_energy_telescoping_decay",
+        "discrete_lqr_scalar_bellman_riccati_opt",
+        "controllability_gramian_loewner_monotone_psd",
+        "exponential_lti_impulse_bibo_l1_bound",
+    }),
+    "M-DSP-08": ("compressed_sensing_rip", {
+        "rip_polarization_inner_product_preservation",
+        "l1_l2_linf_norm_hierarchy_finset",
+        "mutual_coherence_gram_rip_sandwich",
+        "k_sparse_l1_l2_cauchy_bound",
+    }),
+    "M-DATA-05": ("differential_privacy_mech", {
+        "dp_parallel_composition_max_budget",
+        "dp_group_privacy_k_step_scaling",
+        "laplace_mechanism_density_ratio_dp",
+        "randomized_response_unbiased_and_dp",
+    }),
+    "M-DATA-06": ("attention_softmax_transformer", {
+        "flash_attention_online_softmax_merge",
+        "layernorm_affine_invariance_and_moments",
+        "attention_weighted_value_norm_envelope",
+        "rope_rotary_2d_relative_position_identity",
+    }),
+    "M-OPT-05": ("sgd_momentum_adam_bounds", {
+        "adagrad_sqrt_telescoping_sum_bound",
+        "huber_loss_symmetry_and_envelope_bounds",
+        "cosine_annealing_schedule_bounds_and_points",
+        "polyak_ruppert_convex_average_bound",
+    }),
+    "M-HW-13": ("formal_queue_network_calc", {
+        "network_calculus_leaky_bucket_delay_backlog",
+        "edf_hyperperiod_utilization_schedulability",
+        "gps_weighted_fair_queueing_rate_guarantee",
+        "leaky_bucket_envelope_subadditivity_merge",
+    }),
+    "M-HW-14": ("fixed_point_overflow_dsp", {
+        "signed_q_format_overflow_range_check",
+        "fir_filter_bit_growth_guard_bits",
+        "fixed_point_shift_composition_scale",
+        "signed_clamp_lipschitz_error_bound",
+    }),
+    "M-ISAC-05": ("isac_cramer_rao_fisher", {
+        "fisher_info_additive_crlb_monotone",
+        "coupled_2x2_fisher_schur_crlb_penalty",
+        "ula_doa_aperture_cubic_fisher_scaling",
+        "isac_snr_fusion_harmonic_variance_bound",
+    }),
+    "M-SUBSP-09": ("subspace_wedin_sin_theta", {
+        "equal_rank_projector_sin_theta_symmetry",
+        "orthogonal_complement_pythagorean_energy",
+        "rayleigh_quotient_unitary_similarity_inv",
+        "subspace_leakage_trace_sandwich",
+    }),
+    "M-HW-15": ("noc_mesh_routing_deadlock", {
+        "mesh2d_manhattan_metric_and_diameter",
+        "xy_dimension_order_routing_minimal_hops",
+        "noc_bisection_bandwidth_throughput_ceiling",
+        "wormhole_flit_pipeline_latency_formula",
+    }),
+    "M-DATA-07": ("quantized_neural_activations", {
+        "relu_lipschitz_nonneg_homogeneity",
+        "sigmoid_unit_interval_symmetry_deriv",
+        "binary_sign_quantization_scale_optimality",
+        "affine_ptq_clip_plus_round_error_bound",
+    }),
+    "M-AUDIT-05": ("robust_stats_huber_median", {
+        "sample_median_l1_loss_optimality",
+        "pearson_empirical_correlation_unit_bound",
+        "weighted_least_squares_normal_eq_opt",
+        "mad_le_std_deviation_cauchy_bound",
+    }),
 }
 NAMES.update(name for _, names in DOMAIN_CARDS.values() for name in names)
 FRONTIER = {"M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02", "M-ALG-01", "M-ALG-02"}
@@ -338,10 +472,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
         schema = load("certified_mathlib_lemmas_schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(entries)
-        self.assertEqual((schema["minItems"], schema["maxItems"]), (229, 229))
-        self.assertEqual(len(entries), 229)
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (317, 317))
+        self.assertEqual(len(entries), 317)
         self.assertEqual({entry["name"] for entry in entries}, NAMES)
-        self.assertEqual(len({entry["id"] for entry in entries}), 229)
+        self.assertEqual(len({entry["id"] for entry in entries}), 317)
         for entry in entries:
             with self.subTest(name=entry["name"]):
                 self.assertEqual(set(entry), FIELDS)
@@ -384,8 +518,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         library = load("library.json")
         Draft202012Validator(load("schema.json")).validate(library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 81)
-        self.assertEqual(len({card["id"] for card in methods}), 81)
+        self.assertEqual(len(methods), 103)
+        self.assertEqual(len({card["id"] for card in methods}), 103)
         cards = {card["id"]: card for card in methods}
         self.assertTrue(FRONTIER | DOMAIN_CARDS.keys() <= cards.keys())
         self.assertEqual(cards["M-REL-01"]["lean_theorems"], [
@@ -410,7 +544,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         cards = {card["id"]: card for card in load("library.json")["methods"]}
         entries = {entry["name"]: entry for entry in load("certified_mathlib_lemmas.json")}
         generic = {"graph", "bound", "measure", "finite", "martingale", "concentration", "inequality"}
-        coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc", "channel_coding_bounds"}
+        coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc", "channel_coding_bounds",
+                  "polar_bch_coding_algebra"}
         for card_id, (domain, expected) in DOMAIN_CARDS.items():
             with self.subTest(card=card_id):
                 card = cards[card_id]
@@ -435,11 +570,76 @@ class CertifiedMathlibAssets(unittest.TestCase):
                     self.assertIn("Lean v4.36.0 独立", variant["summary"])
                     self.assertEqual(datetime.fromisoformat(variant["verified_at"]).tzinfo, timezone.utc)
 
+    def test_engineering_drift_probes_and_audit(self):
+        benchmark = load("../benchmarks/engineering_semantic_drift_probes.json")
+        audit = load("../audits/semantic_drift_audit_summary.json")
+        flaws = dict(quantifiers=6, bounds=5, hypotheses=8, conventions=3,
+                     definitions=14, satisfiable=2, junk_values=8, as_printed=2)
+        self.assertCountEqual(audit["checklist"], flaws.keys())
+        families = benchmark["families"]
+        self.assertEqual(len(families), 32)
+        self.assertEqual(len({f["id"] for f in families}), 32)
+        self.assertEqual(Counter(f["level"] for f in families), {"basic": 16, "hard": 16})
+        drifted = [v for f in families for v in f["drifted"]]
+        self.assertEqual(len({v["id"] for v in drifted}), 48)
+        levels = Counter(f["level"] for f in families for _ in f["drifted"])
+        self.assertEqual(levels, {"basic": 24, "hard": 24})
+        self.assertEqual(Counter(v["flaw"] for v in drifted), flaws)
+        self.assertEqual(benchmark["summary"], dict(
+            families=32, probes=80, faithful=32, drifted=48,
+            levels={"basic": 40, "hard": 40}, primary_flaws=flaws))
+        self.assertEqual(benchmark["compilation"]["compiled"], 80)
+        self.assertEqual(benchmark["compilation"]["exit_code"], 0)
+        for family in families:
+            self.assertEqual(set(family), {"id", "level", "paper", "label", "faithful", "drifted"})
+            self.assertTrue(family["paper"].strip() and family["label"].strip())
+            self.assertIn(len(family["drifted"]), (1, 2))
+            claims = {family["faithful"]}
+            for variant in family["drifted"]:
+                self.assertLessEqual(set(variant), {"id", "flaw", "also", "lean", "why"})
+                self.assertTrue(variant["id"].startswith(family["id"] + "."))
+                self.assertTrue(variant["why"].strip())
+                self.assertLessEqual(set(variant.get("also", [])), flaws.keys())
+                self.assertNotIn(variant["lean"], claims)
+                claims.add(variant["lean"])
+            for claim in claims:
+                self.assertTrue(claim.startswith("def claim_1 : Prop :="))
+
+        self.assertEqual((audit["audited"], audit["strict_ok"]), (192, 185))
+        equiv = audit["non_vacuous_equiv"]
+        self.assertEqual(equiv["checker"], "checkNonVacuousEquiv")
+        self.assertEqual((equiv["submitted"], equiv["kernel_verified"]), (185, 185))
+        items = audit["as_printed"]
+        self.assertEqual(len(items), audit["audited"] - audit["strict_ok"])
+        self.assertCountEqual([r["name"] for r in items], [
+            "pam_constellation_average_energy_identity", "iir_first_order_ar_bibo_stability_bound",
+            "rayleigh_quotient_hermitian_bounds", "discrete_cramer_rao_variance_lower_bound",
+            "fixed_priority_arbiter_onehot_grant_safety", "watchdog_timeout_bounded_recovery_fsm",
+            "soft_thresholding_proximal_l1_optimality",
+        ])
+        for item in items:
+            self.assertEqual(set(item), {"name", "checklist_gaps", "note"})
+            self.assertIn(item["name"], NAMES)
+            self.assertTrue(item["note"].strip())
+            self.assertIn("as_printed", item["checklist_gaps"])
+            self.assertLessEqual(set(item["checklist_gaps"]), flaws.keys())
+        for asset in (benchmark, audit):
+            self.assertEqual(asset["lean_version"], "v4.36.0")
+            content = "\n".join(strings(asset))
+            self.assertNotRegex(content, PRIVATE)
+            self.assertNotRegex(content, r"(?i)users[\\/]|admin(?:istrator)?\b|backups[\\/]|"
+                                r"论文\s*审计|研究\s*方向|auto[-_]research[-_]mimo|"
+                                r"https?://|@|(?:user|org|account|personal)[_-]?id\b|"
+                                r"source_(?:file|target)|counterexample|clue_pending")
+
     def test_public_assets_are_utf8_without_bom(self):
-        for name in ("certified_mathlib_lemmas.json", "certified_mathlib_lemmas_schema.json", "library.json"):
+        for name in ("certified_mathlib_lemmas.json", "certified_mathlib_lemmas_schema.json", "library.json",
+                     "../benchmarks/engineering_semantic_drift_probes.json",
+                     "../audits/semantic_drift_audit_summary.json"):
             with self.subTest(path=name):
                 raw = (ROOT / "methods" / name).read_bytes()
                 self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+                self.assertNotIn(b"\r", raw)
                 raw.decode("utf-8")
 
 

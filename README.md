@@ -27,12 +27,14 @@ flowchart TD
 | 入口 | 当前规模与用途 |
 |---|---|
 | [lean/](lean/) | 5 个公共模块，**37 theorem / 13 def**；锁定 v4.36.0，**零外部依赖**；本地 `import MethodLoop` |
-| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **229 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
-| [methods/](methods/) | **81** 张证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
+| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **317 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
+| [methods/](methods/) | **103** 张双语证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
 | [corpus/](corpus/) | **60 对** NL ↔ Lean：37 equivalent / 21 drifted / 2 inconclusive |
 | [knowledge/](knowledge/) | 自动目录、公共签名与语料摘要；由 `export-skill` 重建 |
 | [skills/](skills/) | 可挂载的 lean-audit-memory Skill，与目录确定性同步 |
 | [benchmarks/](benchmarks/) | 6 道微基准、6 道签字冒烟题、6 道多步硬回归题，均为已见题 |
+| [工程语义漂移基准](benchmarks/engineering_semantic_drift_probes.json) | **32 个题族、80 道探针**，含 32 道忠实题和 48 道漂移题，覆盖全部 8 项 CHECKLIST |
+| [非空洞等价审计](audits/semantic_drift_audit_summary.json) | 前六批 **192 条**工程定理，185 条严格通过并经 Lean 核验等价，7 条需细化文字 |
 | [experiments/](experiments/) | Round 1 六题 × G0/G1/G2 的 18 次实测与 6 条方法回写 |
 | [audits/](audits/) | 当前 166 篇公开审计记录、通过项索引、成本与优化对照；待核项匿名统计 |
 | [docs/](docs/README.md) | 规范、移植、SOP、消融协议与案例；106 篇报告保留历史截面 |
@@ -49,11 +51,13 @@ python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed
 python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
 ```
 
-v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 229 条认证引理。
+v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 317 条认证引理。
 
 第 3–5 批新增 24 张双语方法卡、96 条认证引理，覆盖阵列测向、近场雷达、信道编码、数值线性代数、硬件控制和统计审计等方向。每张新卡通过 `proven_variants` 关联 4 条引理。例如检索 `Fresnel near-field radar approximation`，可从 `M-ISAC-01` 查到抛物近似的误差方向、适用条件与四次余项上界。
 
 第 6 批（Wave 6）新增 16 张双语方法卡和 64 条认证引理，涵盖跨时钟域同步、张量加速、浮点误差、无线通信、图信号处理、优化与模型校准等方向。检索 `OFDM cyclic prefix overhead` 可定位 `M-COMM-07` 和 `ofdm_cp_spectral_efficiency_factor`：固定有效块长时，延长循环前缀不会提高有效载荷占比。
+
+第 7、8 批分别新增 64 和 24 条独立认证引理，关联 16 和 6 张双语卡。检索 `polar code Arikan kernel` 可从编码卡 `M-COMM-12` 找到 `polar_arikan_2x2_involution_gf2`。另 21 张卡属于 `track3_mathlib2_bridge`，覆盖脉动阵列、定点溢出、阵列估计、分块注意力与稳健统计等。
 
 ```sh
 # 显式替换认证引理池
@@ -77,6 +81,12 @@ bundle = build_context_bundle("Bellman contraction", reranker=reranker)
 ```
 
 回调接收 `(query, candidates)`，返回候选 `key` 的优先顺序，未列项保持原相对顺序。`--rerank-cmd` 通过标准输入接收 `{"query": ..., "candidates": [...]}`，标准输出须为 `{"order": ["source:id", ...]}`；不经 shell，超时 30 秒，失败、未知或重复候选显式报错。重排不能新增条目、绕过置信门控或突破预算；启用前确认查询与候选可交给该进程。
+
+### 用工程探针检查语义漂移
+
+工程基准的 basic 和 hard 各有 16 道忠实题、24 道漂移题。按题族切分，每次只给审核者 `paper`、`label` 和一个不带答案的 Lean 命题。先盲读复述，再逐项核对。评分时用 `flaw` 统计主标签，`also` 列出其他可接受项，`why` 用于复盘。80 个命题均经 Lean v4.36.0 编译；编译通过率不代表漂移检出率。
+
+前六批工程定理的审计先做盲读回译（`readback`），再核对八项 CHECKLIST。185 条严格 `ok` 的结构等价证明全部通过 Lean 内核与 Meta `checkNonVacuousEquiv` 检查。其余 7 条列在摘要的 `as_printed` 中，未送等价检查。例如固定优先级仲裁器的授权规则需要“当且仅当”，仅写“只有……才”不足以保证存在授权。
 
 ### 高频 CLI 速查
 
@@ -108,7 +118,7 @@ python -X utf8 -m unittest discover -s tests
 ├── knowledge/             # 自动目录与 Schema
 ├── skills/lean-audit-memory/
 ├── corpus/                # 60 对语料
-├── benchmarks/            # 已见微基准与签字回归
+├── benchmarks/            # 工程语义漂移探针、微基准与签字回归
 ├── experiments/round1_mvp/
 ├── audits/                # 公开审计与成本账本
 ├── method_loop/           # CLI 与门禁
@@ -156,7 +166,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。
 
-当前方法库的 `card-telemetry` 覆盖 **2/81** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
+当前方法库的 `card-telemetry` 覆盖 **2/103** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
 
 <!-- AUTO_METRICS_END -->
 
@@ -164,7 +174,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 - v4.1 概念簇与符号映射只是启发式，同簇不保证证明可迁移，下标可能被误作范数；命中后仍须核对前提和结论。
 - 有命中记录的两张卡的平均 Token 差字段均为 0，不能据此估计节省量。
-- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 229 条认证池，也不属于本仓 Core 验收声明。
+- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 317 条认证池，也不属于本仓 Core 验收声明。
 - 旧 `M-ALG-01/02` 的内容分别迁至 `M-REL-01 / M-LINALG-01`；当前两张 M-ALG 卡用于摊还与随机算法、通信复杂度，旧引用须按内容迁移。
 - 全部 60 对为已见种子或调试探针，对齐由作者标注，并非独立双人金标。按 family_id 整组切分，待定样例隔离，未经准入不进入训练；这些结果不支持未见泛化结论。
 - [106 篇审计报告](docs/AUDIT_CORPUS_REPORT.md)是历史快照，不能作为当前 166 篇统计分母；有限实例验算不替代一般证明。

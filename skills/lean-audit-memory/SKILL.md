@@ -84,6 +84,11 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 运行 `python -m method_loop corpus-check` 真实编译探针并检查来源锚点；
 `python -m method_loop corpus-stats` 只输出统计。详见 `docs/REPO_GUIDE.md`。
 
+## 工程语义漂移：先盲读，再对照
+
+`benchmarks/engineering_semantic_drift_probes.json`：80 道工程探针。每次只展示原文、标签和一个命题，独立复述后再核对八项 CHECKLIST。按题族切分，隐藏答案和解释。
+`audits/semantic_drift_audit_summary.json`：前六批 192 条定理的盲读与非空洞等价审计。只有严格通过的命题进入 Lean 等价检查；复用前先查 `as_printed` 中的文字差异。
+
 ## 提交前自检：先查高频语义偏移
 
 - **对象没有定义**（9 份）：显式编码核心对象及构造关系。先形式化定义，再在结论中引用它
@@ -113,7 +118,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 
 ## 证明方法与失效边界
 
-从 `methods/library.json` 的 81 张证明方法卡和 `methods/certified_mathlib_lemmas.json` 的 229 条独立认证 Mathlib 引理中按需检索。
+从 `methods/library.json` 的 103 张双语证明方法卡和 `methods/certified_mathlib_lemmas.json` 的 317 条独立认证 Mathlib 引理中按需检索。
 例如运行 `python -m method_loop.compact_context --query "Compact WY orthogonality defect" --json`，先核对卡片前提，再按 `proven_variants` 中的定理名查找可内联的证明。
 
 - **M-GRAPH-01 · 删边单调性 → 最小超限构造归约**：利用删除单元素不破坏合法性（Hereditary P），通过连续删除 d = xs.length - (k + 1) 个元素（xs.drop d），将任意尺寸 > k 的合法构造归约到尺寸恰好为 k + 1 的最小超限构造，从而只需排除长度 = k + 1 的情形。
@@ -359,6 +364,72 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-AUDIT-04 · 概率评分、F1 与分箱校准 / Proper scoring, F1 and binned calibration**：将 Brier 超额损失写成报告误差的平方，将交叉熵差写成伯努利 KL 散度。用加权三角不等式比较 ECE 与全局偏差，用精确率和召回率之差的平方比较两种均值。
   前提：对数评分的两个概率均在 (0,1) 内；F1 的精确率和召回率为正；分箱权重非负且和为 1，准确率和置信度在 [0,1] 内
   失效边界：对数不能直接代入概率端点；分箱偏差可正负抵消，全局无偏不代表逐箱校准；零分母需另定评分规则
+- **M-HW-09 · 进位保存与 Booth 重编码 / Carry-save addition and Booth recoding**：先将进位左移一位，再按权重求和。Booth 差分相消后只剩负权符号位与低位。 / Double the carry and telescope the signed digits.
+  前提：Booth 位宽至少为 1，最低位前补零 / Use a zero sentinel before the low bit
+  失效边界：截去最高进位只保留模意义下的结果 / Dropping the final carry loses exactness
+- **M-HW-10 · 脉动阵列与分块乘法 / Systolic arrays and blocked GEMM**：沿公共维度分块，保持 Strassen 乘积顺序。按波前计周期，逐拍累加 MAC 误差。 / Match inner blocks, count wavefront cycles and sum local errors.
+  前提：两侧分块配对，理想波前无停顿 / Align partitions and assume no stalls for latency
+  失效边界：矩阵乘法不可随意换序，停顿会延长延迟 / Swapping factors changes the product; stalls add cycles
+- **M-HW-11 · 轮询仲裁与缓存地址 / Round-robin arbitration and cache indexing**：用循环平移证明槽位双射，用成功传输计数跟踪 FIFO；地址按混合进制拆分。 / Prove slot coverage by translation and count accepted transfers.
+  前提：正槽数，队列先出后入，地址字段合法 / Use positive slot counts, pop before push and valid fields
+  失效边界：停顿会破坏授权时限；CRC 余式为零也可能有误 / Coverage gives no grant deadline; zero syndrome need not mean no error
+- **M-HW-12 · 高层综合调度与重定时 / HLS scheduling and retiming**：对边权增量求和，内部顶点贡献相消；取资源与递推约束的较大值。 / Telescope retiming offsets and combine resource and recurrence limits.
+  前提：闭合路径端点相同，迭代距离为正 / Close the cycle and require positive dependence distance
+  失效边界：开放路径保留端点差，必要下界不保证调度可行 / Open paths retain an offset; a lower limit need not be attainable
+- **M-COMM-10 · 大规模 MIMO 与有利传播 / Massive MIMO and favorable propagation**：以共轭内积控制 MRT 干扰，按导频行正交消去交叉项，保留投影噪声。 / Bound MRT interference by coherence and retain projected pilot noise.
+  前提：干扰为正才取信干比；导频满足行 Gram 条件 / Divide only by positive interference and check the row Gram matrix
+  失效边界：零干扰时除法不表示无穷大；宽带上界不等于极限证明 / Zero division is not infinity; a ceiling alone gives no limit
+- **M-COMM-11 · 星座几何与误差矢量幅度 / Constellation geometry and RMS EVM**：用单位圆弦长计算 PSK 间距，分轴求 QAM 平均能量，再用同一残差核对 EVM²·SNR。 / Separate QAM axes and use the same residual for EVM and SNR.
+  前提：星座非空；倒数关系要求参考和误差能量均为正 / Require nonempty constellations and positive energies for reciprocals
+  失效边界：百分数与分贝不能代入线性比值 / Percentages and decibels require conversion
+- **M-COMM-12 · 极化核、综合征与汉明球 / Polar kernels, syndromes and Hamming balls**：在二元域验证核的对合性，用校验矩阵的核刻画陪集；平移汉明球再对覆盖取并集上界。 / Translate binary balls and sum their sizes over a cover.
+  前提：极化核左乘列向量；体积论证需要全空间覆盖 / Apply the kernel to columns and require full coverage
+  失效边界：仅有最小距离不能推出覆盖；同综合征不代表同一码字 / Separation alone gives no cover; syndromes can coincide
+- **M-COMM-13 · 链路预算与热噪声 / Friis link budget and thermal noise**：在线性域折算后级噪声，按距离平方缩放路径损耗，用 B/R 将信噪比换算为比特能量比。 / Refer noise to the input and convert SNR using bandwidth over bit rate.
+  前提：固定天线增益，带宽与比特率为正 / Hold antenna gains fixed and use positive bandwidth and rate
+  失效边界：不能直接代入 dB；半波长等号处端射方向可能混叠 / Convert dB first; half-wave spacing admits endfire ambiguity
+- **M-DSP-07 · 循环自相关与线性预测 / Circular autocorrelation and Levinson recursion**：将循环自相关写成 AAᴴ，用反射系数递推误差；维纳残差正交消去交叉项。 / Factor the correlation as a Gram matrix and cancel the Wiener cross term.
+  前提：循环下标，初始误差非负，反射系数模不超过 1 / Use cyclic indices, nonnegative initial error and coefficients in the unit disk
+  失效边界：漏共轭会破坏能量恒等式；零反射不产生严格下降 / Conjugation matters; zero reflection leaves the error unchanged
+- **M-SUBSP-08 · 矩阵张量积与逐项积 / Kronecker and Hadamard products**：按指标对展开张量积，将迹和平方模和分离；逐项积先取模再用柯西不等式。 / Split paired indices and apply Cauchy to entrywise magnitudes.
+  前提：乘积维度匹配，正交投影自伴且幂等 / Match dimensions and check self-adjoint idempotence
+  失效边界：矩形列正交不保证行正交；逐项和不是诱导范数 / Orthonormal columns need not imply orthonormal rows
+- **M-HWCTRL-03 · 离散耗散与标量控制 / Lyapunov decay and scalar LQR**：累加 Lyapunov 耗散等式，对单步 Bellman 代价配方；用二次型比较可控 Gram 矩阵。 / Telescope dissipation and complete the square in the scalar control.
+  前提：能量与耗散非负，控制代价二次项系数为正 / Require nonnegative storage and dissipation with positive control curvature
+  失效边界：半正定耗散允许非零平衡点；单步更新不解稳态方程 / Weak dissipation permits nonzero equilibria
+- **M-DSP-08 · 稀疏恢复与受限等距 / Compressed sensing and restricted isometry**：分离 Gram 对角项和交叉项，用支撑大小约束 ℓ₁²；实内积由和差两次测量极化恢复。 / Split the Gram diagonal and polarize the sum and difference.
+  前提：支撑覆盖所有非零系数，相关性估计使用单位列 / Include every nonzero coefficient and normalize the columns
+  失效边界：漏掉差向量的下界会使极化估计失效 / The difference vector also needs a lower estimate
+- **M-DATA-05 · 差分隐私与机制组合 / Differential privacy mechanisms**：保留相同分区的公共因子，沿相邻链连乘指数比；用三角不等式控制拉普拉斯核。 / Factor unchanged partitions and multiply privacy ratios along the chain.
+  前提：并行权重可分且至多一块改变；密度尺度相同且为正 / Change at most one factor and compare densities at a common positive scale
+  失效边界：不可约去零权重；零预算时随机响应均值不能反演 / Do not cancel zero factors or invert a signal-free response
+- **M-DATA-06 · 分块注意力与归一化 / Online softmax and attention normalization**：将权重和与加权值和重标定到同一偏移，合并后再除。旋转位置编码用查询侧转置消去公共角度。 / Rescale both accumulators together and rotate by the relative offset.
+  前提：块不重叠，归一化分母为正；LayerNorm 使用正总体方差且不加 ε / Use disjoint tiles, positive denominators and unregularized positive variance
+  失效边界：块重叠会重复计数；自然数减法会截掉负位移 / Overlap double counts; natural subtraction loses negative offsets
+- **M-OPT-05 · 自适应步长与凸平均 / AdaGrad steps and convex averaging**：用相邻平方根之差控制 AdaGrad 每项，再求和相消；对平均迭代点用 Jensen 不等式。 / Telescope square-root increments and apply Jensen to averaged iterates.
+  前提：根号内初值为正，累加项非负；凸平均非空 / Start with a positive seed and nonnegative increments; average at least one iterate
+  失效边界：滞后一拍的分母不满足同一估计；余弦并非全程递减 / Stale denominators change the estimate; cosine is not globally decreasing
+- **M-HW-13 · 网络演算与公平排队 / Network calculus and fair queueing**：用垂直差估计积压，用水平平移估计时延；按活跃权重和分配 GPS 速率。 / Compare vertical backlog and horizontal delay, then normalize active weights.
+  前提：服务速率为正且不低于到达斜率，目标流在活跃集内 / Service dominates arrivals and the target flow is active
+  失效边界：过载时积压可增长；超周期工作量不等于 EDF 可调度性证明 / Hyperperiod workload alone does not prove EDF feasibility
+- **M-HW-14 · 定点溢出与保护位 / Fixed-point overflow and FIR guard bits**：按符号拆分补码加法，用系数绝对值和分配 FIR 保护位，以整数向下除法合并移位。 / Split signs, budget guard bits by tap magnitudes and compose floor shifts.
+  前提：有符号区间左闭右开，限幅半径非负 / Use a half-open signed range and nonnegative clipping radius
+  失效边界：负数向零截断不同于算术右移 / Truncation toward zero differs from arithmetic right shift
+- **M-ISAC-05 · 通感融合与信息下界 / ISAC Fisher information and CRLB**：对正信息求和再取倒数；对二阶 Fisher 矩阵取 Schur 补，分离耦合代价。 / Invert total information and isolate the coupling penalty by a Schur complement.
+  前提：标量信息可加且逐项为正；二阶矩阵正定 / Use positive additive information and a positive definite matrix
+  失效边界：奇异矩阵没有通常的逆；下界变小不保证估计量达到下界 / A smaller lower limit does not imply an efficient estimator
+- **M-SUBSP-09 · 子空间泄漏与投影距离 / Subspace leakage and sin theta**：展开投影差的 Frobenius 能量，循环移动迹中的因子，用等秩抵消迹差。 / Expand squared projector distance and cancel equal traces by cyclicity.
+  前提：投影自伴且幂等，双向对称另需等秩 / Use orthogonal projectors of equal rank for symmetry
+  失效边界：斜投影不保持正交分解；二倍系数作用于平方范数 / Oblique projections can lose orthogonality; double the squared norm
+- **M-HW-15 · 片上网格路由与割带宽 / NoC mesh routing and bisection bandwidth**：用整数坐标差计算曼哈顿距离，在 XY 转折点取等号；用跨割流量限制吞吐。 / Split Manhattan distance at the XY turn and compare cut load with capacity.
+  前提：完整无环绕网格；割面流量与带宽方向一致 / Use a full non-wrapping mesh and consistent traffic directions
+  失效边界：单包最短路径不排除多包等待环；虫孔时延模型未计争用 / Minimal paths do not rule out cyclic waits; latency excludes contention
+- **M-DATA-07 · 量化激活与重构误差 / Quantized activations and reconstruction error**：用 ReLU 非扩张性和 sigmoid 导数控制扰动，将重构误差分成越界距离与半步长。 / Control activation sensitivity and add clipping distance to rounding error.
+  前提：半步长约束作用于裁剪后值；二值符号在零处取正一 / Round the clipped value and assign the positive sign at zero
+  失效边界：忽略裁剪会低估误差；负缩放破坏 ReLU 齐次性 / Ignoring clipping understates error; negative scales break ReLU homogeneity
+- **M-AUDIT-05 · 中位数与稳健统计 / Robust statistics and median loss**：以中位数两侧计数比较绝对损失；对中心化样本使用柯西不等式，正规方程消去加权交叉项。 / Count both sides of the median and apply Cauchy after centering.
+  前提：保留重复观测，相关系数要求两列方差为正，最小二乘权重非负 / Keep ties, check both variances and use nonnegative weights
+  失效边界：偶数样本最优点可不唯一；此处 MAD 是均值绝对离差 / Medians may tie; MAD here means mean absolute deviation
 
 ## Lean 4.36：从诊断找修复卡
 

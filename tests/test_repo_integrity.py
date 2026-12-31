@@ -382,30 +382,48 @@ class PublicSnapshot(unittest.TestCase):
             git.assert_not_called()
 
     def test_release_and_retry_without_network(self):
-        # Exercise real staging and commits only in a disposable clone; intercept transport.
+        # Exercise real staging, but simulate revisions and transport without creating commits.
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             run = lambda *args: subprocess.check_output(["git", *args], cwd=root, encoding="utf8").rstrip("\n")
             run("init", "-q", "-b", "main")
-            run("config", "user.name", "Fixture")
-            run("config", "user.email", "fixture@example.invalid")
             run("config", "core.autocrlf", "false")
             (root/"README.md").write_text(optimization.START+"\n"+optimization.END)
             (root/".gitignore").write_text(".sync.lock\n")
             (root/"audits").mkdir()
             run("add", ".")
-            run("commit", "-qm", "initial")
+            head = upstream = run("write-tree")
             run("remote", "add", "origin", sync_and_push.REMOTE)
-            run("update-ref", "refs/remotes/origin/main", "HEAD")
             calls = []
+
             def local_git(*args):
+                nonlocal head, upstream
+                if args == ("rev-parse", "HEAD"):
+                    return head
+                if args == ("rev-parse", "origin/main"):
+                    return upstream
+                if args[0] == "ls-tree":
+                    return run(*[head if part == "HEAD" else part for part in args])
+                if args[0] == "status":
+                    # The temporary branch is unborn. Compare staged and working
+                    # files to the last snapshot and include untracked files.
+                    changed = run("diff", "--name-only", "-z", head)
+                    new = run("ls-files", "--others", "--exclude-standard", "-z")
+                    return "".join(" M " + p + "\0" for p in (changed + new).split("\0") if p)
+                if args[0] == "commit":
+                    self.assertEqual(args[1], "-m")
+                    tree = run("write-tree")
+                    self.assertNotEqual(tree, head)
+                    self.assertEqual(run("diff", "--name-only", tree), "")
+                    head = tree
+                    return ""
                 if "push" not in args:
                     return run(*args)
                 self.assertEqual(args, ("-c", "http.sslBackend=openssl", "push", "origin", "main"))
                 calls.append(args)
                 if len(calls) == 1:
                     raise RuntimeError("simulated transport failure")
-                run("update-ref", "refs/remotes/origin/main", "HEAD")
+                upstream = head
             fixture = load(sync_and_push.COMPARISON)
             # The nested unittest gate is covered by the failure test; avoid recursion.
             with patch.object(sync_and_push, "memory_files", return_value={"knowledge/catalog.json": b"{}"}), patch.object(sync_and_push, "ROOT", root), patch.object(sync_and_push, "git", local_git), patch.object(
@@ -414,7 +432,8 @@ class PublicSnapshot(unittest.TestCase):
                     sync_and_push, "run_gate"):
                 with self.assertRaisesRegex(RuntimeError, "transport failure"):
                     sync_and_push.sync(SOURCE, False, True, {})
-                commit = run("rev-parse", "HEAD")
+                self.assertNotEqual(head, upstream)
+                commit = head
                 out = {}
                 sync_and_push.sync(SOURCE, False, True, out)
                 self.assertTrue(out["pushed"])

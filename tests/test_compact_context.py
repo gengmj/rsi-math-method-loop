@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 81)
+        self.assertEqual(len(methods), 103)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -265,7 +265,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 229)
+        self.assertEqual(len(entries), 317)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:
@@ -427,6 +427,14 @@ class CompactContextTest(unittest.TestCase):
              "welford_online_mean_m2_exact_recurrence"),
             ("M-AUDIT-04", "Brier score proper scoring rule", "分箱校准 概率评分",
              "brier_score_proper_scoring_optimality"),
+            ("M-HW-09", "Booth recoding signed digits", "进位保存 补码",
+             "booth_radix2_recoding_exact_sum"),
+            ("M-COMM-12", "polar code Arikan kernel", "极化码 综合征",
+             "polar_arikan_2x2_involution_gf2"),
+            ("M-HW-15", "XY routing Manhattan distance", "网格路由 对分带宽",
+             "xy_dimension_order_routing_minimal_hops"),
+            ("M-AUDIT-05", "sample median absolute loss", "中位数 绝对损失",
+             "sample_median_l1_loss_optimality"),
         )
         for card_id, english, chinese, lemma in cases:
             for query in (english, chinese):

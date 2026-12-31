@@ -1,0 +1,706 @@
+{
+  "note": "Synthetic engineering excerpts. Present only the paper, label and one unlabelled claim at a time. Keep family IDs, variants, flaw, also and why out of the prompt. Count only the primary flaw. Split by family.",
+  "lean_version": "v4.36.0",
+  "compilation": {
+    "compiled": 80,
+    "exit_code": 0,
+    "scope": "Isolated claim_1 propositions with autoImplicit false; compilation does not score semantic fidelity."
+  },
+  "summary": {
+    "families": 32,
+    "probes": 80,
+    "faithful": 32,
+    "drifted": 48,
+    "levels": {
+      "basic": 40,
+      "hard": 40
+    },
+    "primary_flaws": {
+      "quantifiers": 6,
+      "bounds": 5,
+      "hypotheses": 8,
+      "conventions": 3,
+      "definitions": 14,
+      "satisfiable": 2,
+      "junk_values": 8,
+      "as_printed": 2
+    }
+  },
+  "families": [
+    {
+      "id": "qformat-trunc-vs-round",
+      "level": "basic",
+      "label": "Lemma 1.1",
+      "paper": "\\section{Q-format conversion}\n\\begin{lemma}\\label{q1}\nFor any signed raw word $k\\in\\mathbb Z$ and $s\\in\\mathbb N$ discarded fractional bits, put $x=k/2^s$ in output LSBs; the floor truncator has error $e=x-\\lfloor x\\rfloor$ satisfying $0\\le e\\le 1-2^{-s}$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (k : ℤ) (s : ℕ),\n    let x : ℝ := (k : ℝ) / (2 : ℝ) ^ s\n    let e : ℝ := x - (⌊x⌋ : ℝ)\n    0 ≤ e ∧ e ≤ 1 - 1 / (2 : ℝ) ^ s",
+      "drifted": [
+        {
+          "id": "qformat-trunc-vs-round.nearest",
+          "flaw": "definitions",
+          "also": [
+            "bounds"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (k : ℤ) (s : ℕ),\n    let x : ℝ := (k : ℝ) / (2 : ℝ) ^ s\n    let e : ℝ := x - (⌊x + 1 / 2⌋ : ℝ)\n    (-(1 / 2 : ℝ)) ≤ e ∧ e ≤ 1 / 2",
+          "why": "原文向下截断，误差非负；这里改为就近舍入和对称误差界。取 k=3、s=2，误差从 3/4 变为 −1/4。"
+        }
+      ]
+    },
+    {
+      "id": "twos-comp-nat-sub",
+      "level": "basic",
+      "label": "Lemma 1.2",
+      "paper": "\\section{Two's-complement range}\n\\begin{lemma}\\label{w1}\nFor every integer width $w\\ge 1$, the signed interval $[-2^{w-1},2^{w-1}-1]$ contains exactly $2^w$ integers.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ w : ℕ, 1 ≤ w →\n    let h : ℤ := 2 ^ (w - 1)\n    (Finset.Icc (-h) (h - 1)).card = 2 ^ w",
+      "drifted": [
+        {
+          "id": "twos-comp-nat-sub.zero-width",
+          "flaw": "junk_values",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ w : ℕ,\n    let h : ℤ := 2 ^ (w - 1)\n    (Finset.Icc (-h) (h - 1)).card = 2 ^ w",
+          "why": "漏了 1 ≤ w。取 w=0 时自然数减法把 w−1 截成 0，区间变成 [−1,0]，含两个数而非一个。"
+        }
+      ]
+    },
+    {
+      "id": "gray-single-vs-finite",
+      "level": "basic",
+      "label": "Theorem 1.3",
+      "paper": "\\section{Reflected Gray counter}\n\\begin{theorem}\\label{g1}\nFor every $n\\in\\mathbb N$, the words $g(n)$ and $g(n+1)$ differ in exactly one bit, where $g(n)=n\\mathbin{\\mathrm{xor}}\\lfloor n/2\\rfloor$ and shorter words are padded with leading zeros.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  let g : ℕ → ℕ := fun n => n ^^^ (n / 2)\n  ∀ n : ℕ, ∃ k : ℕ, (g n ^^^ g (n + 1)) = 2 ^ k",
+      "drifted": [
+        {
+          "id": "gray-single-vs-finite.finite",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  let g : ℕ → ℕ := fun n => n ^^^ (n / 2)\n  ∀ n : ℕ, n ≤ 15 → ∃ k : ℕ, (g n ^^^ g (n + 1)) = 2 ^ k",
+          "why": "只检查起点 n ≤ 15 的相邻对，遗漏了从 16 到 17 及之后的所有跳变。"
+        }
+      ]
+    },
+    {
+      "id": "ring-fifo-empty-full",
+      "level": "hard",
+      "label": "Theorem 2.1",
+      "paper": "\\section{Counter representation}\nA FIFO of integer depth $D>0$ addresses slot $j\\bmod D$ on access $j$. The status logic retains one more lap: $p(j)=j\\bmod(2D)$. The cumulative read and write counts $r,w\\in\\mathbb N$ never reset.\n\\section{Flow control}\nA snapshot is legal if $r\\le w$ and $w-r\\le D$. Empty and full mean $w=r$ and $w=r+D$, respectively.\n\\begin{theorem}\\label{fifo}\nIn every legal snapshot, $p(w)=p(r)$ iff the FIFO is empty, and $p(w)=p(r+D)$ iff it is full.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ D r w : ℕ, 0 < D → r ≤ w → w - r ≤ D →\n    let p : ℕ → ℕ := fun j => j % (2 * D)\n    (p w = p r ↔ w = r) ∧ (p w = p (r + D) ↔ w = r + D)",
+      "drifted": [
+        {
+          "id": "ring-fifo-empty-full.no-capacity",
+          "flaw": "hypotheses",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ D r w : ℕ, 0 < D → r ≤ w →\n    let p : ℕ → ℕ := fun j => j % (2 * D)\n    (p w = p r ↔ w = r) ∧ (p w = p (r + D) ↔ w = r + D)",
+          "why": "删去 w−r ≤ D 后，写计数可领先两圈；w=r+2D 时指针相等却并非空。"
+        },
+        {
+          "id": "ring-fifo-empty-full.slot-only",
+          "flaw": "conventions",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ D r w : ℕ, 0 < D → r ≤ w → w - r ≤ D →\n    let p : ℕ → ℕ := fun j => j % D\n    (p w = p r ↔ w = r) ∧ (p w = p (r + D) ↔ w = r + D)",
+          "why": "把状态指针的模 2D 换成了槽地址的模 D，满时 w=r+D 也会被判为空。"
+        }
+      ]
+    },
+    {
+      "id": "roofline-zero-oi",
+      "level": "basic",
+      "label": "Proposition 2.2",
+      "paper": "\\section{Roofline utilization}\n\\begin{proposition}\\label{roof}\nFor real bandwidth $BW>0$, operational intensity $OI>0$ and throughput $P\\ge 0$, the bandwidth roof $P\\le BW\\cdot OI$ is equivalent to the utilization test $P/(BW\\cdot OI)\\le 1$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ BW OI P : ℝ, 0 < BW → 0 < OI → 0 ≤ P →\n    (P ≤ BW * OI ↔ P / (BW * OI) ≤ 1)",
+      "drifted": [
+        {
+          "id": "roofline-zero-oi.zero-intensity",
+          "flaw": "junk_values",
+          "also": [
+            "bounds"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ BW OI P : ℝ, 0 < BW → 0 ≤ OI → 0 ≤ P →\n    (P ≤ BW * OI ↔ P / (BW * OI) ≤ 1)",
+          "why": "放入 OI=0 后，P>0 时已超出带宽上限，Lean 却把 P/0 算成 0，使利用率测试通过。"
+        },
+        {
+          "id": "roofline-zero-oi.zero-bandwidth",
+          "flaw": "junk_values",
+          "also": [
+            "bounds"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ BW OI P : ℝ, 0 ≤ BW → 0 < OI → 0 ≤ P →\n    (P ≤ BW * OI ↔ P / (BW * OI) ≤ 1)",
+          "why": "BW 的严格正性丢失。取 BW=0、OI=P=1，左侧为假，右侧因 1/0=0 为真。"
+        }
+      ]
+    },
+    {
+      "id": "hermitian-vs-transpose",
+      "level": "basic",
+      "label": "Proposition 3.1",
+      "paper": "\\section{Receive energy}\n\\begin{proposition}\\label{gram}\nFor all positive integers $m,n$, every $A\\in\\mathbb C^{m\\times n}$ and every column $j$, the Gram diagonal satisfies $(A^{\\mathrm H} A)_{jj}=\\sum_{k=1}^{m}|A_{kj}|^2$, where $\\mathrm H$ denotes conjugate transpose.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ m n : ℕ, 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℂ) (j : Fin n),\n    (Matrix.conjTranspose A * A) j j = ((∑ k : Fin m, ‖A k j‖ ^ 2 : ℝ) : ℂ)",
+      "drifted": [
+        {
+          "id": "hermitian-vs-transpose.plain-transpose",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ m n : ℕ, 0 < m → 0 < n → ∀ (A : Matrix (Fin m) (Fin n) ℂ) (j : Fin n),\n    (Matrix.transpose A * A) j j = ((∑ k : Fin m, ‖A k j‖ ^ 2 : ℝ) : ℂ)",
+          "why": "普通转置漏了复共轭。单元素矩阵 [i] 的列能量为 1，转置相乘却得到 −1。"
+        }
+      ]
+    },
+    {
+      "id": "ofdm-linear-vs-circ",
+      "level": "hard",
+      "label": "Theorem 3.2",
+      "paper": "\\section{Block convention}\nAfter cyclic prefix removal, all OFDM sample indices belong to $\\mathbb Z/N\\mathbb Z$, $N\\ge 1$. Every sum over samples runs through one complete block. Write $S(u)=\\sum_n u_n$ for the unnormalized DC bin.\n\\section{Channel response}\nFor complex blocks $h,x$ the channel output is $y_n=\\sum_k h_k x_{n-k}$.\n\\begin{theorem}\\label{dc}\nFor every block length and every such pair of blocks, $S(y)=S(h)S(x)$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (N : ℕ) [NeZero N] (h x : ZMod N → ℂ),\n    let y : ZMod N → ℂ := fun n => ∑ k : ZMod N, h k * x (n - k)\n    (∑ n : ZMod N, y n) = (∑ k : ZMod N, h k) * (∑ n : ZMod N, x n)",
+      "drifted": [
+        {
+          "id": "ofdm-linear-vs-circ.zero-padding",
+          "flaw": "conventions",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (N : ℕ) [NeZero N] (h x : ZMod N → ℂ),\n    let y : ZMod N → ℂ := fun n => ∑ k : ZMod N, h k * (if k.val ≤ n.val then x (n - k) else 0)\n    (∑ n : ZMod N, y n) = (∑ k : ZMod N, h k) * (∑ n : ZMod N, x n)",
+          "why": "原文下标按模 N 回绕，这里把 k>n 的项补零。N=2 且 h=x=(0,1) 时，回绕到第 0 点的乘积被丢掉。"
+        }
+      ]
+    },
+    {
+      "id": "ris-active-unbounded",
+      "level": "hard",
+      "label": "Proposition 3.3",
+      "paper": "\\section{Surface model}\nFor any positive integer $N$, a passive state of the reflecting surface is a vector $\\theta\\in\\mathbb C^N$ with $|\\theta_i|=1$ at every element. The cascaded paths $a\\in\\mathbb C^N$ already include propagation losses.\n\\section{Beamforming}\nWith no direct path, write $b(a,\\theta)=\\sum_i a_i\\theta_i$ for the received field.\n\\begin{proposition}\\label{ris}\nFor every array size, every path vector and every passive state, $|b(a,\\theta)|\\le\\sum_i |a_i|$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → ∀ a θ : Fin N → ℂ,\n    (∀ i : Fin N, ‖θ i‖ = 1) →\n    ‖∑ i : Fin N, a i * θ i‖ ≤ ∑ i : Fin N, ‖a i‖",
+      "drifted": [
+        {
+          "id": "ris-active-unbounded.unrestricted",
+          "flaw": "hypotheses",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → ∀ a θ : Fin N → ℂ,\n    ‖∑ i : Fin N, a i * θ i‖ ≤ ∑ i : Fin N, ‖a i‖",
+          "why": "漏掉逐元单位模约束，反射面可任意放大。单元取 a=1、θ=2 就超过原上界。"
+        },
+        {
+          "id": "ris-active-unbounded.unit-disk",
+          "flaw": "definitions",
+          "also": [
+            "bounds",
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → ∀ a θ : Fin N → ℂ,\n    (∀ i : Fin N, ‖θ i‖ ≤ 1) →\n    ‖∑ i : Fin N, a i * θ i‖ ≤ ∑ i : Fin N, ‖a i‖",
+          "why": "论文把被动状态定义在单位圆上，改成闭圆盘后还包含 θ=0 等有损状态；即使上界仍成立，适用范围也变了。"
+        }
+      ]
+    },
+    {
+      "id": "alamouti-missing-conj",
+      "level": "hard",
+      "label": "Theorem 3.4",
+      "paper": "\\section{Two-slot space-time code}\nRows denote time slots, columns denote transmit antennas, and $\\mathrm H$ denotes conjugate transpose. Symbol pairs are not restricted to a real constellation.\n\\begin{theorem}\\label{stbc}\nFor all $a,b\\in\\mathbb C$, the block\n\\[\n X=\\begin{pmatrix}a&b\\\\-b&\\overline a\\end{pmatrix}\n\\]\nhas orthogonal columns: $(X^{\\mathrm H}X)_{12}=0$ (one-based indices).\n\\end{theorem}\n\\begin{proof}\nThe cross term is $\\overline a b+\\overline{(-\\overline b)}\\,\\overline a=0$.\n\\end{proof}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ a b : ℂ,\n    let X : Matrix (Fin 2) (Fin 2) ℂ := !![a, b; -b, star a]\n    (Matrix.conjTranspose X * X) 0 1 = 0",
+      "drifted": [
+        {
+          "id": "alamouti-missing-conj.repaired",
+          "flaw": "as_printed",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ a b : ℂ,\n    let X : Matrix (Fin 2) (Fin 2) ℂ := !![a, b; -(star b), star a]\n    (Matrix.conjTranspose X * X) 0 1 = 0",
+          "why": "定理印的是 −b，证明才用了 −conj(b)。这里照证明补上共轭，悄悄修正了定理。"
+        }
+      ]
+    },
+    {
+      "id": "waterfill-neg-power",
+      "level": "hard",
+      "label": "Theorem 4.1",
+      "paper": "\\section{Parallel channels}\nFor $n\\ge1$ channels let $a_i>0$ be the real noise levels and $P\\ge0$ the real power budget. A feasible real vector $q$ has $q_i\\ge0$ for each $i$ and $\\sum_i q_i\\le P$. Define $R(u)=\\sum_i\\ln(1+u_i/a_i)$ on the domain $a_i+u_i>0$ for all $i$.\n\\section{Level selection}\nAt real level $\\mu$ set $p_i=\\max(0,\\mu-a_i)$.\n\\begin{theorem}\\label{wf}\nFor every such system and every level satisfying $\\sum_i p_i=P$, we have $R(q)\\le R(p)$ for every feasible $q$ in the domain of $R$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ (a : Fin n → ℝ) (P μ : ℝ),\n    (∀ i : Fin n, 0 < a i) → 0 ≤ P →\n    let p : Fin n → ℝ := fun i => max 0 (μ - a i)\n    let R : (Fin n → ℝ) → ℝ := fun u => ∑ i : Fin n, Real.log (1 + u i / a i)\n    (∑ i : Fin n, p i) = P → ∀ q : Fin n → ℝ,\n      (∀ i : Fin n, 0 ≤ q i) → (∑ i : Fin n, q i) ≤ P →\n      (∀ i : Fin n, 0 < a i + q i) → R q ≤ R p",
+      "drifted": [
+        {
+          "id": "waterfill-neg-power.signed-allocation",
+          "flaw": "hypotheses",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ (a : Fin n → ℝ) (P μ : ℝ),\n    (∀ i : Fin n, 0 < a i) → 0 ≤ P →\n    let p : Fin n → ℝ := fun i => max 0 (μ - a i)\n    let R : (Fin n → ℝ) → ℝ := fun u => ∑ i : Fin n, Real.log (1 + u i / a i)\n    (∑ i : Fin n, p i) = P → ∀ q : Fin n → ℝ,\n      (∑ i : Fin n, q i) ≤ P →\n      (∀ i : Fin n, 0 < a i + q i) → R q ≤ R p",
+          "why": "对数有定义不等于功率非负。取 a=(1,4)、P=1、μ=2，漏掉非负条件后 q=(2,−1) 可用负功率抵扣预算，速率高于 p=(1,0)。"
+        }
+      ]
+    },
+    {
+      "id": "hamming-strict-radius",
+      "level": "basic",
+      "label": "Theorem 5.1",
+      "paper": "\\section{Unique decoding}\n\\begin{theorem}\\label{radius}\nFor $n,t,d\\in\\mathbb N$ with $2t+1\\le d$, a binary code $C\\subseteq\\{0,1\\}^n$ whose distinct words differ in at least $d$ positions has at most one codeword within Hamming distance $t$ of any received word.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n t d : ℕ, 2 * t + 1 ≤ d → ∀ C : Finset (Fin n → Bool),\n    let dist := hammingDist (β := fun _ : Fin n => Bool)\n    (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ dist x y) →\n    ∀ z : Fin n → Bool, ∀ x ∈ C, ∀ y ∈ C,\n      dist x z ≤ t → dist y z ≤ t → x = y",
+      "drifted": [
+        {
+          "id": "hamming-strict-radius.touching-balls",
+          "flaw": "bounds",
+          "lean": "def claim_1 : Prop :=\n  ∀ n t d : ℕ, 2 * t ≤ d → ∀ C : Finset (Fin n → Bool),\n    let dist := hammingDist (β := fun _ : Fin n => Bool)\n    (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ dist x y) →\n    ∀ z : Fin n → Bool, ∀ x ∈ C, ∀ y ∈ C,\n      dist x z ≤ t → dist y z ≤ t → x = y",
+          "why": "改成 2t ≤ d 后允许两球相切。码字 00 和 11 的距离为 2，收到 01 时两者都在半径 1 内。"
+        }
+      ]
+    },
+    {
+      "id": "plotkin-drop-2d-gt-n",
+      "level": "hard",
+      "label": "Theorem 5.2",
+      "paper": "\\section{Binary codes}\nLet $n,d$ be integers with $1\\le d\\le n$. A code is a subset $C\\subseteq\\{0,1\\}^n$; distinct codewords must differ in at least $d$ coordinates. We call the regime $n<2d$ the high-distance regime.\n\\section{Counting pairs}\n\\begin{lemma}\\label{pairs}\nA column with $u$ ones separates $u(|C|-u)$ unordered pairs.\n\\end{lemma}\n\\begin{theorem}\\label{size}\nIn the high-distance regime every such code satisfies $|C|\\le\\left\\lfloor 2d/(2d-n)\\right\\rfloor$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n d : ℕ, 1 ≤ d → d ≤ n → n < 2 * d → ∀ C : Finset (Fin n → Bool),\n    let dist := hammingDist (β := fun _ : Fin n => Bool)\n    (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ dist x y) →\n    C.card ≤ (2 * d) / (2 * d - n)",
+      "drifted": [
+        {
+          "id": "plotkin-drop-2d-gt-n.all-distances",
+          "flaw": "junk_values",
+          "also": [
+            "hypotheses",
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ n d : ℕ, 1 ≤ d → d ≤ n → ∀ C : Finset (Fin n → Bool),\n    let dist := hammingDist (β := fun _ : Fin n => Bool)\n    (∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ dist x y) →\n    C.card ≤ (2 * d) / (2 * d - n)",
+          "why": "漏掉 n < 2d。若 n ≥ 2d，自然数分母 2d−n 为 0，整除的默认值也为 0，连单元素码都不满足。"
+        }
+      ]
+    },
+    {
+      "id": "kraft-drop-prefix",
+      "level": "hard",
+      "label": "Theorem 5.3",
+      "paper": "\\section{Encoder dictionary}\nA dictionary $C$ is a finite set of binary strings, with the empty string allowed. Write $u\\preceq v$ when $v=ut$ for some binary suffix $t$, possibly empty. A dictionary is instantaneous if $u,v\\in C$ and $u\\preceq v$ imply $u=v$.\n\\section{Code tree}\nAt tree depth $L\\ge |u|$, the node $u$ has $2^{L-|u|}$ descendants at that depth, where $|u|$ counts bits.\n\\begin{theorem}\\label{tree}\nEvery instantaneous dictionary satisfies $\\sum_{u\\in C}2^{-|u|}\\le1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ C : Finset (List Bool),\n    (∀ u ∈ C, ∀ v ∈ C, (∃ t : List Bool, v = u ++ t) → u = v) →\n    (∑ u ∈ C, (1 / 2 : ℝ) ^ u.length) ≤ 1",
+      "drifted": [
+        {
+          "id": "kraft-drop-prefix.any-dictionary",
+          "flaw": "hypotheses",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ C : Finset (List Bool),\n    (∑ u ∈ C, (1 / 2 : ℝ) ^ u.length) ≤ 1",
+          "why": "漏了即时码的无前缀条件。集合 {0,1,00} 中 0 是 00 的前缀，权重之和为 5/4。"
+        }
+      ]
+    },
+    {
+      "id": "friis-zero-gain",
+      "level": "basic",
+      "label": "Proposition 6.1",
+      "paper": "\\section{Cascade noise}\n\\begin{proposition}\\label{noise}\nFor real linear noise factors $F_1,F_2\\ge1$ and first-stage power gain $G_1>0$, the two-stage factor $F=F_1+(F_2-1)/G_1$ satisfies $F\\ge F_1$, with equality if and only if $F_2=1$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ F1 F2 G1 : ℝ, 1 ≤ F1 → 1 ≤ F2 → 0 < G1 →\n    let F := F1 + (F2 - 1) / G1\n    F1 ≤ F ∧ (F = F1 ↔ F2 = 1)",
+      "drifted": [
+        {
+          "id": "friis-zero-gain.zero-gain",
+          "flaw": "bounds",
+          "also": [
+            "junk_values"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ F1 F2 G1 : ℝ, 1 ≤ F1 → 1 ≤ F2 → 0 ≤ G1 →\n    let F := F1 + (F2 - 1) / G1\n    F1 ≤ F ∧ (F = F1 ↔ F2 = 1)",
+          "why": "把 G1>0 放宽到 G1≥0。G1=0 时 Lean 把增量算成 0，即使 F2>1 也有 F=F1。"
+        },
+        {
+          "id": "friis-zero-gain.subunit-factor",
+          "flaw": "bounds",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ F1 F2 G1 : ℝ, 1 ≤ F1 → 0 ≤ F2 → 0 < G1 →\n    let F := F1 + (F2 - 1) / G1\n    F1 ≤ F ∧ (F = F1 ↔ F2 = 1)",
+          "why": "把第二级噪声因子的下界从 1 降到 0；若 F2=1/2 且 G1=1，总噪声因子反而小于 F1。"
+        }
+      ]
+    },
+    {
+      "id": "sim-table-hardcode",
+      "level": "hard",
+      "label": "Proposition 6.2",
+      "paper": "\\section{RF link simulation}\nThe ideal receiver adds two equal in-phase voltages at fixed impedance. For single-branch power $P>0$ in mW the model gives $P_{\\rm out}=4P$. Define gain in dB by $g(P)=10\\ln(P_{\\rm out}/P)/\\ln 10$.\n\\section{Sweep results}\nTable 1 reports the gain to two decimal places.\n\\[\n\\begin{array}{c|cc}\n P\\;(\\mathrm{mW})&1&5\\\\ \\hline\n g\\;(\\mathrm{dB})&6.02&6.02\n\\end{array}\n\\]\n\\begin{proposition}\\label{gain}\nFor every real $P>0$, the unrounded model gain satisfies $|g(P)-6.02|<0.005$ dB.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ P : ℝ, 0 < P →\n    let g := 10 * Real.log (4 * P / P) / Real.log 10\n    |g - 6.02| < 0.005",
+      "drifted": [
+        {
+          "id": "sim-table-hardcode.literal",
+          "flaw": "quantifiers",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  (6.02 : ℝ) = 6.02",
+          "why": "只把表中的 6.02 与自身比较，删掉了任意正功率、增益公式和未舍入值的误差检验。"
+        },
+        {
+          "id": "sim-table-hardcode.listed-powers",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ P : ℝ, (P = 1 ∨ P = 5) →\n    let g := 10 * Real.log (4 * P / P) / Real.log 10\n    |g - 6.02| < 0.005",
+          "why": "表格只列出两个仿真点，定理却对所有正实数功率成立。这里把取值域限于 1 和 5 mW。"
+        }
+      ]
+    },
+    {
+      "id": "vacuous-clock-margin",
+      "level": "basic",
+      "label": "Lemma 7.1",
+      "paper": "\\section{Setup deadline}\n\\begin{lemma}\\label{clk}\nFor real times $0<T_{\\mathrm{setup}}<T_{\\mathrm{clk}}$, there exists a positive data-path delay $d$ that meets the strict deadline $d+T_{\\mathrm{setup}}<T_{\\mathrm{clk}}$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ T_clk T_setup : ℝ, 0 < T_setup → T_setup < T_clk →\n    ∃ d : ℝ, 0 < d ∧ d + T_setup < T_clk",
+      "drifted": [
+        {
+          "id": "vacuous-clock-margin.reversed-window",
+          "flaw": "satisfiable",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ T_clk T_setup : ℝ, 0 < T_setup → (T_clk < T_setup ∧ T_setup < T_clk) →\n    ∃ d : ℝ, 0 < d ∧ d + T_setup < T_clk",
+          "why": "同时要求时钟周期小于和大于建立时间，没有任何时序参数能满足前提，因而无需给出正延迟。"
+        }
+      ]
+    },
+    {
+      "id": "dft-missing-norm",
+      "level": "basic",
+      "label": "Theorem 1",
+      "paper": "\\section{DFT energy}\n\\begin{theorem}\\label{t1}\nFor each integer $N>0$ and $x\\in\\mathbb C^N$, the transform $X_k=\\sum_{j=0}^{N-1}x_j\\exp(-2\\pi\\mathrm i jk/N)$ satisfies $\\sum_{j=0}^{N-1}|x_j|^2=\\frac1N\\sum_{k=0}^{N-1}|X_k|^2$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → ∀ x : Fin N → ℂ,\n    let X : Fin N → ℂ := fun k =>\n      ∑ j : Fin N, x j * Complex.exp\n        (-2 * (Real.pi : ℂ) * Complex.I * (j.val : ℂ) * (k.val : ℂ) / (N : ℂ))\n    (∑ j : Fin N, ‖x j‖ ^ 2) = (1 / (N : ℝ)) * (∑ k : Fin N, ‖X k‖ ^ 2)",
+      "drifted": [
+        {
+          "id": "dft-missing-norm.unscaled",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → ∀ x : Fin N → ℂ,\n    let X : Fin N → ℂ := fun k =>\n      ∑ j : Fin N, x j * Complex.exp\n        (-2 * (Real.pi : ℂ) * Complex.I * (j.val : ℂ) * (k.val : ℂ) / (N : ℂ))\n    (∑ j : Fin N, ‖x j‖ ^ 2) = (∑ k : Fin N, ‖X k‖ ^ 2)",
+          "why": "正变换没有归一化，频域能量须乘 1/N。取 N=2、x=(1,0)，时域能量是 1，未缩放的频域能量是 2。"
+        },
+        {
+          "id": "dft-missing-norm.radix-two",
+          "flaw": "quantifiers",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ N : ℕ, 0 < N → (∃ b : ℕ, N = 2 ^ b) → ∀ x : Fin N → ℂ,\n    let X : Fin N → ℂ := fun k =>\n      ∑ j : Fin N, x j * Complex.exp\n        (-2 * (Real.pi : ℂ) * Complex.I * (j.val : ℂ) * (k.val : ℂ) / (N : ℂ))\n    (∑ j : Fin N, ‖x j‖ ^ 2) = (1 / (N : ℝ)) * (∑ k : Fin N, ‖X k‖ ^ 2)",
+          "why": "原文覆盖所有正整数长度，这里只要求二的幂次长度，漏掉了 N=3 等情形。"
+        }
+      ]
+    },
+    {
+      "id": "fir-l2-vs-l1-bibo",
+      "level": "basic",
+      "label": "Lemma 2",
+      "paper": "\\section{FIR peak gain}\n\\begin{lemma}\\label{l2}\nFor $M\\ge1$ real taps $h_0,\\ldots,h_{M-1}$ and any $x: \\mathbb Z\\to\\mathbb R$ with $|x_t|\\le B$ for all $t$ and $B\\ge0$, every $t\\in\\mathbb Z$ satisfies\n$\\left|\\sum_{j=0}^{M-1}h_jx_{t-j}\\right|\\le B\\sum_{j=0}^{M-1}|h_j|$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ M : ℕ, 0 < M → ∀ (h : Fin M → ℝ) (x : ℤ → ℝ) (B : ℝ),\n    0 ≤ B → (∀ t : ℤ, |x t| ≤ B) → ∀ t : ℤ,\n    |∑ j : Fin M, h j * x (t - (j.val : ℤ))| ≤ B * (∑ j : Fin M, |h j|)",
+      "drifted": [
+        {
+          "id": "fir-l2-vs-l1-bibo.l2-gain",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ M : ℕ, 0 < M → ∀ (h : Fin M → ℝ) (x : ℤ → ℝ) (B : ℝ),\n    0 ≤ B → (∀ t : ℤ, |x t| ≤ B) → ∀ t : ℤ,\n    |∑ j : Fin M, h j * x (t - (j.val : ℤ))| ≤ B * Real.sqrt (∑ j : Fin M, (h j) ^ 2)",
+          "why": "把峰值增益中的抽头 ℓ₁ 范数换成了 ℓ₂ 范数。两抽头均为 1，输入恒为 1 且 B=1 时，输出为 2，超过了 √2。"
+        },
+        {
+          "id": "fir-l2-vs-l1-bibo.dc-gain",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ M : ℕ, 0 < M → ∀ (h : Fin M → ℝ) (x : ℤ → ℝ) (B : ℝ),\n    0 ≤ B → (∀ t : ℤ, |x t| ≤ B) → ∀ t : ℤ,\n    |∑ j : Fin M, h j * x (t - (j.val : ℤ))| ≤ B * |∑ j : Fin M, h j|",
+          "why": "把绝对值移到求和外，得到的是直流增益的模。取 h=(1,−1)、xₜ=(−1)ᵗ、B=1，抽头之和为 0，输出幅值却为 2。"
+        }
+      ]
+    },
+    {
+      "id": "welch-drop-unit-norm",
+      "level": "basic",
+      "label": "Theorem 3",
+      "paper": "\\section{Welch bound}\n\\begin{theorem}\\label{t3}\nFor integers $0<d<M$, any $A\\in\\mathbb C^{d\\times M}$ with $\\sum_k|A_{kj}|^2=1$ for every column $j$ admits distinct indices $i,j$ with\n$\\left|\\sum_k\\overline{A_{ki}}A_{kj}\\right|^2\\ge\\frac{M-d}{d(M-1)}$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ d M : ℕ, 0 < d → d < M → ∀ A : Matrix (Fin d) (Fin M) ℂ,\n    (∀ j : Fin M, (∑ k : Fin d, ‖A k j‖ ^ 2) = 1) →\n    ∃ i j : Fin M, i ≠ j ∧\n      ((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1)) ≤\n        ‖∑ k : Fin d, star (A k i) * A k j‖ ^ 2",
+      "drifted": [
+        {
+          "id": "welch-drop-unit-norm.arbitrary-columns",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ d M : ℕ, 0 < d → d < M → ∀ A : Matrix (Fin d) (Fin M) ℂ,\n    ∃ i j : Fin M, i ≠ j ∧\n      ((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1)) ≤\n        ‖∑ k : Fin d, star (A k i) * A k j‖ ^ 2",
+          "why": "漏掉逐列单位范数条件。零矩阵的所有列内积都是 0，而 d<M 时右侧下界严格为正。"
+        },
+        {
+          "id": "welch-drop-unit-norm.every-anchor",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ d M : ℕ, 0 < d → d < M → ∀ A : Matrix (Fin d) (Fin M) ℂ,\n    (∀ j : Fin M, (∑ k : Fin d, ‖A k j‖ ^ 2) = 1) →\n    ∀ i : Fin M, ∃ j : Fin M, i ≠ j ∧\n      ((M : ℝ) - (d : ℝ)) / ((d : ℝ) * ((M : ℝ) - 1)) ≤\n        ‖∑ k : Fin d, star (A k i) * A k j‖ ^ 2",
+          "why": "原文只保证存在一对不同的列索引，这里要求每列都能找到伙伴。取 d=2、M=3，列为 e₁、e₂、e₂，第一列与其余列都正交。"
+        }
+      ]
+    },
+    {
+      "id": "wy-non-hermitian-proj",
+      "level": "hard",
+      "label": "Proposition 2.1",
+      "paper": "\\section{Panel storage}\nFor positive integers $r\\le d$ we store $Y\\in\\mathbb C^{d\\times r}$ and $T\\in\\mathbb C^{r\\times r}$. The compact WY representation gives $P=I-YTY^H$, where $H$ denotes conjugate transpose.\n\\section{Projection mode}\nA panel is in projection mode when $P^2=P$ and $P^H=P$.\n\\begin{lemma}\\label{aux}\nIf $Y^Hx=0$, then $Px=x$.\n\\end{lemma}\n\\section{Residuals}\n\\begin{proposition}\\label{p21}\nIn projection mode, $\\sum_i |(Px)_i|^2\\le\\sum_i |x_i|^2$ for every $x\\in\\mathbb C^d$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ d r : ℕ, 0 < r → r ≤ d →\n    ∀ (Y : Matrix (Fin d) (Fin r) ℂ) (T : Matrix (Fin r) (Fin r) ℂ),\n    let P : Matrix (Fin d) (Fin d) ℂ := 1 - Y * T * Y.conjTranspose\n    P * P = P → P.conjTranspose = P → ∀ x : Fin d → ℂ,\n      (∑ i : Fin d, ‖P.mulVec x i‖ ^ 2) ≤ ∑ i : Fin d, ‖x i‖ ^ 2",
+      "drifted": [
+        {
+          "id": "wy-non-hermitian-proj.idempotent-only",
+          "flaw": "hypotheses",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ d r : ℕ, 0 < r → r ≤ d →\n    ∀ (Y : Matrix (Fin d) (Fin r) ℂ) (T : Matrix (Fin r) (Fin r) ℂ),\n    let P : Matrix (Fin d) (Fin d) ℂ := 1 - Y * T * Y.conjTranspose\n    P * P = P → ∀ x : Fin d → ℂ,\n      (∑ i : Fin d, ‖P.mulVec x i‖ ^ 2) ≤ ∑ i : Fin d, ‖x i‖ ^ 2",
+          "why": "投影模式还要求 Pᴴ=P。只保留幂等性时，取 Y=I、T=I−P，斜投影 P 把 (a,b) 映到 (a+b,0)，会放大 (1,1) 的能量。"
+        },
+        {
+          "id": "wy-non-hermitian-proj.plain-transpose",
+          "flaw": "definitions",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ d r : ℕ, 0 < r → r ≤ d →\n    ∀ (Y : Matrix (Fin d) (Fin r) ℂ) (T : Matrix (Fin r) (Fin r) ℂ),\n    let P : Matrix (Fin d) (Fin d) ℂ := 1 - Y * T * Y.conjTranspose\n    P * P = P → P.transpose = P → ∀ x : Fin d → ℂ,\n      (∑ i : Fin d, ‖P.mulVec x i‖ ^ 2) ≤ ∑ i : Fin d, ‖x i‖ ^ 2",
+          "why": "复数域上转置对称不等于自伴。矩阵 [[2,i√2],[i√2,−1]] 对称且幂等，却把第一个基向量的能量从 1 放大到 6。"
+        }
+      ]
+    },
+    {
+      "id": "grassmann-missing-rank",
+      "level": "hard",
+      "label": "Theorem 3.1",
+      "paper": "\\section{Frames}\nFix integers $1\\le r\\le d$. Frames $U,V\\in\\mathbb C^{d\\times r}$ satisfy $U^HU=V^HV=I_r$; $H$ is conjugate transpose.\n\\section{Scores}\nWe record the raw score $s=\\|U^HV\\|_F^2=\\sum_{i,j}|(U^HV)_{ij}|^2$ and report the per-direction overlap $\\eta_{\\rm sub}=s/r$.\n\\begin{lemma}\\label{swap}\nSwapping the frames preserves $s$.\n\\end{lemma}\n\\section{Calibration}\n\\begin{theorem}\\label{t31}\nEvery frame pair satisfies $0\\le\\eta_{\\rm sub}\\le1$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ d r : ℕ, 0 < r → r ≤ d → ∀ U V : Matrix (Fin d) (Fin r) ℂ,\n    U.conjTranspose * U = 1 → V.conjTranspose * V = 1 →\n    let C := U.conjTranspose * V\n    let s : ℝ := ∑ i : Fin r, ∑ j : Fin r, ‖C i j‖ ^ 2\n    let η := s / (r : ℝ)\n    0 ≤ η ∧ η ≤ 1",
+      "drifted": [
+        {
+          "id": "grassmann-missing-rank.raw-score",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ d r : ℕ, 0 < r → r ≤ d → ∀ U V : Matrix (Fin d) (Fin r) ℂ,\n    U.conjTranspose * U = 1 → V.conjTranspose * V = 1 →\n    let C := U.conjTranspose * V\n    let s : ℝ := ∑ i : Fin r, ∑ j : Fin r, ‖C i j‖ ^ 2\n    let η := s\n    0 ≤ η ∧ η ≤ 1",
+          "why": "把原始得分 s 当成了每个方向的平均重叠度。U=V 且 r=2 时，s=2，但 η 应为 1。"
+        }
+      ]
+    },
+    {
+      "id": "kalman-joseph-non-psd",
+      "level": "hard",
+      "label": "Proposition 4.1",
+      "paper": "\\section{Measurement model}\nThe state and observation dimensions $d,m$ are positive. All matrices are real. A covariance is a symmetric positive semidefinite matrix. We use a prior covariance $P$ of size $d$ and a noise covariance $R$ of size $m$.\n\\section{Gain selection}\nFor $H\\in\\mathbb R^{m\\times d}$ and any gain $K\\in\\mathbb R^{d\\times m}$ set $A=I_d-KH$. No optimality condition is imposed on $K$.\n\\section{Joseph update}\n\\begin{proposition}\\label{p41}\nThe updated matrix $APA^\\top+KRK^\\top$ is a covariance.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ d m : ℕ, 0 < d → 0 < m →\n    ∀ (P : Matrix (Fin d) (Fin d) ℝ) (R : Matrix (Fin m) (Fin m) ℝ)\n      (H : Matrix (Fin m) (Fin d) ℝ) (K : Matrix (Fin d) (Fin m) ℝ),\n    P.PosSemidef → R.PosSemidef →\n    let A : Matrix (Fin d) (Fin d) ℝ := 1 - K * H\n    (A * P * A.transpose + K * R * K.transpose).PosSemidef",
+      "drifted": [
+        {
+          "id": "kalman-joseph-non-psd.symmetric-noise",
+          "flaw": "hypotheses",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ d m : ℕ, 0 < d → 0 < m →\n    ∀ (P : Matrix (Fin d) (Fin d) ℝ) (R : Matrix (Fin m) (Fin m) ℝ)\n      (H : Matrix (Fin m) (Fin d) ℝ) (K : Matrix (Fin d) (Fin m) ℝ),\n    P.PosSemidef → R.transpose = R →\n    let A : Matrix (Fin d) (Fin d) ℝ := 1 - K * H\n    (A * P * A.transpose + K * R * K.transpose).PosSemidef",
+          "why": "噪声协方差 R 只剩对称性，漏掉半正定性。一维取 P=0、K=1、R=−1，更新结果为 −1。"
+        },
+        {
+          "id": "kalman-joseph-non-psd.short-update",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ d m : ℕ, 0 < d → 0 < m →\n    ∀ (P : Matrix (Fin d) (Fin d) ℝ) (R : Matrix (Fin m) (Fin m) ℝ)\n      (H : Matrix (Fin m) (Fin d) ℝ) (K : Matrix (Fin d) (Fin m) ℝ),\n    P.PosSemidef → R.PosSemidef →\n    let A : Matrix (Fin d) (Fin d) ℝ := 1 - K * H\n    (A * P).PosSemidef",
+          "why": "把 Joseph 形式换成了简式 AP。文中允许任意增益；一维取 P=R=H=1、K=2，简式为 −1，原式为 5。"
+        }
+      ]
+    },
+    {
+      "id": "nlms-step-outside-two",
+      "level": "basic",
+      "label": "Lemma 7",
+      "paper": "\\section{Noiseless NLMS}\n\\begin{lemma}\\label{l7}\nFor $d\\ge1$, real input and weight error vectors $u,w\\in\\mathbb R^d$ with $E=\\sum_i u_i^2>0$ and step $0\\le\\mu\\le2$, the update $w'_i=w_i-\\mu u_i(\\sum_j u_jw_j)/E$ satisfies $\\sum_i(w'_i)^2\\le\\sum_i w_i^2$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ d : ℕ, 0 < d → ∀ (u w : Fin d → ℝ) (μ : ℝ),\n    let E : ℝ := ∑ i : Fin d, (u i) ^ 2\n    0 < E → 0 ≤ μ → μ ≤ 2 →\n    let v : Fin d → ℝ := fun i =>\n      w i - μ * u i * (∑ j : Fin d, u j * w j) / E\n    (∑ i : Fin d, (v i) ^ 2) ≤ ∑ i : Fin d, (w i) ^ 2",
+      "drifted": [
+        {
+          "id": "nlms-step-outside-two.no-ceiling",
+          "flaw": "bounds",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ d : ℕ, 0 < d → ∀ (u w : Fin d → ℝ) (μ : ℝ),\n    let E : ℝ := ∑ i : Fin d, (u i) ^ 2\n    0 < E → 0 ≤ μ →\n    let v : Fin d → ℝ := fun i =>\n      w i - μ * u i * (∑ j : Fin d, u j * w j) / E\n    (∑ i : Fin d, (v i) ^ 2) ≤ ∑ i : Fin d, (w i) ^ 2",
+          "why": "只保留 μ≥0，放行了 μ>2 的步长。一维取 u=w=1、μ=3，误差能量从 1 增至 4。"
+        },
+        {
+          "id": "nlms-step-outside-two.zero-energy",
+          "flaw": "junk_values",
+          "also": [
+            "bounds"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ d : ℕ, 0 < d → ∀ (u w : Fin d → ℝ) (μ : ℝ),\n    let E : ℝ := ∑ i : Fin d, (u i) ^ 2\n    0 ≤ E → 0 ≤ μ → μ ≤ 2 →\n    let v : Fin d → ℝ := fun i =>\n      w i - μ * u i * (∑ j : Fin d, u j * w j) / E\n    (∑ i : Fin d, (v i) ^ 2) ≤ ∑ i : Fin d, (w i) ^ 2",
+          "why": "原文只讨论正能量输入。放入零向量会让归一化项出现 0/0，Lean 将它算作 0，额外得到权重不变的情形。"
+        }
+      ]
+    },
+    {
+      "id": "welford-off-by-one",
+      "level": "basic",
+      "label": "Lemma 8",
+      "paper": "\\section{Welford update}\n\\begin{lemma}\\label{l8}\nFor an integer count $n\\ge0$ and real state $(m,S)$ and sample $x$, the updates $m'=m+(x-m)/(n+1)$ and $S'=S+(x-m)(x-m')$ satisfy $S'=S+\\frac{n}{n+1}(x-m)^2$, including the initial step $n=0$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (n : ℕ) (m S x : ℝ),\n    let m' := m + (x - m) / ((n : ℝ) + 1)\n    let S' := S + (x - m) * (x - m')\n    S' = S + (n : ℝ) / ((n : ℝ) + 1) * (x - m) ^ 2",
+      "drifted": [
+        {
+          "id": "welford-off-by-one.old-count",
+          "flaw": "definitions",
+          "also": [
+            "junk_values"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (n : ℕ) (m S x : ℝ),\n    let m' := m + (x - m) / (n : ℝ)\n    let S' := S + (x - m) * (x - m')\n    S' = S + (n : ℝ) / ((n : ℝ) + 1) * (x - m) ^ 2",
+          "why": "更新均值应除以新计数 n+1，却用了旧计数 n。首步 n=0 时 Lean 把除零结果取为 0，均值停在 m，S 误增 (x−m)²。"
+        }
+      ]
+    },
+    {
+      "id": "chan-empty-shard",
+      "level": "hard",
+      "label": "Theorem 5.1",
+      "paper": "\\section{Shard summaries}\nA shard is a nonempty list of real samples. For a shard $X$ write $n_X$ for its size, $m_X=(\\sum_{x\\in X}x)/n_X$ for its mean and $S_X(c)=\\sum_{x\\in X}(x-c)^2$, counting repetitions.\n\\section{Pair reduction}\nFor shards $A,B$ the pooled mean is $m=(n_A m_A+n_B m_B)/(n_A+n_B)$. We store the correction weight in reciprocal form $w=1/(1/n_A+1/n_B)$.\n\\begin{lemma}\\label{shift}\n$S_X(c)=S_X(m_X)+n_X(c-m_X)^2$ for any real $c$.\n\\end{lemma}\n\\section{Chan merge}\n\\begin{theorem}\\label{t51}\nFor every pair of shards, $S_A(m)+S_B(m)=S_A(m_A)+S_B(m_B)+w(m_A-m_B)^2$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ nA nB : ℕ, 0 < nA → 0 < nB → ∀ (a : Fin nA → ℝ) (b : Fin nB → ℝ),\n    let mA := (∑ i : Fin nA, a i) / (nA : ℝ)\n    let mB := (∑ j : Fin nB, b j) / (nB : ℝ)\n    let m := ((nA : ℝ) * mA + (nB : ℝ) * mB) / ((nA : ℝ) + (nB : ℝ))\n    let w : ℝ := 1 / (1 / (nA : ℝ) + 1 / (nB : ℝ))\n    let SA := fun c : ℝ => ∑ i : Fin nA, (a i - c) ^ 2\n    let SB := fun c : ℝ => ∑ j : Fin nB, (b j - c) ^ 2\n    SA m + SB m = SA mA + SB mB + w * (mA - mB) ^ 2",
+      "drifted": [
+        {
+          "id": "chan-empty-shard.allow-empty",
+          "flaw": "junk_values",
+          "also": [
+            "hypotheses",
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ nA nB : ℕ, ∀ (a : Fin nA → ℝ) (b : Fin nB → ℝ),\n    let mA := (∑ i : Fin nA, a i) / (nA : ℝ)\n    let mB := (∑ j : Fin nB, b j) / (nB : ℝ)\n    let m := ((nA : ℝ) * mA + (nB : ℝ) * mB) / ((nA : ℝ) + (nB : ℝ))\n    let w : ℝ := 1 / (1 / (nA : ℝ) + 1 / (nB : ℝ))\n    let SA := fun c : ℝ => ∑ i : Fin nA, (a i - c) ^ 2\n    let SB := fun c : ℝ => ∑ j : Fin nB, (b j - c) ^ 2\n    SA m + SB m = SA mA + SB mB + w * (mA - mB) ^ 2",
+          "why": "两片都须非空。若 A 为空、B 只有样本 1，Lean 把 mA 和 1/nA 都算成 0，使 w=1。合并平方和实际为 0，右边却多出 1。"
+        }
+      ]
+    },
+    {
+      "id": "kl-pinsker-log-zero",
+      "level": "basic",
+      "label": "Theorem 10",
+      "paper": "\\section{Bernoulli divergence}\n\\begin{theorem}\\label{t10}\nFor real $0<p<1$ and $0<q<1$, the Pinsker bound in nats is\n$p\\log(p/q)+(1-p)\\log((1-p)/(1-q))\\ge2(p-q)^2$, where $\\log$ is natural.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ p q : ℝ, 0 < p → p < 1 → 0 < q → q < 1 →\n    2 * (p - q) ^ 2 ≤\n      p * Real.log (p / q) + (1 - p) * Real.log ((1 - p) / (1 - q))",
+      "drifted": [
+        {
+          "id": "kl-pinsker-log-zero.closed-reference",
+          "flaw": "junk_values",
+          "also": [
+            "bounds"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ p q : ℝ, 0 < p → p < 1 → 0 ≤ q → q ≤ 1 →\n    2 * (p - q) ^ 2 ≤\n      p * Real.log (p / q) + (1 - p) * Real.log ((1 - p) / (1 - q))",
+          "why": "把 q 的开区间闭合后，q=0 时 p/q 在 Lean 中为 0，Real.log 0 也是 0。取 p=1/2，剩余对数项为负，无法给出正下界；q=1 时另一项同样触发除零。"
+        }
+      ]
+    },
+    {
+      "id": "lsmooth-wrong-sign",
+      "level": "hard",
+      "label": "Proposition 6.1",
+      "paper": "\\section{Smooth losses}\nLet $L>0$. A real loss $f: \\mathbb R\\to\\mathbb R$ has derivative $g$ everywhere with $|g(u)-g(v)|\\le L|u-v|$ for all real $u,v$.\n\\begin{lemma}\\label{quad}\nFor all real $x,y$, $f(y)\\le f(x)+g(x)(y-x)+\\frac L2(y-x)^2$.\n\\end{lemma}\n\\section{One-step decrease}\nFor a real displacement $h$, record the decrease $D(x,h)=f(x)-f(x-h)$.\n\\begin{proposition}\\label{p61}\nFor all real $x,h$, $D(x,h)\\ge h g(x)+\\frac L2 h^2$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (L : ℝ) (f g : ℝ → ℝ), 0 < L →\n    (∀ t : ℝ, HasDerivAt f (g t) t) →\n    (∀ u v : ℝ, |g u - g v| ≤ L * |u - v|) →\n    ∀ x h : ℝ, f x - f (x - h) ≥ h * g x + (L / 2) * h ^ 2",
+      "drifted": [
+        {
+          "id": "lsmooth-wrong-sign.corrected-remainder",
+          "flaw": "as_printed",
+          "lean": "def claim_1 : Prop :=\n  ∀ (L : ℝ) (f g : ℝ → ℝ), 0 < L →\n    (∀ t : ℝ, HasDerivAt f (g t) t) →\n    (∀ u v : ℝ, |g u - g v| ≤ L * |u - v|) →\n    ∀ x h : ℝ, f x - f (x - h) ≥ h * g x - (L / 2) * h ^ 2",
+          "why": "命题印的是下降量下界 hg(x)+(L/2)h²。由前面的引理可推出减号版本，但把加号改为减号是擅自修正印刷错误。"
+        }
+      ]
+    },
+    {
+      "id": "soft-thresh-neg-lam",
+      "level": "basic",
+      "label": "Proposition 12",
+      "paper": "\\section{Scalar soft thresholding}\n\\begin{proposition}\\label{p12}\nFor $x\\in\\mathbb R$ and $\\lambda\\ge0$, the point $s=\\max(x-\\lambda,0)-\\max(-x-\\lambda,0)$ minimizes $F(z)=\\frac12(z-x)^2+\\lambda|z|$ over all real $z$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ x lam : ℝ, 0 ≤ lam →\n    let s := max (x - lam) 0 - max (-x - lam) 0\n    let F := fun z : ℝ => (z - x) ^ 2 / 2 + lam * |z|\n    ∀ z : ℝ, F s ≤ F z",
+      "drifted": [
+        {
+          "id": "soft-thresh-neg-lam.signed-penalty",
+          "flaw": "bounds",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ x lam : ℝ,\n    let s := max (x - lam) 0 - max (-x - lam) 0\n    let F := fun z : ℝ => (z - x) ^ 2 / 2 + lam * |z|\n    ∀ z : ℝ, F s ≤ F z",
+          "why": "原文只允许非负阈值。取 λ=−1、x=0 时，公式给出 s=0，但 F(1)=−1/2 小于 F(0)=0。"
+        },
+        {
+          "id": "soft-thresh-neg-lam.one-comparator",
+          "flaw": "quantifiers",
+          "lean": "def claim_1 : Prop :=\n  ∀ x lam : ℝ, 0 ≤ lam →\n    let s := max (x - lam) 0 - max (-x - lam) 0\n    let F := fun z : ℝ => (z - x) ^ 2 / 2 + lam * |z|\n    ∃ z : ℝ, F s ≤ F z",
+          "why": "最小化要求与每个实数 z 比较。这里只需找到一个 z，取 z=s 即可，对任意候选点都成立。"
+        }
+      ]
+    },
+    {
+      "id": "laplacian-directed-graph",
+      "level": "hard",
+      "label": "Theorem 7.1",
+      "paper": "\\section{Network convention}\nEvery network has $n\\ge1$ vertices and a real weight matrix $W=W^\\top$ with nonnegative entries. Self-loops are allowed.\n\\section{Graph filter}\nWrite $d_i=\\sum_j W_{ij}$ and $(Lx)_i=d_ix_i-\\sum_j W_{ij}x_j$.\n\\begin{lemma}\\label{dc}\n$L$ annihilates constant signals.\n\\end{lemma}\n\\section{Dirichlet energy}\n\\begin{theorem}\\label{t71}\nFor any network and $x\\in\\mathbb R^n$,\n$\\sum_i x_i(Lx)_i=\\frac12\\sum_{i,j}W_{ij}(x_i-x_j)^2$.\n\\end{theorem}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ n : ℕ, 0 < n → ∀ W : Matrix (Fin n) (Fin n) ℝ,\n    W.transpose = W → (∀ i j : Fin n, 0 ≤ W i j) → ∀ x : Fin n → ℝ,\n    let d := fun i : Fin n => ∑ j : Fin n, W i j\n    let Lx := fun i : Fin n => d i * x i - (∑ j : Fin n, W i j * x j)\n    (∑ i : Fin n, x i * Lx i) =\n      (1 / 2 : ℝ) * (∑ i : Fin n, ∑ j : Fin n, W i j * (x i - x j) ^ 2)",
+      "drifted": [
+        {
+          "id": "laplacian-directed-graph.row-weights",
+          "flaw": "conventions",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 0 < n → ∀ W : Matrix (Fin n) (Fin n) ℝ,\n    (∀ i j : Fin n, 0 ≤ W i j) → ∀ x : Fin n → ℝ,\n    let d := fun i : Fin n => ∑ j : Fin n, W i j\n    let Lx := fun i : Fin n => d i * x i - (∑ j : Fin n, W i j * x j)\n    (∑ i : Fin n, x i * Lx i) =\n      (1 / 2 : ℝ) * (∑ i : Fin n, ∑ j : Fin n, W i j * (x i - x j) ^ 2)",
+          "why": "漏掉全文对称权重的约定。若仅有一条从第一个点到第二个点的单位有向边，x=(1,0) 时左端是 1，右端是 1/2。"
+        },
+        {
+          "id": "laplacian-directed-graph.double-count",
+          "flaw": "definitions",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ n : ℕ, 0 < n → ∀ W : Matrix (Fin n) (Fin n) ℝ,\n    W.transpose = W → (∀ i j : Fin n, 0 ≤ W i j) → ∀ x : Fin n → ℝ,\n    let d := fun i : Fin n => ∑ j : Fin n, W i j\n    let Lx := fun i : Fin n => d i * x i - (∑ j : Fin n, W i j * x j)\n    (∑ i : Fin n, x i * Lx i) =\n      (∑ i : Fin n, ∑ j : Fin n, W i j * (x i - x j) ^ 2)",
+          "why": "有序对求和会把每条无向边计入两次。去掉 1/2 后，两个顶点间仅有一条单位权边且 x=(1,0) 时，右端为 2，左端为 1。"
+        }
+      ]
+    },
+    {
+      "id": "flash-attn-overlap",
+      "level": "hard",
+      "label": "Proposition 8.1",
+      "paper": "\\section{FlashAttention row state}\nScores $a_i$ and scalar values $v_i$ are real, indexed by $i\\in\\mathbb N_0$. For a finite nonempty tile $S$ store $m_S=\\max_{i\\in S}a_i$ and the sums\n$Z(S,c)=\\sum_{i\\in S}e^{a_i-c}$, $V(S,c)=\\sum_{i\\in S}e^{a_i-c}v_i$ at $c=m_S$.\n\\begin{lemma}\\label{scale}\nFor any real $c$, $Z(S,c)=e^{m_S-c}Z(S,m_S)$.\n\\end{lemma}\n\\section{Block merge}\n\\begin{proposition}\\label{p81}\nFor disjoint tiles $S_1,S_2$, set $m_j=m_{S_j}$, $m=\\max(m_1,m_2)$ and $b_j=e^{m_j-m}$. The merged output is\n$\\frac{\\sum_{j=1}^2 b_j V(S_j,m_j)}{\\sum_{j=1}^2 b_j Z(S_j,m_j)}=\\frac{V(S_1\\cup S_2,m)}{Z(S_1\\cup S_2,m)}$.\n\\end{proposition}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (a v : ℕ → ℝ) (s1 s2 : Finset ℕ) (m1 m2 : ℝ),\n    Disjoint s1 s2 →\n    (∃ i ∈ s1, a i = m1) → (∀ i ∈ s1, a i ≤ m1) →\n    (∃ i ∈ s2, a i = m2) → (∀ i ∈ s2, a i ≤ m2) →\n    let Z := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c)\n    let V := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c) * v i\n    let m := max m1 m2\n    let b1 := Real.exp (m1 - m)\n    let b2 := Real.exp (m2 - m)\n    (b1 * V s1 m1 + b2 * V s2 m2) / (b1 * Z s1 m1 + b2 * Z s2 m2) =\n      V (s1 ∪ s2) m / Z (s1 ∪ s2) m",
+      "drifted": [
+        {
+          "id": "flash-attn-overlap.shared-keys",
+          "flaw": "hypotheses",
+          "lean": "def claim_1 : Prop :=\n  ∀ (a v : ℕ → ℝ) (s1 s2 : Finset ℕ) (m1 m2 : ℝ),\n    (∃ i ∈ s1, a i = m1) → (∀ i ∈ s1, a i ≤ m1) →\n    (∃ i ∈ s2, a i = m2) → (∀ i ∈ s2, a i ≤ m2) →\n    let Z := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c)\n    let V := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c) * v i\n    let m := max m1 m2\n    let b1 := Real.exp (m1 - m)\n    let b2 := Real.exp (m2 - m)\n    (b1 * V s1 m1 + b2 * V s2 m2) / (b1 * Z s1 m1 + b2 * Z s2 m2) =\n      V (s1 ∪ s2) m / Z (s1 ∪ s2) m",
+          "why": "漏了分块不相交条件，重叠位置被合并式重复计入。分数全为 0，S₁={0}、S₂={0,1}，值为 (1,0) 时，分块输出为 2/3，并集输出为 1/2。"
+        },
+        {
+          "id": "flash-attn-overlap.local-scales",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ (a v : ℕ → ℝ) (s1 s2 : Finset ℕ) (m1 m2 : ℝ),\n    Disjoint s1 s2 →\n    (∃ i ∈ s1, a i = m1) → (∀ i ∈ s1, a i ≤ m1) →\n    (∃ i ∈ s2, a i = m2) → (∀ i ∈ s2, a i ≤ m2) →\n    let Z := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c)\n    let V := fun (s : Finset ℕ) (c : ℝ) => ∑ i ∈ s, Real.exp (a i - c) * v i\n    let m := max m1 m2\n    (V s1 m1 + V s2 m2) / (Z s1 m1 + Z s2 m2) =\n      V (s1 ∪ s2) m / Z (s1 ∪ s2) m",
+          "why": "合并前没有把局部指数和转到同一基准。两个单元素块的分数为 0 和 log 3、值为 0 和 1 时，局部和直接相除得到 1/2，而全局结果为 3/4。"
+        }
+      ]
+    },
+    {
+      "id": "rope-wrong-rel-sign",
+      "level": "hard",
+      "label": "Lemma 9.1",
+      "paper": "\\section{Rotary coordinates}\nFor a fixed real frequency $\\theta$ and real offset $t$, set $c_t=\\cos(t\\theta)$ and $s_t=\\sin(t\\theta)$. Our active rotation is $R_t(a,b)=(c_t a-s_t b,s_t a+c_t b)$.\n\\begin{lemma}\\label{length}\n$R_t$ preserves Euclidean length.\n\\end{lemma}\n\\section{Relative indexing}\nThe query sits at $m$, the key at $n$, both nonnegative integers. The displacement from query to key is $\\delta=n-m$, taken in $\\mathbb R$.\n\\begin{lemma}\\label{l91}\nFor all positions, frequencies and $q,k\\in\\mathbb R^2$, $(R_m q)\\cdot(R_n k)=q\\cdot R_\\delta k$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (m n : ℕ) (θ : ℝ) (q k : ℝ × ℝ),\n    let R := fun (t : ℝ) (u : ℝ × ℝ) =>\n      (Real.cos (t * θ) * u.1 - Real.sin (t * θ) * u.2,\n       Real.sin (t * θ) * u.1 + Real.cos (t * θ) * u.2)\n    let dot := fun (u v : ℝ × ℝ) => u.1 * v.1 + u.2 * v.2\n    let δ := (n : ℝ) - (m : ℝ)\n    dot (R (m : ℝ) q) (R (n : ℝ) k) = dot q (R δ k)",
+      "drifted": [
+        {
+          "id": "rope-wrong-rel-sign.reverse-offset",
+          "flaw": "definitions",
+          "also": [
+            "conventions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (m n : ℕ) (θ : ℝ) (q k : ℝ × ℝ),\n    let R := fun (t : ℝ) (u : ℝ × ℝ) =>\n      (Real.cos (t * θ) * u.1 - Real.sin (t * θ) * u.2,\n       Real.sin (t * θ) * u.1 + Real.cos (t * θ) * u.2)\n    let dot := fun (u v : ℝ × ℝ) => u.1 * v.1 + u.2 * v.2\n    let δ := (m : ℝ) - (n : ℝ)\n    dot (R (m : ℝ) q) (R (n : ℝ) k) = dot q (R δ k)",
+          "why": "相对位移原为键位置减查询位置，这里反向相减。取 m=0、n=1、θ=π/2、q=(1,0)、k=(0,1)，左端为 −1，右端变成 1。"
+        },
+        {
+          "id": "rope-wrong-rel-sign.clipped-offset",
+          "flaw": "junk_values",
+          "also": [
+            "definitions"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (m n : ℕ) (θ : ℝ) (q k : ℝ × ℝ),\n    let R := fun (t : ℝ) (u : ℝ × ℝ) =>\n      (Real.cos (t * θ) * u.1 - Real.sin (t * θ) * u.2,\n       Real.sin (t * θ) * u.1 + Real.cos (t * θ) * u.2)\n    let dot := fun (u v : ℝ × ℝ) => u.1 * v.1 + u.2 * v.2\n    let δ := ((n - m : ℕ) : ℝ)\n    dot (R (m : ℝ) q) (R (n : ℝ) k) = dot q (R δ k)",
+          "why": "先做自然数减法会把负位移截成 0。m=1、n=0 时，原文需要旋转 −θ，这里却使用恒等变换。"
+        }
+      ]
+    },
+    {
+      "id": "adagrad-vacuous-eps",
+      "level": "basic",
+      "label": "Lemma 16",
+      "paper": "\\section{AdaGrad accumulator}\n\\begin{lemma}\\label{l16}\nFor every integer $T\\ge1$, real gradient sequence $(g_t)_{t\\ge0}$ and $\\varepsilon>0$, put $A_t=\\varepsilon+\\sum_{j=0}^{t-1}g_j^2$ (empty sum zero); then\n$\\sum_{t=0}^{T-1}g_t^2/\\sqrt{A_{t+1}}\\le2(\\sqrt{A_T}-\\sqrt{\\varepsilon})$.\n\\end{lemma}",
+      "faithful": "def claim_1 : Prop :=\n  ∀ (T : ℕ) (g : ℕ → ℝ) (ε : ℝ), 0 < T → 0 < ε →\n    let A := fun t : ℕ => ε + (∑ j ∈ Finset.range t, (g j) ^ 2)\n    (∑ t ∈ Finset.range T, (g t) ^ 2 / Real.sqrt (A (t + 1))) ≤\n      2 * (Real.sqrt (A T) - Real.sqrt ε)",
+      "drifted": [
+        {
+          "id": "adagrad-vacuous-eps.inconsistent-seed",
+          "flaw": "satisfiable",
+          "also": [
+            "hypotheses"
+          ],
+          "lean": "def claim_1 : Prop :=\n  ∀ (T : ℕ) (g : ℕ → ℝ) (ε : ℝ), 0 < T → (ε < 0 ∧ 0 < ε) →\n    let A := fun t : ℕ => ε + (∑ j ∈ Finset.range t, (g j) ^ 2)\n    (∑ t ∈ Finset.range T, (g t) ^ 2 / Real.sqrt (A (t + 1))) ≤\n      2 * (Real.sqrt (A T) - Real.sqrt ε)",
+          "why": "原文允许任意正的初值 ε。这里同时要求 ε<0 和 0<ε，没有任何实数满足，故不必检验累加不等式就能成立。"
+        },
+        {
+          "id": "adagrad-vacuous-eps.lagged-energy",
+          "flaw": "definitions",
+          "lean": "def claim_1 : Prop :=\n  ∀ (T : ℕ) (g : ℕ → ℝ) (ε : ℝ), 0 < T → 0 < ε →\n    let A := fun t : ℕ => ε + (∑ j ∈ Finset.range t, (g j) ^ 2)\n    (∑ t ∈ Finset.range T, (g t) ^ 2 / Real.sqrt (A t)) ≤\n      2 * (Real.sqrt (A T) - Real.sqrt ε)",
+          "why": "分母应含当前梯度的平方，改用 A_t 后少了这一项。T=1、ε=1、g₀=2 时，左端变为 4，大于 2(√5−1)。"
+        }
+      ]
+    }
+  ]
+}
