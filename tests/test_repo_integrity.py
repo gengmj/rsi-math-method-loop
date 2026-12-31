@@ -128,6 +128,11 @@ class PublicSnapshot(unittest.TestCase):
     def test_public_tree_privacy(self):
         # Tracked plus new publishable files, not .git history, local caches or ignored builds.
         paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT)
+        local = re.compile(
+            r"(?i)users[\\/]|admin(?:istrator)\b|backups[\\/]|论文\s*审计|研究\s*方向|"
+            r"auto[-_]research[-_]mimo|\b(?:user|personal|account|org)[_-]?id\b|"
+            r"[\w.-]+@[\w.-]+\.[a-z]{2,}"
+        )
         withheld = set()
         for result in (SOURCE/"runs").glob("*/result.json"):
             for claim in read(result)["claims"]:
@@ -139,10 +144,38 @@ class PublicSnapshot(unittest.TestCase):
         for raw in paths.split(b"\0"):
             if raw:
                 path = ROOT / raw.decode()
-                texts = strings(read(path)) if path.suffix == ".json" else [path.read_text(encoding="utf-8-sig")]
+                data = path.read_bytes()
+                if path.suffix.lower() in {".py", ".json", ".md"}:
+                    self.assertFalse(data.startswith(codecs.BOM_UTF8), path.relative_to(ROOT))
+                    self.assertFalse(b"\r" in data, path.relative_to(ROOT))
+                text = data.decode("utf-8")
+                texts = strings(json.loads(text)) if path.suffix == ".json" else [text]
                 content = "\n".join(texts)
+                self.assertFalse(local.search(raw.decode()) or local.search(content), path.relative_to(ROOT))
                 self.assertFalse(PRIVATE.search(content), path.relative_to(ROOT))
                 self.assertFalse(any(v in content for v in withheld), path.relative_to(ROOT))
+
+    def test_paper_cards_publish_only_public_evidence(self):
+        cards = [c for c in registry.load_methods() if "source_arxiv" in c]
+        lemmas = [r for r in load("methods/certified_mathlib_lemmas.json")
+                  if r["domain"].startswith("paper_")]
+        self.assertEqual((len(cards), len(lemmas)), (32, 128))
+        for card in cards:
+            self.assertEqual(set(card), {
+                "id", "track", "name", "source_arxiv", "bottleneck_pattern", "core_transformation",
+                "required_hypotheses", "failure_conditions", "variant_directions", "lean_theorems",
+                "lean_counterexamples", "keywords", "proven_variants",
+            })
+            self.assertEqual(card["lean_counterexamples"], [])
+            self.assertEqual(card["lean_theorems"], [])
+            for variant in card["proven_variants"]:
+                self.assertEqual(set(variant), {"task_id", "lean_theorem", "summary", "verified_at"})
+        forbidden = re.compile(
+            r"(?i)https?://|source_(?:file|target)|audit_boundaries|clue_pending|\bL[01]\s+fail|"
+            r"\b(?:bug|fail|failed|counterexample|unconfirmed)\b|反例|证伪|待核|疑似漏洞"
+        )
+        for obj in [*cards, *lemmas, load("audits/semantic_drift_audit_summary.json")]:
+            self.assertFalse(any(forbidden.search(s) for s in strings(obj)), obj.get("id", "audit"))
 
     def test_learned_card_privacy(self):
         for key in (learned.FM, learned.EF, "review_fidelity_cards"):

@@ -8,7 +8,19 @@
       "additionalProperties": false,
       "properties": {
         "benchmark": {"$ref": "#/$defs/asset"},
-        "audit": {"$ref": "#/$defs/asset"}
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "count", "strict_ok", "submitted", "kernel_verified", "meta_passed"],
+          "properties": {
+            "file": {"type": "string", "minLength": 1},
+            "count": {"type": "integer", "minimum": 0},
+            "strict_ok": {"type": "integer", "minimum": 0},
+            "submitted": {"type": "integer", "minimum": 0},
+            "kernel_verified": {"type": "integer", "minimum": 0},
+            "meta_passed": {"type": "integer", "minimum": 0}
+          }
+        }
       }
     },
     "paired_corpus": {

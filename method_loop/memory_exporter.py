@@ -42,8 +42,12 @@ def _snapshot(root):
     paired = validate_corpus(root, compile_lean=False)["summary"]
     benchmark = "benchmarks/engineering_semantic_drift_probes.json"
     audit = "audits/semantic_drift_audit_summary.json"
+    summary = read(root / audit)
+    equiv = summary["non_vacuous_equiv"]
     drift = dict(benchmark=dict(file=benchmark, count=read(root / benchmark)["summary"]["probes"]),
-                 audit=dict(file=audit, count=read(root / audit)["audited"]))
+                 audit=dict(file=audit, count=summary["audited"], strict_ok=summary["strict_ok"],
+                            submitted=equiv["submitted"], kernel_verified=equiv["kernel_verified"],
+                            meta_passed=equiv["meta_passed"]))
     catalog = dict(semantic_drift=drift, theorems=theorems, debug_metrics=metrics, paired_corpus=paired,
                    domains={d: dict(audited_papers=counts[d], modelling_cards=models[d])
                             for d in sorted(counts.keys() | models.keys())},
@@ -93,8 +97,10 @@ def _skill(c, banks):
               "", "## 工程语义漂移：先盲读，再对照", "",
               f"`{benchmark['file']}`：{benchmark['count']} 道工程探针。每次只展示原文、标签和一个命题，"
               "独立复述后再核对八项 CHECKLIST。按题族切分，隐藏答案和解释。",
-              f"`{audit['file']}`：前六批 {audit['count']} 条定理的盲读与非空洞等价审计。"
-              "只有严格通过的命题进入 Lean 等价检查；复用前先查 `as_printed` 中的文字差异。",
+              f"`{audit['file']}`：第 1–6、9–10 批共盲审 {audit['count']} 条定理，"
+              f"{audit['strict_ok']} 条严格通过并送检，Lean v4.36.0 内核与 Meta "
+              f"`checkNonVacuousEquiv` 通过 {audit['meta_passed']}/{audit['submitted']}。"
+              "复用前先查 `as_printed` 中的文字差异。",
               "", "## 提交前自检：先查高频语义偏移", ""]
     for r in sorted(banks["review_fidelity_cards"], key=lambda r: (-r["evidence_count"], r["id"])):
         lines.append(f"- **{r['title']}**（{r['evidence_count']} 份）：{r['rule']}。{r['fix_strategy']}")
@@ -110,7 +116,8 @@ def _skill(c, banks):
               "例如运行 `python -m method_loop.compact_context --query \"Compact WY orthogonality defect\" --json`，"
               "先核对卡片前提，再按 `proven_variants` 中的定理名查找可内联的证明。", ""]
     for r in banks["proof_methods"]:
-        lines += [f"- **{r['id']} · {r['name']}**：{r['core_transformation']}",
+        citation = f"（arXiv:{r['source_arxiv']}）" if "source_arxiv" in r else ""
+        lines += [f"- **{r['id']} · {r['name']}**{citation}：{r['core_transformation']}",
                   "  前提：" + "；".join(r["required_hypotheses"]),
                   "  失效边界：" + "；".join(r["failure_conditions"])]
     lines += ["", "## Lean 4.36：从诊断找修复卡", ""]

@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 103)
+        self.assertEqual(len(methods), 135)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -100,9 +100,21 @@ class CompactContextTest(unittest.TestCase):
                 bundle = cc.build_context_bundle(query, domain=domain)
                 self.assertEqual(bundle["mode"], "v4_gated")
                 self.assertTrue(bundle["abstained"])
-                self.assertTrue(all(not ids for ids in bundle["selected_ids"].values()))
+                self.assertEqual(bundle["selected_ids"],
+                                 dict(methods=[], lemmas=[], review=[], errors=[]), (query, domain))
                 self.assertEqual(bundle["text"], "\n".join(cc.OFFICIAL_RULES))
                 self.assertEqual(cc.build_context(query, include_protocol=False), "")
+
+    def test_paper_queries_return_both_card_and_certified_lemma(self):
+        for query, card, lemma in (
+            ("Orrery centered CRT reconstruction", "M-MIXPREC-03", "orrery_centered_crt_reconstruct"),
+            ("network coding shared cut transcript", "M-COMM-20", "net_coding_vs_routing_shared_cut_transcript"),
+            ("pinwheel agent window capacity", "M-HW-19", "pinwheel_realtime_agent_window_capacity"),
+        ):
+            with self.subTest(query=query):
+                selected = cc.build_context_bundle(query)["selected_ids"]
+                self.assertIn(card, selected["methods"])
+                self.assertIn(lemma, selected["lemmas"])
 
     def test_strong_matches(self):
         for query, expected in (
@@ -265,7 +277,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 317)
+        self.assertEqual(len(entries), 445)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:

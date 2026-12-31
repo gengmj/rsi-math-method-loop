@@ -6,7 +6,11 @@
     },
     "audit": {
       "file": "audits/semantic_drift_audit_summary.json",
-      "count": 192
+      "count": 320,
+      "strict_ok": 313,
+      "submitted": 313,
+      "kernel_verified": 313,
+      "meta_passed": 313
     }
   },
   "theorems": [
@@ -500,12 +504,12 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 103,
+      "count": 135,
       "file": "methods/library.json",
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },
     "certified_mathlib_lemmas": {
-      "count": 317,
+      "count": 445,
       "file": "methods/certified_mathlib_lemmas.json",
       "summary": "独立认证的 Mathlib 引理、证明与公理依赖"
     },

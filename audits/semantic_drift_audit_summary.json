@@ -1,5 +1,5 @@
 {
-  "scope": "Waves 1–6 engineering lemmas",
+  "scope": "Waves 1–6 engineering lemmas and Waves 9–10 lemmas drawn from 32 arXiv papers",
   "lean_version": "v4.36.0",
   "protocol": "Blind readback of each Lean proposition before comparison with its prose. Only strict ok verdicts passing all eight CHECKLIST items entered equivalence checking.",
   "checklist": [
@@ -12,14 +12,37 @@
     "junk_values",
     "as_printed"
   ],
-  "audited": 192,
-  "strict_ok": 185,
+  "audited": 320,
+  "strict_ok": 313,
   "non_vacuous_equiv": {
     "checker": "checkNonVacuousEquiv",
-    "submitted": 185,
-    "kernel_verified": 185,
-    "criterion": "Lean checked each structural equivalence proof. The Meta check requires both directions to use their premises and rejects reuse of the original proof or independent truth-value shortcuts."
+    "submitted": 313,
+    "kernel_verified": 313,
+    "criterion": "Lean checked each structural equivalence proof. The Meta check requires both directions to use their premises and rejects reuse of the original proof or independent truth-value shortcuts.",
+    "meta_passed": 313
   },
+  "cohorts": [
+    {
+      "waves": "Waves 1–6",
+      "audited": 192,
+      "strict_ok": 185,
+      "prose_discrepancies": 7,
+      "submitted": 185,
+      "kernel_verified": 185,
+      "meta_passed": 185,
+      "shards": 8
+    },
+    {
+      "waves": "Waves 9–10",
+      "audited": 128,
+      "strict_ok": 128,
+      "prose_discrepancies": 0,
+      "submitted": 128,
+      "kernel_verified": 128,
+      "meta_passed": 128,
+      "shards": 8
+    }
+  ],
   "as_printed": [
     {
       "name": "pam_constellation_average_energy_identity",

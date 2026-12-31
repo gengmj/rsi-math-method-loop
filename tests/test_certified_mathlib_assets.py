@@ -457,6 +457,234 @@ DOMAIN_CARDS = {
         "weighted_least_squares_normal_eq_opt",
         "mad_le_std_deviation_cauchy_bound",
     }),
+    # Wave 9
+    "M-MIXPREC-03": ("paper_orrery_sparse_fp64_emul", {
+        "orrery_centered_crt_reconstruct",
+        "orrery_certified_column_relative_error",
+        "orrery_directed_column_guard",
+        "orrery_residual_entry_holder",
+    }),
+    "M-HWCTRL-04": ("paper_witcert_kv_quant_gating", {
+        "witcert_blockwise_token_refinement",
+        "witcert_softmax_eform_tv",
+        "witcert_softmax_two_sided_tv",
+        "witcert_tier_a_band_logit",
+    }),
+    "M-MIXPREC-04": ("paper_ozaki2_crt_block_lu", {
+        "ozaki2_crt_centered_dot_recovery",
+        "ozaki2_gemm_quantization_certificate",
+        "ozaki2_lu_componentwise_history_growth",
+        "ozaki2_scalar_entry_bit_gap",
+    }),
+    "M-HW-16": ("paper_memory_energy_law", {
+        "kv_capacity_uncovered_energy",
+        "ring_half_orbit_phase_sum",
+        "ring_seed_rotation_floor",
+        "volatile_sync_rent_bridge",
+    }),
+    "M-HW-17": ("paper_orbit_distributed_sym", {
+        "orbit_causal_receive_projection",
+        "orbit_certified_unique_representative",
+        "orbit_finish_time_range",
+        "orbit_retained_coordinate_count",
+    }),
+    "M-HW-18": ("paper_round_robin_lpt_sched", {
+        "rr_bf_one_block_gap_contraction",
+        "rr_bf_run_spread_gap_envelope",
+        "rr_bf_top_k_range_cost",
+        "rr_lpt_cutoff_smallest_sum",
+    }),
+    "M-ISAC-06": ("paper_mimo_isac_crb_rate", {
+        "mimo_isac_crb_freeze_threshold",
+        "mimo_isac_crb_hessian_modes",
+        "mimo_isac_crb_schur_wishart_psd",
+        "mimo_isac_crb_waterfill_minimum",
+    }),
+    "M-COMM-14": ("paper_onebit_mimo_capacity", {
+        "onebit_mimo_bit_posterior_variance",
+        "onebit_mimo_golden_kl_decomposition",
+        "onebit_mimo_line_mixture_supermodular",
+        "onebit_mimo_scaled_curvature_psd",
+    }),
+    "M-COMM-15": ("paper_symbol_pair_wei_duality", {
+        "symbolPairWei_projective_neighborhood_rank",
+        "symbolPairWei_quotient_profile_minimum",
+        "symbolPairWei_reflected_multiplicity",
+        "symbolPairWei_support_neighborhood_iff",
+    }),
+    "M-COMM-16": ("paper_minimal_binary_lrc_codes", {
+        "binaryLrc_affine_puncture_min_weight",
+        "binaryLrc_dense_translate_repair",
+        "binaryTrace_ashikhminBarg_minimal",
+        "binaryTrace_cartesian_hamming_weight",
+    }),
+    "M-DSP-09": ("paper_phase_quantized_music_doa", {
+        "pqmusic_dirichlet_chord_bound",
+        "pqmusic_harmonic_index_iff",
+        "pqmusic_offdiag_steering_covariance",
+        "pqmusic_unaliased_leakage_limit",
+    }),
+    "M-SUBSP-10": ("paper_randomized_tucker_tt_svd", {
+        "t3_rsvd_gap_weighted_tail",
+        "t3_rsvd_power_sketch_diagonal",
+        "t3_rsvd_projected_error_split",
+        "t3_tucker_kronecker_core_energy",
+    }),
+    "M-GSP-02": ("paper_lanczos_graph_lowpass", {
+        "lanczos_inverse_polynomial_lowpass",
+        "lanczos_lowband_spectral_coverage",
+        "lanczos_ritz_galerkin_residual",
+        "lanczos_signed_jacobi_scaling",
+    }),
+    "M-DSP-10": ("paper_klt_ar_symmetry_groups", {
+        "klt_ar_corner_covariance_rank",
+        "klt_ar_distinct_lag_permutations",
+        "klt_ar_positive_pole_symbol_strict",
+        "klt_ar_secular_cauchy_eigenspace",
+    }),
+    "M-DATA-08": ("paper_continual_fdp_composition", {
+        "cpc_fdp_balanced_attack_excess",
+        "cpc_fdp_remaining_cdf_creation",
+        "cpc_fdp_rr_excess_rescaling",
+        "cpc_fdp_tradeoff_order_not_level_order",
+    }),
+    "M-OPT-06": ("paper_robust_lasso_opnorm_amp", {
+        "opnorm_lasso_adversarial_residual_max",
+        "opnorm_lasso_amp_radial_cap",
+        "opnorm_lasso_joint_dual_max",
+        "opnorm_lasso_threshold_box_distance",
+    }),
+    # Wave 10
+    "M-SUBSP-11": ("paper_nla_involution_alg", {
+        "nla_involution_alg_corner_sqrt_transport",
+        "nla_involution_alg_householder_any_root",
+        "nla_involution_alg_split_qr_double_lr",
+        "nla_involution_alg_svd_qr_gram_swap",
+    }),
+    "M-SUBSP-12": ("paper_star_algebra_tensor_svd", {
+        "star_algebra_svd_gram_conjugate_powers",
+        "star_algebra_svd_nilpotent_right_ideal_descent",
+        "star_algebra_svd_rank_one_perturbation_norm_rigidity",
+        "star_algebra_tensor_svd_projector_frobenius_split",
+    }),
+    "M-SUBSP-13": ("paper_krylov_laplace_conv", {
+        "krylov_laplace_box_product_tail",
+        "krylov_laplace_paired_gmres_polynomial",
+        "krylov_laplace_pullback_rayleigh_error",
+        "krylov_laplace_singular_to_ritz_product",
+    }),
+    "M-DATA-09": ("paper_1lipschitz_vec_networks", {
+        "lipvec_isometric_chord_rigidity",
+        "lipvec_kkt_cesaro_pointwise_rate",
+        "lipvec_maxaffine_kkt_state_norm",
+        "lipvec_net_interpolation_uniform_error",
+    }),
+    "M-HWCTRL-05": ("paper_seamforge_formal_phys", {
+        "seamforge_arrhenius_viscosity_pade_envelope",
+        "seamforge_neohookean_shear_chord_iff",
+        "seamforge_qldpc_disjoint_hook_fault_weight",
+        "seamforge_yeoh_modulus_false_pass_wedge",
+    }),
+    "M-DATA-10": ("paper_byzantine_grad_verify", {
+        "byzantine_grad_verify_appended_geometric_medians",
+        "byzantine_grad_verify_centered_clip_honest_mean",
+        "byzantine_grad_verify_krum_counting_factor_lt_five_iff",
+        "byzantine_grad_verify_trimmed_mean_honest_deviation",
+    }),
+    "M-DATA-11": ("paper_sketched_influence_proj", {
+        "sketched_influence_proj_gram_score_mse",
+        "sketched_influence_proj_kron_secant_obstruction",
+        "sketched_influence_proj_rank_gap_damping_floor",
+        "sketched_influence_proj_zero_ridge_affine_error",
+    }),
+    "M-MIXPREC-05": ("paper_binary_hypercube_quant", {
+        "binary_hypercube_quant_ising_gram_expansion",
+        "binary_hypercube_quant_radial_alignment_floor",
+        "binary_hypercube_quant_strict_primal_minima",
+        "binary_hypercube_quant_threshold_cell_distortion",
+    }),
+    "M-DSP-11": ("paper_binary_seq_psl_bound", {
+        "binary_seq_psl_endpoint_hexagon_quadratic",
+        "binary_seq_psl_galois_interval_reduction",
+        "binary_seq_psl_negaperiodic_resonance",
+        "binary_seq_psl_sample_centering_correction",
+    }),
+    "M-COMM-17": ("paper_list_estimation_bounds", {
+        "list_estimation_bounds_cell_entropy_power",
+        "list_estimation_bounds_convex_shared_candidate",
+        "list_estimation_bounds_czz_topk_miss",
+        "list_estimation_bounds_uncovered_risk",
+    }),
+    "M-COMM-18": ("paper_mimo_covert_awgn", {
+        "mimo_covert_awgn_expurgation_retention",
+        "mimo_covert_awgn_kld_mode_ceiling",
+        "mimo_covert_awgn_second_order_gap",
+        "mimo_covert_awgn_shifted_gsvd_power",
+    }),
+    "M-COMM-19": ("paper_binary_code_constr_x", {
+        "binary_code_constr_x_graded_deficit_average",
+        "binary_code_constr_x_odd_block_puncture_saving",
+        "binary_code_constr_x_rank_two_tail_uniqueness",
+        "binary_code_constr_x_simplex_support_minimum",
+    }),
+    "M-COMM-20": ("paper_net_coding_vs_routing", {
+        "net_coding_vs_routing_four_component_recursion",
+        "net_coding_vs_routing_packet_defect_rank",
+        "net_coding_vs_routing_shared_cut_transcript",
+        "net_coding_vs_routing_shared_edge_path_load",
+    }),
+    "M-DSP-12": ("paper_sinc_spectral_landau", {
+        "sinc_spectral_landau_box_convolution_outer_piece",
+        "sinc_spectral_landau_cantor_cluster_multiplicity",
+        "sinc_spectral_landau_cosine_gram_dirichlet_square",
+        "sinc_spectral_landau_eigenfilter_parity_zeros",
+    }),
+    "M-OPT-07": ("paper_matrix_cgmt_minmax", {
+        "matrix_cgmt_minmax_gram_sqrt_trace_defect",
+        "matrix_cgmt_minmax_joint_perturbation_envelope",
+        "matrix_cgmt_minmax_nested_saddle_attainment",
+        "matrix_cgmt_minmax_signed_saddle_stability",
+    }),
+    "M-HW-19": ("paper_pinwheel_realtime_sched", {
+        "pinwheel_realtime_agent_window_capacity",
+        "pinwheel_realtime_compression_gap_iff",
+        "pinwheel_realtime_doubling_long_agent_collision",
+        "pinwheel_realtime_ruler_cover_iff",
+    }),
+}
+PAPER_SOURCES = {
+    "M-MIXPREC-03": "2612.44817v1",
+    "M-HWCTRL-04": "2607.28699v3",
+    "M-MIXPREC-04": "2612.11504v1",
+    "M-HW-16": "2609.00744v2",
+    "M-HW-17": "2612.36121v1",
+    "M-HW-18": "2612.46879v1",
+    "M-ISAC-06": "2612.27528v1",
+    "M-COMM-14": "2612.27133v2",
+    "M-COMM-15": "2612.43512v1",
+    "M-COMM-16": "2612.34451v1",
+    "M-DSP-09": "2612.09644v1",
+    "M-SUBSP-10": "2612.48340v1",
+    "M-GSP-02": "2609.29086v3",
+    "M-DSP-10": "2611.11624v2",
+    "M-DATA-08": "2612.46870v1",
+    "M-OPT-06": "2612.33678v1",
+    "M-SUBSP-11": "2611.14831v2",
+    "M-SUBSP-12": "2610.40450v1",
+    "M-SUBSP-13": "2610.14946v2",
+    "M-DATA-09": "2612.03560v1",
+    "M-HWCTRL-05": "2612.47360v1",
+    "M-DATA-10": "2612.46395v1",
+    "M-DATA-11": "2612.47336v1",
+    "M-MIXPREC-05": "2612.46560v1",
+    "M-DSP-11": "2612.28471v1",
+    "M-COMM-17": "2612.38721v1",
+    "M-COMM-18": "2612.43298v1",
+    "M-COMM-19": "2612.30175v1",
+    "M-COMM-20": "2612.40124v1",
+    "M-DSP-12": "2611.08401v1",
+    "M-OPT-07": "2612.44434v1",
+    "M-HW-19": "2612.45509v1",
 }
 NAMES.update(name for _, names in DOMAIN_CARDS.values() for name in names)
 FRONTIER = {"M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02", "M-ALG-01", "M-ALG-02"}
@@ -472,10 +700,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
         schema = load("certified_mathlib_lemmas_schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(entries)
-        self.assertEqual((schema["minItems"], schema["maxItems"]), (317, 317))
-        self.assertEqual(len(entries), 317)
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (445, 445))
+        self.assertEqual(len(entries), 445)
         self.assertEqual({entry["name"] for entry in entries}, NAMES)
-        self.assertEqual(len({entry["id"] for entry in entries}), 317)
+        self.assertEqual(len({entry["id"] for entry in entries}), 445)
         for entry in entries:
             with self.subTest(name=entry["name"]):
                 self.assertEqual(set(entry), FIELDS)
@@ -518,8 +746,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         library = load("library.json")
         Draft202012Validator(load("schema.json")).validate(library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 103)
-        self.assertEqual(len({card["id"] for card in methods}), 103)
+        self.assertEqual(len(methods), 135)
+        self.assertEqual(len({card["id"] for card in methods}), 135)
         cards = {card["id"]: card for card in methods}
         self.assertTrue(FRONTIER | DOMAIN_CARDS.keys() <= cards.keys())
         self.assertEqual(cards["M-REL-01"]["lean_theorems"], [
@@ -545,7 +773,9 @@ class CertifiedMathlibAssets(unittest.TestCase):
         entries = {entry["name"]: entry for entry in load("certified_mathlib_lemmas.json")}
         generic = {"graph", "bound", "measure", "finite", "martingale", "concentration", "inequality"}
         coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc", "channel_coding_bounds",
-                  "polar_bch_coding_algebra"}
+                  "polar_bch_coding_algebra", "paper_symbol_pair_wei_duality",
+                  "paper_minimal_binary_lrc_codes", "paper_binary_code_constr_x",
+                  "paper_net_coding_vs_routing"}
         for card_id, (domain, expected) in DOMAIN_CARDS.items():
             with self.subTest(card=card_id):
                 card = cards[card_id]
@@ -569,6 +799,25 @@ class CertifiedMathlibAssets(unittest.TestCase):
                     self.assertEqual(variant["task_id"], "generic:" + name)
                     self.assertIn("Lean v4.36.0 独立", variant["summary"])
                     self.assertEqual(datetime.fromisoformat(variant["verified_at"]).tzinfo, timezone.utc)
+
+    def test_paper_cards_cite_the_matching_version_and_cover_two_waves(self):
+        cards = {c["id"]: c for c in load("library.json")["methods"]}
+        self.assertEqual(len(set(PAPER_SOURCES.values())), 32)
+        self.assertEqual({key for key, (d, _) in DOMAIN_CARDS.items() if d.startswith("paper_")},
+                         PAPER_SOURCES.keys())
+        entries = load("certified_mathlib_lemmas.json")
+        for offset, start in ((0, 317), (16, 381)):
+            wave = list(PAPER_SOURCES)[offset:offset + 16]
+            expected = {name for key in wave for name in DOMAIN_CARDS[key][1]}
+            self.assertEqual(len(expected), 64)
+            self.assertEqual({r["name"] for r in entries[start:start + 64]}, expected)
+            for key in wave:
+                card = cards[key]
+                self.assertEqual(card["source_arxiv"], PAPER_SOURCES[key])
+                for field in ("name", "bottleneck_pattern", "core_transformation",
+                              "required_hypotheses", "failure_conditions", "variant_directions"):
+                    for text in strings(card[field]):
+                        self.assertRegex(text, r"[一-鿿].* / .*[A-Za-z]", (key, field))
 
     def test_engineering_drift_probes_and_audit(self):
         benchmark = load("../benchmarks/engineering_semantic_drift_probes.json")
@@ -605,10 +854,18 @@ class CertifiedMathlibAssets(unittest.TestCase):
             for claim in claims:
                 self.assertTrue(claim.startswith("def claim_1 : Prop :="))
 
-        self.assertEqual((audit["audited"], audit["strict_ok"]), (192, 185))
+        self.assertEqual((audit["audited"], audit["strict_ok"]), (320, 313))
         equiv = audit["non_vacuous_equiv"]
         self.assertEqual(equiv["checker"], "checkNonVacuousEquiv")
-        self.assertEqual((equiv["submitted"], equiv["kernel_verified"]), (185, 185))
+        self.assertEqual((equiv["submitted"], equiv["kernel_verified"], equiv["meta_passed"]),
+                         (313, 313, 313))
+        cohorts = audit["cohorts"]
+        self.assertEqual([(c["waves"], c["audited"], c["strict_ok"], c["prose_discrepancies"])
+                          for c in cohorts], [("Waves 1–6", 192, 185, 7), ("Waves 9–10", 128, 128, 0)])
+        self.assertEqual(cohorts[1]["shards"], 8)
+        for key in ("submitted", "kernel_verified", "meta_passed"):
+            self.assertEqual([c[key] for c in cohorts], [185, 128])
+            self.assertEqual(sum(c[key] for c in cohorts), equiv[key])
         items = audit["as_printed"]
         self.assertEqual(len(items), audit["audited"] - audit["strict_ok"])
         self.assertCountEqual([r["name"] for r in items], [

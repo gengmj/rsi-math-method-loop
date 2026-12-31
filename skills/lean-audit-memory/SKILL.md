@@ -87,7 +87,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 ## 工程语义漂移：先盲读，再对照
 
 `benchmarks/engineering_semantic_drift_probes.json`：80 道工程探针。每次只展示原文、标签和一个命题，独立复述后再核对八项 CHECKLIST。按题族切分，隐藏答案和解释。
-`audits/semantic_drift_audit_summary.json`：前六批 192 条定理的盲读与非空洞等价审计。只有严格通过的命题进入 Lean 等价检查；复用前先查 `as_printed` 中的文字差异。
+`audits/semantic_drift_audit_summary.json`：第 1–6、9–10 批共盲审 320 条定理，313 条严格通过并送检，Lean v4.36.0 内核与 Meta `checkNonVacuousEquiv` 通过 313/313。复用前先查 `as_printed` 中的文字差异。
 
 ## 提交前自检：先查高频语义偏移
 
@@ -118,7 +118,7 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 
 ## 证明方法与失效边界
 
-从 `methods/library.json` 的 103 张双语证明方法卡和 `methods/certified_mathlib_lemmas.json` 的 317 条独立认证 Mathlib 引理中按需检索。
+从 `methods/library.json` 的 135 张双语证明方法卡和 `methods/certified_mathlib_lemmas.json` 的 445 条独立认证 Mathlib 引理中按需检索。
 例如运行 `python -m method_loop.compact_context --query "Compact WY orthogonality defect" --json`，先核对卡片前提，再按 `proven_variants` 中的定理名查找可内联的证明。
 
 - **M-GRAPH-01 · 删边单调性 → 最小超限构造归约**：利用删除单元素不破坏合法性（Hereditary P），通过连续删除 d = xs.length - (k + 1) 个元素（xs.drop d），将任意尺寸 > k 的合法构造归约到尺寸恰好为 k + 1 的最小超限构造，从而只需排除长度 = k + 1 的情形。
@@ -430,6 +430,102 @@ description: 为官方整篇审计包提供提交前语义自检、内联证明�
 - **M-AUDIT-05 · 中位数与稳健统计 / Robust statistics and median loss**：以中位数两侧计数比较绝对损失；对中心化样本使用柯西不等式，正规方程消去加权交叉项。 / Count both sides of the median and apply Cauchy after centering.
   前提：保留重复观测，相关系数要求两列方差为正，最小二乘权重非负 / Keep ties, check both variances and use nonnegative weights
   失效边界：偶数样本最优点可不唯一；此处 MAD 是均值绝对离差 / Medians may tie; MAD here means mean absolute deviation
+- **M-MIXPREC-03 · 稀疏 FP64 仿真的列误差证书 / Orrery sparse FP64 column certificates**（arXiv:2612.44817v1）：平移半个模积后取余，再用行残差绝对值之和控制列误差。 / Shift before reduction, then weight absolute row sums by column maxima.
+  前提：模数为正且两两互素，权重满足逐平面同余 / Use positive coprime moduli and check each weight congruence
+  失效边界：中心区间右端不取，最终舍入另计 / Exclude the right endpoint and budget final rounding separately
+- **M-HWCTRL-04 · KV 量化门控 / WitCert attention gating**（arXiv:2607.28699v3）：按完整旋转对分带，累加查询与残差的范数乘积，再用指数权重控制总变差。 / Group RoPE pairs, sum products of band norms and control total variation via exponential weights.
+  前提：固定查询和词元，归一化因子为正 / Fix the query and token and require a positive normalizer
+  失效边界：零质量词元不能作分母 / Never divide by a zero token mass
+- **M-MIXPREC-04 · 分块 LU 的模重构 / Ozaki-II block LU recovery**（arXiv:2612.11504v1）：先限制整数点积幅值，再展开两侧量化误差与交叉项，逐块传播历史误差。 / Cap integer dot products, expand both quantization errors and their cross term, then propagate update history.
+  前提：检查总模积与居中范围，传播因子至少为一 / Check the full modulus and centered range; use growth factors at least one
+  失效边界：量化预算不含输出舍入 / Quantization excludes output rounding
+- **M-HW-16 · 内存驻留能耗 / Memory residency energy**（arXiv:2609.00744v2）：以容量除以块长并上取整，逐步累加未覆盖量，按较低的单位成本计价。 / Round capacity up to blocks, sum uncovered demand and charge the cheaper unit cost.
+  前提：块长为正，两种单位成本非负 / Use positive block size and nonnegative unit costs
+  失效边界：不同执行的峰值不能相加 / Keep peak costs tied to one execution
+- **M-HW-17 · 分布式事件的轨道压缩 / ORBIT distributed event reduction**（arXiv:2612.36121v1）：把每个省略的进程映到保留代表，再用重标号不变性证明完成时间值域相同。 / Map omitted ranks to retained representatives and transport finish times by relabeling.
+  前提：轨道覆盖全部进程，保留事件与原事件一致 / Cover all ranks and preserve retained events
+  失效边界：代表唯一不保证置换唯一 / A unique representative need not determine a permutation
+- **M-HW-18 · 轮转调度的负载极差 / Round-robin LPT load spread**（arXiv:2612.46879v1）：反向配对已有负载与新作业，分别控制完整极差和删去端点后的极差。 / Pair loads and jobs in opposite order and track both full and trimmed ranges.
+  前提：保留块内排序及相邻作业的间隙下界 / Check block order and adjacent job gaps
+  失效边界：从截断和推主序还需总量相等 / Majorization also requires equal totals
+- **M-ISAC-06 · 感知通信的模态分配 / MIMO ISAC mode allocation**（arXiv:2612.27528v1）：把注水解写成阈值与有理式的最大值，清除正分母求冻结条件。 / Express water filling as a maximum and clear positive denominators to locate the freezing threshold.
+  前提：两路增益非负，代价系数为正 / Require nonnegative gains and a positive cost
+  失效边界：计算曲率时实对角元只计一次 / Count real diagonal terms once in the curvature
+- **M-COMM-14 · 一比特 MIMO 的输出分布 / One-bit MIMO output laws**（arXiv:2612.27133v2）：展开对数比，交换输入与输出求和，把公共边缘项合并。 / Split log ratios, swap input and output sums and collect the marginal terms.
+  前提：输入权重归一，通道概率与参考概率为正 / Normalize input weights and check positive channel and reference probabilities
+  失效边界：离散混合推导不能直接替代连续输入积分 / Discrete mixtures require a separate argument for continuous inputs
+- **M-COMM-15 · 符号对重量与对偶 / Symbol-pair Wei duality**（arXiv:2612.43512v1）：将读取起点扩成循环邻域，再沿保持后继的映射压缩列生成空间。 / Expand starts to cyclic neighborhoods and compress column spans along a successor-preserving map.
+  前提：码长为正，对应列生成相同的直线 / Use positive length and matching column spans
+  失效边界：读取起点与禁用坐标的位移方向相反 / Read starts and forbidden coordinates shift in opposite directions
+- **M-COMM-16 · 二元局部可修复码的极小性 / Minimal binary locally repairable codes**（arXiv:2612.34451v1）：在嵌套支撑上拆分码重，把非零子字及其差的重量下界相加。 / Split weight on nested supports and add the minimum weights of the subword and difference.
+  前提：二元线性码的非零重量在 lo 与 hi 之间，hi < 2lo / Enclose nonzero binary code weights in [lo, hi] with hi < 2lo
+  失效边界：等号处无法得到严格矛盾 / Equality removes the strict contradiction
+- **M-DSP-09 · 相位量化测向 / Phase-quantized MUSIC direction finding**（arXiv:2612.09644v1）：按带符号阵元差展开非对角协方差，用几何级数估计相量和。 / Expand off-diagonal covariance by signed lag and estimate phasor sums geometrically.
+  前提：阵元数为正，相量模长为一 / Use a positive sensor count and unit phasors
+  失效边界：相量等于一时须单列共振项 / Separate resonance at z = 1
+- **M-SUBSP-10 · 随机 Tucker–TT 分解 / Randomized Tucker–TT SVD**（arXiv:2612.48340v1）：将残差写成正交补项与提升项，消去交叉项后取迹。 / Split off the orthogonal complement, cancel cross terms and trace the two energies.
+  前提：列正交归一，即 QᵀQ=I / Require orthonormal columns QᵀQ=I
+  失效边界：瘦矩阵一般不满足 QQᵀ=I / A thin basis need not span the ambient space
+- **M-GSP-02 · Lanczos 低通滤波 / Lanczos low-pass filtering**（arXiv:2609.29086v3）：投影 Ritz 残差验证正交性，再按谱隙分拆高低频能量。 / Project the Ritz residual to test orthogonality and split energy across the spectral gap.
+  前提：检查基矩阵的 Gram 矩阵为单位阵，谱隙为正 / Check an identity Gram matrix and a positive spectral gap
+  失效边界：递推关系本身不保证正交归一 / A recurrence alone does not certify orthonormality
+- **M-DSP-10 · 自回归窗的对称性 / Autoregressive KLT symmetries**（arXiv:2611.11624v2）：由滞后值的单射性恢复绝对距离，再用端点约束置换。 / Recover absolute distances from injective lag values and constrain permutations using the endpoints.
+  前提：各滞后对应的协方差值互异 / Require distinct covariance values across lags
+  失效边界：自然数单向减法会截断负差 / One-sided natural subtraction truncates negative lags
+- **M-DATA-08 · 持续发布的隐私预算 / Continual f-DP composition**（arXiv:2612.46870v1）：零预算系数单列；其余情形加权两侧散度约束，用质量相等消去余项。 / Separate the zero coefficient, then weight both divergence constraints and cancel equal masses.
+  前提：两侧事件总质量相同且 0≤k<1 / Match total event masses and keep 0≤k<1
+  失效边界：权衡曲线的序与隐私等级的随机序需分别核对 / Check tradeoff order separately from stochastic level order
+- **M-OPT-06 · 算子范数鲁棒回归 / Operator-norm robust LASSO**（arXiv:2612.33678v1）：先用三角不等式估计，再沿残差的反方向构造秩一算子取等。 / Apply the triangle inequality and attain equality with a rank-one map opposing the residual.
+  前提：实内积空间，输出空间非平凡，半径为正 / Use real inner products, a nontrivial output and positive radius
+  失效边界：零输入或零残差须单列 / Split off zero input and zero residual
+- **M-SUBSP-11 · 对合代数的角逆 / Corner inverses in involution algebras**（arXiv:2611.14831v2）：分别代入 zx=f、xz=g，将 u=yz 的对合乘积化为已知投影。 / Keep zx=f and xz=g separate and reduce the star products of u=yz to projections.
+  前提：核对支撑关系和 x、y 的 Gram 等式 / Check support relations and equal Gram products for x and y
+  失效边界：角单位元在全环上未必可逆 / A corner unit may be singular in the ambient ring
+- **M-SUBSP-12 · 星代数与张量分解 / Star-algebra tensor SVD**（arXiv:2610.40450v1）：由 (a* a)v=vc² 归纳处理幂次，对合时反转因子顺序。 / Iterate (a* a)v=vc² and reverse products under the involution.
+  前提：检查两侧等距条件与中间因子的自伴性 / Check both isometries and a self-adjoint middle factor
+  失效边界：不能交换相邻因子来消去它们 / Adjacent factors cannot be commuted for cancellation
+- **M-SUBSP-13 · Krylov 收敛与谱乘积 / Krylov convergence via Laplace spectra**（arXiv:2610.14946v2）：在能量内积下逐对比较奇异值与谱因子，再相乘并单独处理末项。 / Compare singular values against spectral factors in the energy metric, multiply and isolate the last factor.
+  前提：谱因子为正，乘积从下标零开始 / Require positive spectral factors and start products at zero
+  失效边界：比较商之前必须先检查分母符号 / Establish denominator signs before comparing ratios
+- **M-DATA-09 · 非扩张网络插值 / Nonexpansive network interpolation**（arXiv:2612.03560v1）：经邻近网点插入两段距离，在节点最大误差上加 2ρ。 / Route through a nearby node and add twice the covering radius to the largest node error.
+  前提：有限 ρ 网覆盖非空输入集，两个映射均非扩张 / Cover a nonempty set with a finite rho-net and use two nonexpansive maps
+  失效边界：欧氏分块能量不能换成乘积最大范数 / Euclidean block energy differs from the product max norm
+- **M-HWCTRL-05 · 物理判据的代数化 / SeamForge physical criteria**（arXiv:2612.47360v1）：先隔离根式并检查余量符号，再平方；用指数切线估计黏度。 / Isolate the radical, check the slack before squaring and use an exponential tangent for viscosity.
+  前提：剪切参数非负，黏度估计要求 1+βΔT>0 / Use nonnegative shear parameters and positive 1+βΔT for viscosity
+  失效边界：分母非正时不能沿用倒数比较 / Reciprocal comparisons require positive denominators here
+- **M-DATA-10 · 拜占庭梯度聚合 / Byzantine gradient aggregation**（arXiv:2612.46395v1）：围绕同一参考点展开裁剪均值，消去诚实项，再逐项估计剩余距离。 / Expand clipped means at a common center, cancel honest terms and estimate the remaining distances.
+  前提：诚实样本非空，固定裁剪中心与半径 / Keep an honest sample and fix the clipping center and radius
+  失效边界：追加样本与替换样本的分母不同 / Appending and replacing reports use different denominators
+- **M-DATA-11 · 投影影响分数 / Sketched influence scores**（arXiv:2612.47336v1）：把分数平方和写成矩阵积，以 GᵀG=NF 化成查询向量的二次型。 / Write squared scores as a product and substitute GᵀG=NF to obtain a query quadratic form.
+  前提：样本量为正，误差矩阵对称 / Require a positive sample count and a symmetric error matrix
+  失效边界：提升算子中的广义逆与分数误差矩阵作用不同 / Distinguish the lifted inverse from the score error matrix
+- **M-MIXPREC-05 · 二元超立方体量化 / Binary hypercube quantization**（arXiv:2612.46560v1）：展开平方损失，用 Gram 矩阵表示耦合项，用负的转置乘积表示局部场。 / Expand the square into Gram couplings and the local field −Wᵀt.
+  前提：自旋取正负一，固定目标和合成矩阵 / Fix target and synthesis matrix and use unit binary spins
+  失效边界：只在同一目标下比较自旋时消去常数 / Drop constants only across spins for the same target
+- **M-DSP-11 · 二元序列的峰值旁瓣 / Binary sequence peak sidelobes**（arXiv:2612.28471v1）：只平移字符幂，保持相关窗口不回卷，再用端点约束控制二次式。 / Shift character powers without wrapping the correlation window and constrain the endpoint quadratic.
+  前提：检查特征二、周期和移位范围 / Check characteristic two, the period and the lag range
+  失效边界：整周期移位须单列，共振处不能约去零因子 / Separate full-period lags before canceling a resonant factor
+- **M-COMM-17 · 列表估计与漏选质量 / List estimation and missed mass**（arXiv:2612.38721v1）：用分离性限制可覆盖点数，再与权重最大的 k 项比较。 / Limit coverage by separation and compare with the k heaviest hypotheses.
+  前提：权重非负，候选数 M 满足 0<k<M / Require nonnegative weights and a list of size 0<k<M
+  失效边界：零质量分区不定义条件密度 / Skip conditioning on zero-mass cells
+- **M-COMM-18 · 隐蔽通信的模态功率 / Covert MIMO AWGN modal powers**（arXiv:2612.43298v1）：对各模态功率配方，保留平移常数，再用柯西不等式比较两路加权和。 / Complete the square per mode, retain the shift and compare weighted sums by Cauchy–Schwarz.
+  前提：观测通道增益为正，块长为正 / Require positive observation gains and block length
+  失效边界：涉及 n−1 的删码比例要求 n>1 / Expurgation with denominator n−1 requires n>1
+- **M-COMM-19 · 二元码的分层构造 / Graded binary Construction X**（arXiv:2612.30175v1）：对每个非零列选一个取值为一的平移量，配对计数后对列求和。 / Translate each nonzero column by a point mapping to one, count the paired weights and sum over columns.
+  前提：二元列保持加法，零方向需求为零 / Use additive binary columns with zero demand at the origin
+  失效边界：平均条件只给必要的容量约束 / The average gives a necessary capacity condition only
+- **M-COMM-20 · 网络编码与路由的共享容量 / Network coding and routing capacity**（arXiv:2612.40124v1）：固定其余输入，分别计数两向可区分的记录，再合并传输长度。 / Freeze other inputs, count distinguishable transcripts by direction and add their lengths.
+  前提：定长记录，固定时序，零误差解码 / Fix transcript lengths and timing and require zero-error decoding
+  失效边界：可变时序可能携带额外信息 / Variable timing can carry extra information
+- **M-DSP-12 · sinc 核谱恒等式 / Sinc kernel spectral identities**（arXiv:2611.08401v1）：在首段把积分下限化为零，逐阶积分单项式并用阶乘递推。 / Set the lower limit to zero on the first interval, integrate monomials and recurse on factorials.
+  前提：核的 p 次幂对应卷积下标 p−1 / Index the convolution for the pth kernel power by p−1
+  失效边界：周期化之前先用普通卷积 / Use ordinary convolution before periodization
+- **M-OPT-07 · 矩阵极小极大的鞍点 / Matrix CGMT saddle points**（arXiv:2612.44434v1）：依次对 v 取最大、u 取最小、t 取最大、s 取最小，用同一鞍点夹住各层值。 / Maximize over v, minimize over u, maximize over t and minimize over s using one saddle witness.
+  前提：各层极值均取到，比较点跨纤维一致 / Require attained extrema and common comparison witnesses
+  失效边界：交换内外极值次序需要额外依据 / Exchanging extrema needs a separate argument
+- **M-HW-19 · 针轮调度的窗口容量 / Pinwheel scheduling windows**（arXiv:2612.45509v1）：按周期划分时隙，用块编号的单射性计数，再检查临界窗口。 / Partition slots by period, count via injective block indices and inspect critical windows.
+  前提：周期为正，同一任务两次出场至少相隔一个周期 / Use a positive period and separate repeat appearances by at least one period
+  失效边界：周期相同的任务仍须分别编号 / Equal periods do not identify agents
 
 ## Lean 4.36：从诊断找修复卡
 

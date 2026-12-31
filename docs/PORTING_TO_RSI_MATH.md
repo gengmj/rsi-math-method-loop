@@ -23,9 +23,13 @@ print([m["id"] for m in hits["methods"]])
 
 索引器只看指定目录一层的 `.lean`，按声明行与首个 namespace 识别 theorem/def。先挑一个已知分片核对全名；嵌套命名空间、多模块或非标准声明需接目标库现有索引，不能把空检索解释成“无此定理”。把 `lean_theorems` 与 `lean_counterexamples` 映射到真实声明并用 `#check` 验名。原卡上的 `MethodLoop.*` 不会因更换目录自动变成 `Mathlib2.*`；没有对应声明的卡先留在原型库。
 
-独立认证池与分片索引分开迁移。当前 `methods/library.json` 有 103 张双语证明方法卡，`methods/certified_mathlib_lemmas.json` 有 317 条认证引理。第 6–8 批的 38 张卡各通过 `proven_variants[].lean_theorem` 关联 4 条引理，按 `name` 查找即可。不要因 `lean_theorems` 为空而丢弃这些卡。
+独立认证池与分片索引分开迁移。当前 `methods/library.json` 有 135 张双语证明方法卡，`methods/certified_mathlib_lemmas.json` 有 445 条认证引理。第 6–10 批的 70 张卡各通过 `proven_variants[].lean_theorem` 关联 4 条引理，按 `name` 查找即可。不要因 `lean_theorems` 为空而丢弃这些卡。
 
-在本仓库运行 `python -m method_loop.compact_context --query "Kraft prefix-free binary code" --json`，检查 `selected_ids` 中是否同时出现 `M-COMM-09` 和 `kraft_inequality_prefix_free_binary_code`。迁移时保留该卡与极化码卡 `M-COMM-12` 的 `track2_coding` 分类；这三批的其余 36 张卡属于 `track3_mathlib2_bridge`。独立重放时在 `code` 前加 `import Mathlib`。
+在本仓库运行 `python -m method_loop.compact_context --query "Kraft prefix-free binary code" --json`，检查 `selected_ids` 中是否同时出现 `M-COMM-09` 和 `kraft_inequality_prefix_free_binary_code`。迁移时保留该卡与极化码卡 `M-COMM-12` 的 `track2_coding` 分类；第 6–8 批的其余 36 张卡属于 `track3_mathlib2_bridge`。
+
+第 9–10 批共 32 张卡、128 条引理。保留 `source_arxiv` 中的公开版本号；`M-COMM-15`、`M-COMM-16`、`M-COMM-19`、`M-COMM-20` 归入 `track2_coding`，另 28 张归入 `track3_mathlib2_bridge`。用 `network coding shared cut transcript` 验证能同时找回 `M-COMM-20` 和 `net_coding_vs_routing_shared_cut_transcript`。独立重放时在 `code` 前加 `import Mathlib`。
+
+独立编译与语义盲审分开计数。迁移 [等价审计摘要](../audits/semantic_drift_audit_summary.json) 时保留两组分母：第 1–6 批 185/192 严格通过，第 9–10 批 128/128 严格通过。320 条盲审定理中，送检的 313 条全部通过 Lean v4.36.0 Meta `checkNonVacuousEquiv`。
 
 ### 3 · 将候选变成可重放的分片
 
