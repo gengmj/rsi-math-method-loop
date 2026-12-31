@@ -1,7 +1,7 @@
 {
-  "scope": "Engineering lemmas from Waves 1–6 and 768 lemmas linked to 192 versioned arXiv papers from Waves 9–20.",
+  "scope": "Engineering lemmas from Waves 1–6 and 2,048 lemmas linked to 512 versioned arXiv papers from Waves 9–40.",
   "lean_version": "v4.36.0",
-  "protocol": "Blindly read back each Lean proposition before comparing it with the prose on all eight checklist items. Waves 1–6 and 9–10 submitted strict ok items only. Waves 11–20 also submitted ten as_printed refinements with explicit boundary values, retaining the original quantifiers.",
+  "protocol": "Blindly read back each Lean proposition before comparing it with the prose on all eight checklist items. Waves 1–6, 9–10 and 21–40 submitted strict ok items only. Waves 11–20 also submitted ten as_printed refinements with explicit boundary values, retaining the original quantifiers.",
   "checklist": [
     "quantifiers",
     "bounds",
@@ -12,16 +12,16 @@
     "junk_values",
     "as_printed"
   ],
-  "audited": 960,
-  "strict_ok": 943,
+  "audited": 2240,
+  "strict_ok": 2223,
   "non_vacuous_equiv": {
     "checker": "checkNonVacuousEquiv",
-    "submitted": 953,
-    "kernel_verified": 953,
+    "submitted": 2233,
+    "kernel_verified": 2233,
     "criterion": "Lean checked each structural equivalence proof. The Meta check requires both directions to use their premises and rejects reuse of the original proof or independent truth-value shortcuts.",
-    "meta_passed": 953,
+    "meta_passed": 2233,
     "as_printed_passed": 10,
-    "coverage": "All 640 Waves 11–20 submissions passed checkNonVacuousEquiv: 630 strict ok plus 10 explicit totalization refinements. Together with 313 earlier strict submissions, this gives 953 Meta passes. Seven earlier as_printed items were not submitted."
+    "coverage": "Waves 21–40 added 1,280 strict ok submissions, all verified. The 2,233 Meta passes comprise 2,223 strict ok items and 10 as_printed refinements from Waves 11–20. Seven earlier as_printed items were not submitted."
   },
   "cohorts": [
     {
@@ -65,6 +65,50 @@
       "meta_passed": 320,
       "shards": 20,
       "note": "All 320 passed Lean kernel and Meta checkNonVacuousEquiv, including 4 as_printed refinements that make Lean’s totalized boundary values explicit. These 4 are outside strict_ok."
+    },
+    {
+      "waves": "Waves 21–25",
+      "audited": 320,
+      "strict_ok": 320,
+      "prose_discrepancies": 0,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 strict ok items passed the Lean kernel and Meta checkNonVacuousEquiv. No as_printed refinements."
+    },
+    {
+      "waves": "Waves 26–30",
+      "audited": 320,
+      "strict_ok": 320,
+      "prose_discrepancies": 0,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 strict ok items passed the Lean kernel and Meta checkNonVacuousEquiv. No as_printed refinements."
+    },
+    {
+      "waves": "Waves 31–35",
+      "audited": 320,
+      "strict_ok": 320,
+      "prose_discrepancies": 0,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 strict ok items passed the Lean kernel and Meta checkNonVacuousEquiv. No as_printed refinements."
+    },
+    {
+      "waves": "Waves 36–40",
+      "audited": 320,
+      "strict_ok": 320,
+      "prose_discrepancies": 0,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 strict ok items passed the Lean kernel and Meta checkNonVacuousEquiv. No as_printed refinements."
     }
   ],
   "as_printed": [

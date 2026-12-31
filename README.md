@@ -27,16 +27,16 @@ flowchart TD
 | 入口 | 当前规模与用途 |
 |---|---|
 | [lean/](lean/) | 5 个公共模块，**37 theorem / 13 def**；锁定 v4.36.0，**零外部依赖**；本地 `import MethodLoop` |
-| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **1,085 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
-| [methods/](methods/) | **295** 张双语证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
+| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **2,365 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
+| [methods/](methods/) | **615** 张双语证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
 | [corpus/](corpus/) | **60 对** NL ↔ Lean：37 equivalent / 21 drifted / 2 inconclusive |
 | [knowledge/](knowledge/) | 自动目录、公共签名与语料摘要；由 `export-skill` 重建 |
 | [skills/](skills/) | 可挂载的 lean-audit-memory Skill，与目录确定性同步 |
 | [benchmarks/](benchmarks/) | 6 道微基准、6 道签字冒烟题、6 道多步硬回归题，均为已见题 |
 | [工程语义漂移基准](benchmarks/engineering_semantic_drift_probes.json) | **32 个题族、80 道探针**，含 32 道忠实题和 48 道漂移题，覆盖全部 8 项 CHECKLIST |
-| [非空洞等价审计](audits/semantic_drift_audit_summary.json) | **960 条**盲审定理，943 条严格通过；Lean 等价核验 **953/953** 通过，含 10 条显式补明边界取值的命题 |
+| [非空洞等价审计](audits/semantic_drift_audit_summary.json) | **2,240 条**盲审定理，2,223 条严格通过；Lean 等价核验 **2,233/2,233** 通过，含 10 条显式补明边界取值的命题 |
 | [experiments/](experiments/) | Round 1 六题 × G0/G1/G2 的 18 次实测与 6 条方法回写 |
-| [audits/](audits/) | 当前 166 篇公开审计记录、通过项索引、成本与优化对照；待核项匿名统计 |
+| [audits/](audits/) | 当前 166 篇公开审计记录、通过项索引、成本与优化对照；受限记录仅作匿名统计 |
 | [docs/](docs/README.md) | 规范、移植、SOP、消融协议与案例；106 篇报告保留历史截面 |
 
 ## 5 分钟快速上手
@@ -51,7 +51,7 @@ python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed
 python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
 ```
 
-v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 1,085 条认证引理。
+v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 2,365 条认证引理。
 
 第 3–5 批新增 24 张双语方法卡、96 条认证引理，覆盖阵列测向、近场雷达、信道编码、数值线性代数、硬件控制和统计审计等方向。每张新卡通过 `proven_variants` 关联 4 条引理。例如检索 `Fresnel near-field radar approximation`，可从 `M-ISAC-01` 查到抛物近似的误差方向、适用条件与四次余项上界。
 
@@ -61,7 +61,9 @@ v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，�
 
 第 9、10 批各从 16 篇 arXiv 论文中提炼 16 张双语卡和 64 条引理。每张卡用 `source_arxiv` 标明论文版本，认证范围是卡中链接的四条独立声明。例如检索 `Orrery centered CRT reconstruction`，从 `M-MIXPREC-03` 找到 `orrery_centered_crt_reconstruct`，先检查点积是否落在左闭右开的中心区间，再复用重构公式。
 
-第 11–20 批从 160 篇 arXiv 论文新增 **160 张双语卡、640 条独立认证引理**。第 9–20 批合计 192 篇、768 条引理，与历史审计账本的篇数分开统计。检索 `unbiased quantization grid support stochastic rounding`，可从 `M-MIXPREC-06` 找到 `w11p01_unbiased_grid_mse`：输出均值为 d、正步长为 u、输出避开开区间 (0,u) 且 0 < d ≤ u 时，均方误差至少为 d(u−d)。
+第 11–20 批从 160 篇 arXiv 论文新增 **160 张双语卡、640 条独立认证引理**。检索 `unbiased quantization grid support stochastic rounding`，可从 `M-MIXPREC-06` 找到 `w11p01_unbiased_grid_mse`：输出均值为 d、正步长为 u、输出避开开区间 (0,u) 且 0 < d ≤ u 时，均方误差至少为 d(u−d)。
+
+第 21–40 批新增 **320 张双语卡、1,280 条独立认证引理**。第 9–40 批合计 512 篇有版本号的 arXiv 论文、2,048 条引理，与历史审计账本分开统计。检索 `dynamic dictionaries fill survival conditional risk` 可从 `M-HW-36` 找到 `w21p01_fill_survival`。每步损失的概率质量至多为 δ 时，存活概率下界为 max(0, 1−jδ)；若损失至多为剩余质量的 δ 倍，下界为 (1−δ)ʲ。两者都从存活概率 1 出发，且 0 ≤ δ ≤ 1。
 
 ```sh
 # 显式替换认证引理池
@@ -98,7 +100,11 @@ bundle = build_context_bundle("Bellman contraction", reranker=reranker)
 | 第 9–10 批：论文引理（8 个分片） | 128 | 128 | 128/128 | 0 |
 | 第 11–15 批（20 个分片） | 320 | 314 | 320/320 | 6 |
 | 第 16–20 批（20 个分片） | 320 | 316 | 320/320 | 4 |
-| 合计 | 960 | 943 | 953/953 | 17 |
+| 第 21–25 批（20 个分片） | 320 | 320 | 320/320 | 0 |
+| 第 26–30 批（20 个分片） | 320 | 320 | 320/320 | 0 |
+| 第 31–35 批（20 个分片） | 320 | 320 | 320/320 | 0 |
+| 第 36–40 批（20 个分片） | 320 | 320 | 320/320 | 0 |
+| 合计 | 2,240 | 2,223 | 2,233/2,233 | 17 |
 
 **为什么等价通过数比严格通过数多 10？** 第 11–20 批的 640 条全部送检并通过，其中 630 条严格通过，另 10 条在第二版显式写出 Lean 的边界取值（例如零权重的对数项按零计），保留原量词范围。这 10 条只计入等价通过数，不回填严格通过数。
 
@@ -182,7 +188,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。
 
-当前方法库的 `card-telemetry` 覆盖 **2/295** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
+当前方法库的 `card-telemetry` 覆盖 **2/615** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
 
 <!-- AUTO_METRICS_END -->
 
@@ -190,7 +196,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 - v4.1 概念簇与符号映射只是启发式，同簇不保证证明可迁移，下标可能被误作范数；命中后仍须核对前提和结论。
 - 有命中记录的两张卡的平均 Token 差字段均为 0，不能据此估计节省量。
-- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 1,085 条认证池，也不属于本仓 Core 验收声明。
+- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 2,365 条认证池，也不属于本仓 Core 验收声明。
 - 旧 `M-ALG-01/02` 的内容分别迁至 `M-REL-01 / M-LINALG-01`；当前两张 M-ALG 卡用于摊还与随机算法、通信复杂度，旧引用须按内容迁移。
 - 全部 60 对为已见种子或调试探针，对齐由作者标注，并非独立双人金标。按 family_id 整组切分，待定样例隔离，未经准入不进入训练；这些结果不支持未见泛化结论。
 - [106 篇审计报告](docs/AUDIT_CORPUS_REPORT.md)是历史快照，不能作为当前 166 篇统计分母；有限实例验算不替代一般证明。
@@ -200,7 +206,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 | 可公开复用 | 仅可匿名统计 | 不得公开 |
 |---|---|---|
 | 公共 Lean 声明、脱敏方法卡、签字原创探针与带用途限制的语料 | 复核中的条数与聚合类别 | 私有记录原文、逐项分析、运行脚本与身份线索 |
-| 经过门禁的公开账本与复现实测 | 含待核项的论文匿名汇总 | 本机绝对路径、账户、凭据与私有运行日志 |
+| 经过门禁的公开账本与复现实测 | 受限记录的匿名汇总 | 本机绝对路径、账户、凭据与私有运行日志 |
 
 维护入口见[文档索引](docs/README.md)。同步只投影允许公开的字段，不执行来源脚本；发布前执行编译、语义与脱敏门禁。
 

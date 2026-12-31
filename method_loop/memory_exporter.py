@@ -44,11 +44,13 @@ def _snapshot(root):
     audit = "audits/semantic_drift_audit_summary.json"
     summary = read(root / audit)
     equiv = summary["non_vacuous_equiv"]
+    cohort_fields = ("waves", "audited", "strict_ok", "submitted", "kernel_verified", "meta_passed")
+    cohorts = [{key: row[key] for key in cohort_fields} for row in summary["cohorts"]]
     drift = dict(benchmark=dict(file=benchmark, count=read(root / benchmark)["summary"]["probes"]),
                  audit=dict(file=audit, count=summary["audited"], strict_ok=summary["strict_ok"],
                             submitted=equiv["submitted"], kernel_verified=equiv["kernel_verified"],
                             meta_passed=equiv["meta_passed"],
-                            as_printed_passed=equiv["as_printed_passed"]))
+                            as_printed_passed=equiv["as_printed_passed"], cohorts=cohorts))
     catalog = dict(semantic_drift=drift, theorems=theorems, debug_metrics=metrics, paired_corpus=paired,
                    domains={d: dict(audited_papers=counts[d], modelling_cards=models[d])
                             for d in sorted(counts.keys() | models.keys())},
@@ -98,11 +100,11 @@ def _skill(c, banks):
               "", "## 工程语义漂移：先盲读，再对照", "",
               f"`{benchmark['file']}`：{benchmark['count']} 道工程探针。每次只展示原文、标签和一个命题，"
               "独立复述后再核对八项 CHECKLIST。按题族切分，隐藏答案和解释。",
-              f"`{audit['file']}`：第 1–6、9–20 批共盲审 {audit['count']} 条定理，"
+              f"`{audit['file']}`：第 1–6、9–40 批共盲审 {audit['count']} 条定理，"
               f"{audit['strict_ok']} 条严格通过。Lean v4.36.0 内核与 Meta "
               f"`checkNonVacuousEquiv` 通过 {audit['meta_passed']}/{audit['submitted']}。"
               f"第 11–20 批 640/640 通过等价检查，其中 {audit['as_printed_passed']} 条在第二版显式写出边界取值，"
-              "不计入严格通过数。复用前按引理名查 `as_printed`。",
+              "不计入严格通过数。第 21–40 批 1280/1280 严格通过并通过等价检查。复用前按引理名查 `as_printed`。",
               "", "## 提交前自检：先查高频语义偏移", ""]
     for r in sorted(banks["review_fidelity_cards"], key=lambda r: (-r["evidence_count"], r["id"])):
         lines.append(f"- **{r['title']}**（{r['evidence_count']} 份）：{r['rule']}。{r['fix_strategy']}")

@@ -21,13 +21,13 @@
 | 资产 | 事实来源 | 更新与消费者 |
 |---|---|---|
 | `lean/MethodLoop/*.lean` | 5 个模块，37 theorem、13 def；`lake build` 和公理报告 | `import MethodLoop`；[HarvestedLemmas](../lean/MethodLoop/HarvestedLemmas.lean) 包含 10 条从形式化卡点抽出的通用引理 |
-| `methods/library.json` | 31 张证明卡，覆盖 ai/econ/alg/prob/spectral/convex/graph/nt/code/seq，关联公共声明和提交产物 | 维护必要前提、变换、失效边界；公共声明参与 `query` 双向检索，局部引理仅作复用参考 |
-| `methods/certified_mathlib_lemmas.json` | 30 条独立认证 Mathlib v4.36.0 引理，记录认证版本与公理依赖 | `v4.1` 上下文检索默认加载；使用片段需 `import Mathlib`，不加入本仓零外部依赖的 Lean Core 工程 |
+| `methods/library.json` | 615 张双语证明卡，其中 512 张通过版本号关联 arXiv 论文，每张关联 4 条认证引理 | 维护必要前提、变换、失效边界；公共声明参与 `query` 双向检索，局部引理仅作复用参考 |
+| `methods/certified_mathlib_lemmas.json` | 2,365 条独立认证 Mathlib v4.36.0 引理，记录认证版本与公理依赖 | `v4.1` 上下文检索默认加载；使用片段需 `import Mathlib`，不加入本仓零外部依赖的 Lean Core 工程 |
 | 其它 `methods/*.json` | 16 张建模卡、15 张语义二审卡（遵循官方 7 类漂移分类 Schema）、9 张修复卡、6 张归档审计模式卡 | 按对应 Schema 更新；明确二审退回的产物不抽取建模卡 |
 | `corpus/` | 60 条配对及 Draft 2020-12 Schema | 本文第 3–5 节；用于种子、漂移门禁和隔离队列 |
-| `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要 | `export-skill` 自动重建，不手改 |
+| `knowledge/catalog.json` | 签名索引、卡片计数、调试快照、配对摘要及 8 组语义审计计数 | `export-skill` 自动重建，不手改 |
 | `skills/lean-audit-memory/SKILL.md` | 同一公开快照的确定性文本投影 | 与 catalog 同步导出，直接挂载 |
-| `audits/manifest.json` 等 | 当前 166 篇审计记录、通过项索引与独立成本账本 | 原始历史账本不得为新实验改数；匿名待核线索只统计 |
+| `audits/manifest.json` 等 | 当前 166 篇审计记录、通过项索引与独立成本账本 | 原始历史账本不得为新实验改数；受限记录只作匿名统计 |
 | `benchmarks/` | 6 道已见微基准 | 不与未见论文留出集合混用 |
 | [`benchmarks/signed_fail_regression_tasks.json`](../benchmarks/signed_fail_regression_tasks.json) | 6 道已签字的离线冒烟题 | 快速检查失败归类和修正 |
 | [`benchmarks/hard_regression_tasks.json`](../benchmarks/hard_regression_tasks.json) | 6 道已签字的多步离线回归，覆盖折叠、过滤去重、三元平方和、有限覆盖、累加器与过滤求和 | 四类初稿进入 Lean v4.36.0，禁用词与极性两类在编译前拦截；六个参考解均真编译并检查公理 |
@@ -48,12 +48,14 @@ python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed
 python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
 ```
 
-第一段先做 LaTeX、数学符号和英文词干归一，再用库内 IDF 初筛；第二段用概念簇一致性重排，默认对低置信候选拒答。默认离线、确定性，输出受 UTF-8 字节预算约束。概念簇是启发式，命中后仍须核对定理的前提、结论和迁移条件。
+第一段先做 LaTeX、数学符号和英文词干归一，再用库内 IDF 初筛；第二段用概念簇一致性重排，默认对低置信候选拒答。同分时优先选择连续匹配查询短语的条目，Lean 名称中的下划线按空格处理。默认离线、确定性，输出受 UTF-8 字节预算约束。概念簇是启发式，命中后仍须核对定理的前提、结论和迁移条件。
 
-- 默认加载 30 条认证引理；`--harvested-json external_lemmas.json` 替换默认池，默认只接受 `standalone_certified: true` 条目。
+- 默认加载 2,365 条认证引理；`--harvested-json external_lemmas.json` 替换默认池，默认只接受 `standalone_certified: true` 条目。
 - Python 接口 `build_context_bundle(query, reranker=callback)` 支持外部重排；回调接收 `(query, candidates)`，返回候选 `key` 的优先顺序。
 - CLI 的 `--rerank-cmd "python rerank.py"` 以 JSON 标准输入传入查询与候选，要求输出 `{"order": ["source:id", ...]}`；不经 shell 执行，超时 30 秒，失败显式报错。启用前应确认内容可交给该进程。
 - 重排器只能重排已通过置信门控的候选，不能新增条目或突破字节预算；`--legacy-v3` 保留旧检索策略，不自动加载认证引理池，也不调用重排器。
+
+第 21–40 批的 1,280 条引理均通过盲审和 Lean 等价检查。`knowledge/catalog.json` 的 `semantic_drift.audit.cohorts` 按批次组列出盲审、严格通过、送检、内核通过和 Meta 通过数。累计 2,240 条盲审、2,223 条严格通过、2,233 条等价通过；差额见[边界取值说明](../audits/semantic_drift_audit_summary.json)。
 
 历史卡 `M-PROB-02` 的 `audit_KL_nonneg` 与 `audit_protocol_composition` 是保留的外部引用，既不属于认证池，也不是本仓 Core 验收的声明。
 
@@ -134,7 +136,7 @@ python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturba
 
 1. 先在 `lean/MethodLoop/` 提交具有通用接口的零占位证明组件，必要时更新 `lean/MethodLoop.lean` 导入。固定工具链，不运行 `lake update`。
 2. 为每个核心 theorem 编写准确 NL，保留完整签名、模块与全名，指定稳定 ID 和保守的 family_id。同来源论文多个组件归同一家族，即使跨 domain 也不拆开。
-3. 原创探针明确给出目标、错配和用途；不从未确认审计原文抽取例子。上下文不足写 inconclusive，不猜测补全。
+3. 原创探针明确给出目标、错配和用途；不从受限记录抽取例子。上下文不足写 inconclusive，不猜测补全。
 4. 运行 `python -X utf8 -m method_loop corpus-check`，处理实际编译与合规错误；不能仅手改 compiled 为 true。
 5. 运行 `python -X utf8 -m method_loop export-skill`，检查 catalog 与 Skill 同步，再运行 `python -X utf8 -m method_loop verify`。README 中的人工规模表也要同步，自动指标区保持原样由现有工具维护。
 
@@ -154,13 +156,13 @@ python -X utf8 -m method_loop fail-synth --stats audits/debug_layer_stats.json -
 
 `diag` 先查禁用词和可选的 `theorem solution : 类型 :=` 声明，再用本仓锁定环境编译并审查顶层 `solution` 的公理依赖。锁定类型按字面匹配（忽略注释、空白和外层括号），不做定义等价或语义判定。用 `--polarity negative` 锁定否定目标，可传原命题或显式否定式；同一任务串行复用一个 `--state-file`，当前指纹连续出现两次或累计三次即标记 `stalled`。`--no-compile` 通过时 `compile_ok` 为 `null`。退出码：0 通过、1 候选失败、2 参数或环境错误。
 
-`fail-synth` 只读取已知类别的非负计数，按频次降序、同频按类别名排序。输出 7 条语义漂移探针、6 条硬回归及清单；全部需要人工签字。内置模板是原创教学案例，不复制待核记录，也不自动并入已签字题集或配对语料。
+`fail-synth` 只读取已知类别的非负计数，按频次降序、同频按类别名排序。输出 7 条语义漂移探针、6 条硬回归及清单；全部需要人工签字。内置模板是原创教学案例，不复制受限记录，也不自动并入已签字题集或配对语料。
 
 ### 历史账本与实验
 
 `audits/manifest.json`、`verified_pass_claims.json`、`token_cost_summary.*` 和 `experiments/round1_mvp/results.json` 是真实历史记录，本轮不改写。后续新实验应保存独立协议、数据与证据，不覆盖旧实测。README 自动区的 G0/G1/G2、真实审计表必须与优化对照 JSON 保持一致，不能用叙述性数字替换。
 
-运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 31 张证明卡中有 2 张有命中记录（`2/31`）：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
+运行 `python -X utf8 -m method_loop card-telemetry --format md` 可读卡片账本。当前 615 张证明卡中有 2 张有命中记录（`2/615`）：`M-GRAPH-01` 17 次命中（16 通过、1 失败），`M-GRAPH-02` 15 次命中（15 通过）。计数单位是卡片命中；两张卡的平均 Token 差字段均为 0，这份账本只说明使用和结果进度，不能用来估计节省量。
 
 ### 最小交接验收
 

@@ -159,7 +159,7 @@ class PublicSnapshot(unittest.TestCase):
         cards = [c for c in registry.load_methods() if "source_arxiv" in c]
         lemmas = [r for r in load("methods/certified_mathlib_lemmas.json")
                   if r["domain"].startswith("paper_")]
-        self.assertEqual((len(cards), len(lemmas)), (192, 768))
+        self.assertEqual((len(cards), len(lemmas)), (512, 2048))
         refs = Counter(v["lean_theorem"] for c in cards for v in c["proven_variants"])
         self.assertEqual(refs, Counter(r["name"] for r in lemmas))
         for card in cards:

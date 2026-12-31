@@ -11,7 +11,7 @@
         "audit": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["file", "count", "strict_ok", "submitted", "kernel_verified", "meta_passed", "as_printed_passed"],
+          "required": ["file", "count", "strict_ok", "submitted", "kernel_verified", "meta_passed", "as_printed_passed", "cohorts"],
           "properties": {
             "file": {"type": "string", "minLength": 1},
             "count": {"type": "integer", "minimum": 0},
@@ -19,6 +19,23 @@
             "submitted": {"type": "integer", "minimum": 0},
             "kernel_verified": {"type": "integer", "minimum": 0},
             "meta_passed": {"type": "integer", "minimum": 0},
+            "cohorts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["waves", "audited", "strict_ok", "submitted", "kernel_verified", "meta_passed"],
+                "properties": {
+                  "waves": {"type": "string", "minLength": 1},
+                  "audited": {"type": "integer", "minimum": 0},
+                  "strict_ok": {"type": "integer", "minimum": 0},
+                  "submitted": {"type": "integer", "minimum": 0},
+                  "kernel_verified": {"type": "integer", "minimum": 0},
+                  "meta_passed": {"type": "integer", "minimum": 0}
+                }
+              }
+            },
             "as_printed_passed": {
               "description": "Meta passes with explicit boundary conventions, counted outside strict_ok.",
               "type": "integer", "minimum": 0

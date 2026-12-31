@@ -6,12 +6,78 @@
     },
     "audit": {
       "file": "audits/semantic_drift_audit_summary.json",
-      "count": 960,
-      "strict_ok": 943,
-      "submitted": 953,
-      "kernel_verified": 953,
-      "meta_passed": 953,
-      "as_printed_passed": 10
+      "count": 2240,
+      "strict_ok": 2223,
+      "submitted": 2233,
+      "kernel_verified": 2233,
+      "meta_passed": 2233,
+      "as_printed_passed": 10,
+      "cohorts": [
+        {
+          "waves": "Waves 1–6",
+          "audited": 192,
+          "strict_ok": 185,
+          "submitted": 185,
+          "kernel_verified": 185,
+          "meta_passed": 185
+        },
+        {
+          "waves": "Waves 9–10",
+          "audited": 128,
+          "strict_ok": 128,
+          "submitted": 128,
+          "kernel_verified": 128,
+          "meta_passed": 128
+        },
+        {
+          "waves": "Waves 11–15",
+          "audited": 320,
+          "strict_ok": 314,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        },
+        {
+          "waves": "Waves 16–20",
+          "audited": 320,
+          "strict_ok": 316,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        },
+        {
+          "waves": "Waves 21–25",
+          "audited": 320,
+          "strict_ok": 320,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        },
+        {
+          "waves": "Waves 26–30",
+          "audited": 320,
+          "strict_ok": 320,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        },
+        {
+          "waves": "Waves 31–35",
+          "audited": 320,
+          "strict_ok": 320,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        },
+        {
+          "waves": "Waves 36–40",
+          "audited": 320,
+          "strict_ok": 320,
+          "submitted": 320,
+          "kernel_verified": 320,
+          "meta_passed": 320
+        }
+      ]
     }
   },
   "theorems": [
@@ -505,12 +571,12 @@
   },
   "card_banks": {
     "proof_methods": {
-      "count": 295,
+      "count": 615,
       "file": "methods/library.json",
       "summary": "可内联借鉴的证明骨架、必要前提与失效边界"
     },
     "certified_mathlib_lemmas": {
-      "count": 1085,
+      "count": 2365,
       "file": "methods/certified_mathlib_lemmas.json",
       "summary": "独立认证的 Mathlib 引理、证明与公理依赖"
     },

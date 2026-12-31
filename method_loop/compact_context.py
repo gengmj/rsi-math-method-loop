@@ -18,6 +18,7 @@ import shlex
 import subprocess
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -329,7 +330,14 @@ def _gated(cards, tokens, fields, limit, threshold, bonus=None):
     return _select_top(admitted, tokens, fields, limit, bonus)
 
 
-def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None):
+@lru_cache(maxsize=4096)
+def _public_tokens(content: str) -> frozenset[str]:
+    """Reuse normalization across queries; edited public text gets a new key."""
+    return frozenset(_normalized_tokens(content))
+
+
+def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None,
+                     bundled_lemmas=False):
     """IDF shortlist, concept-consistency rerank, then optional external order.
 
     A reranker is called once as ``reranker(query, candidates)``. Each candidate
@@ -350,13 +358,15 @@ def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None
     primary = {key for key, hits in query_concepts.items() if len(hits) == maximum}
     records = []
     for source, cards in banks.items():
+        normalize = _normalized_tokens if source == "lemmas" and not bundled_lemmas else _public_tokens
         for index, card in enumerate(cards):
             content = (_lemma_text(card) if source == "lemmas"
                        else _text_of(card, fields[source]))
-            tokens = _normalized_tokens(content) - stops
+            raw_tokens = normalize(content)
+            tokens = raw_tokens - stops
             identifier = (card.get("name") or card.get("id") or f"lemma_{index}"
                           if source == "lemmas" else card.get("id", str(index)))
-            concepts = _concepts(_normalized_tokens(content))
+            concepts = _concepts(raw_tokens)
             if not concepts and source == "methods":
                 # A taxonomy backstop for older number-theory cards whose
                 # descriptions use only broad asymptotic/quantifier vocabulary.
@@ -368,6 +378,9 @@ def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None
     frequencies = Counter(token for record in records for token in record["tokens"])
     idf = {token: 1.0 + math.log((len(records) + 1) / (count + 1))
            for token, count in frequencies.items()}
+    # Equal token scores are common across related papers. Prefer a contiguous
+    # phrase (including words in a Lean identifier) before lexical ID order.
+    phrase = query.strip().casefold().replace("_", " ")
     shortlisted = []
     for source in banks:
         admitted = []
@@ -383,9 +396,10 @@ def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None
                 score += _method_bonus(domain)(record["entry"]) * 0.2
             elif source == "errors":
                 score += _error_bonus(record["entry"]) * 0.2
-            record.update(stage1_score=score, matched_tokens=sorted(matched))
+            phrase_hit = phrase in record["content"].casefold().replace("_", " ")
+            record.update(stage1_score=score, matched_tokens=sorted(matched), phrase_hit=phrase_hit)
             admitted.append(record)
-        admitted.sort(key=lambda r: (-r["stage1_score"], r["id"]))
+        admitted.sort(key=lambda r: (-r["stage1_score"], not r["phrase_hit"], r["id"]))
         for record in admitted[:24]:
             same = primary & record["concepts"].keys()
             # With the gate disabled, retain the v4 no-abstain behavior.
@@ -397,7 +411,7 @@ def _semantic_select(query, banks, thresholds, domain, *, abstain, reranker=None
             record["score"] = record["stage1_score"] + 1.5 * len(same) + 0.5 * coherence
             record["key"] = source + ":" + str(record["id"])
             shortlisted.append(record)
-    shortlisted.sort(key=lambda r: (-r["score"], r["key"]))
+    shortlisted.sort(key=lambda r: (-r["score"], not r["phrase_hit"], r["key"]))
     if reranker is not None and shortlisted:
         # Expose copies containing mathematical fields only, not private metadata.
         candidates = [dict(key=r["key"], source=r["source"], id=r["id"],
@@ -531,7 +545,8 @@ def build_context_bundle(query: str, domain: str | None = None, max_bytes: int =
         banks = dict(methods=methods, review=reviews, errors=errors,
                      lemmas=_read_lemmas(lemma_path, certified_only=certified_only))
         selected = _semantic_select(query, banks, thresholds, domain,
-                                    abstain=abstain_low_confidence, reranker=reranker)
+                                    abstain=abstain_low_confidence, reranker=reranker,
+                                    bundled_lemmas=harvested_json is None)
     renderers = dict(methods=_render_method, review=_render_rf, errors=_render_ef,
                      lemmas=_render_lemma_legacy if legacy_v3 else lambda e: _render_lemma(e, lemma_mode))
     titles = dict(methods="方法卡", review="语义漂移防线", errors="Lean 调试层修复", lemmas="外部引理")

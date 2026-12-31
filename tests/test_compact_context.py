@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 295)
+        self.assertEqual(len(methods), 615)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -120,6 +120,10 @@ class CompactContextTest(unittest.TestCase):
             ("host period overrun mean inverse period", "M-HWCTRL-15", "w18p10_host_period_overrun"),
             ("dyadic scales first crossing pairwise duel", "M-RL-17", "w19p16_duel_first_crossing"),
             ("StepZip signed index recovery BF16", "M-DATA-17", "w20p06_stepzip_index_recovery"),
+            ("dynamic dictionaries fill survival conditional risk", "M-HW-36", "w21p01_fill_survival"),
+            ("locator polynomial moment recurrence", "M-CODE-19", "w29p01_locator_moment_recurrence"),
+            ("Product Jaccard Steinhaus transform triangle inequality", "M-DATA-28", "w40p01_steinhaus_triangle"),
+            ("Schur complement sparse reconstruction inverse scaling", "M-DATA-43", "w40p16_sparse_reconstruction_bound"),
         ):
             with self.subTest(query=query):
                 selected = cc.build_context_bundle(query)["selected_ids"]
@@ -287,7 +291,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 1085)
+        self.assertEqual(len(entries), 2365)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:
