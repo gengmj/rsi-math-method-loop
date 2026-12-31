@@ -27,14 +27,14 @@ flowchart TD
 | 入口 | 当前规模与用途 |
 |---|---|
 | [lean/](lean/) | 5 个公共模块，**37 theorem / 13 def**；锁定 v4.36.0，**零外部依赖**；本地 `import MethodLoop` |
-| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **445 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
-| [methods/](methods/) | **135** 张双语证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
+| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **1,085 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
+| [methods/](methods/) | **295** 张双语证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
 | [corpus/](corpus/) | **60 对** NL ↔ Lean：37 equivalent / 21 drifted / 2 inconclusive |
 | [knowledge/](knowledge/) | 自动目录、公共签名与语料摘要；由 `export-skill` 重建 |
 | [skills/](skills/) | 可挂载的 lean-audit-memory Skill，与目录确定性同步 |
 | [benchmarks/](benchmarks/) | 6 道微基准、6 道签字冒烟题、6 道多步硬回归题，均为已见题 |
 | [工程语义漂移基准](benchmarks/engineering_semantic_drift_probes.json) | **32 个题族、80 道探针**，含 32 道忠实题和 48 道漂移题，覆盖全部 8 项 CHECKLIST |
-| [非空洞等价审计](audits/semantic_drift_audit_summary.json) | **320 条**盲审定理，313 条严格通过，Lean 等价核验 **313/313** 通过，7 条需细化文字 |
+| [非空洞等价审计](audits/semantic_drift_audit_summary.json) | **960 条**盲审定理，943 条严格通过；Lean 等价核验 **953/953** 通过，含 10 条显式补明边界取值的命题 |
 | [experiments/](experiments/) | Round 1 六题 × G0/G1/G2 的 18 次实测与 6 条方法回写 |
 | [audits/](audits/) | 当前 166 篇公开审计记录、通过项索引、成本与优化对照；待核项匿名统计 |
 | [docs/](docs/README.md) | 规范、移植、SOP、消融协议与案例；106 篇报告保留历史截面 |
@@ -51,7 +51,7 @@ python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed
 python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
 ```
 
-v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 445 条认证引理。
+v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 1,085 条认证引理。
 
 第 3–5 批新增 24 张双语方法卡、96 条认证引理，覆盖阵列测向、近场雷达、信道编码、数值线性代数、硬件控制和统计审计等方向。每张新卡通过 `proven_variants` 关联 4 条引理。例如检索 `Fresnel near-field radar approximation`，可从 `M-ISAC-01` 查到抛物近似的误差方向、适用条件与四次余项上界。
 
@@ -60,6 +60,8 @@ v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，�
 第 7、8 批分别新增 64 和 24 条独立认证引理，关联 16 和 6 张双语卡。检索 `polar code Arikan kernel` 可从编码卡 `M-COMM-12` 找到 `polar_arikan_2x2_involution_gf2`。另 21 张卡属于 `track3_mathlib2_bridge`，覆盖脉动阵列、定点溢出、阵列估计、分块注意力与稳健统计等。
 
 第 9、10 批各从 16 篇 arXiv 论文中提炼 16 张双语卡和 64 条引理。每张卡用 `source_arxiv` 标明论文版本，认证范围是卡中链接的四条独立声明。例如检索 `Orrery centered CRT reconstruction`，从 `M-MIXPREC-03` 找到 `orrery_centered_crt_reconstruct`，先检查点积是否落在左闭右开的中心区间，再复用重构公式。
+
+第 11–20 批从 160 篇 arXiv 论文新增 **160 张双语卡、640 条独立认证引理**。第 9–20 批合计 192 篇、768 条引理，与历史审计账本的篇数分开统计。检索 `unbiased quantization grid support stochastic rounding`，可从 `M-MIXPREC-06` 找到 `w11p01_unbiased_grid_mse`：输出均值为 d、正步长为 u、输出避开开区间 (0,u) 且 0 < d ≤ u 时，均方误差至少为 d(u−d)。
 
 ```sh
 # 显式替换认证引理池
@@ -88,15 +90,19 @@ bundle = build_context_bundle("Bellman contraction", reranker=reranker)
 
 工程基准的 basic 和 hard 各有 16 道忠实题、24 道漂移题。按题族切分，每次只给审核者 `paper`、`label` 和一个不带答案的 Lean 命题。先盲读复述，再逐项核对。评分时用 `flaw` 统计主标签，`also` 列出其他可接受项，`why` 用于复盘。80 个命题均经 Lean v4.36.0 编译；编译通过率不代表漂移检出率。
 
-盲审先回译 Lean 命题（`readback`），再与文字逐项核对八项 CHECKLIST。只有严格 `ok` 的命题才提交结构等价证明，由 Lean v4.36.0 内核与 Meta `checkNonVacuousEquiv` 检查。
+盲审先回译 Lean 命题（`readback`），再与文字逐项核对八项 CHECKLIST。严格 `ok` 衡量文字与命题的一致性。等价检查则由 Lean v4.36.0 内核核验两版命题的双向证明，再由 Meta `checkNonVacuousEquiv` 检查两个方向是否实际使用各自的前提。
 
 | 批次 | 盲审 | 严格 `ok` | 等价通过 / 送检 | 文字差异 |
 |---|---:|---:|---:|---:|
 | 第 1–6 批：工程定理 | 192 | 185 | 185/185 | 7 |
 | 第 9–10 批：论文引理（8 个分片） | 128 | 128 | 128/128 | 0 |
-| 合计 | 320 | 313 | 313/313 | 7 |
+| 第 11–15 批（20 个分片） | 320 | 314 | 320/320 | 6 |
+| 第 16–20 批（20 个分片） | 320 | 316 | 320/320 | 4 |
+| 合计 | 960 | 943 | 953/953 | 17 |
 
-前六批的 7 条文字差异列在摘要的 `as_printed` 中，未送等价检查。例如固定优先级仲裁器的授权规则需要“当且仅当”，仅写“只有……才”不足以保证存在授权。
+**为什么等价通过数比严格通过数多 10？** 第 11–20 批的 640 条全部送检并通过，其中 630 条严格通过，另 10 条在第二版显式写出 Lean 的边界取值（例如零权重的对数项按零计），保留原量词范围。这 10 条只计入等价通过数，不回填严格通过数。
+
+[摘要](audits/semantic_drift_audit_summary.json) 的 `as_printed` 列出全部 17 条文字差异。前六批的 7 条未送等价检查。例如固定优先级仲裁器的授权规则需要“当且仅当”，仅写“只有……才”不足以保证存在授权。
 
 ### 高频 CLI 速查
 
@@ -148,8 +154,8 @@ python -X utf8 -m unittest discover -s tests
 以下为仓库记录的 2026-12-12 接口，细节见[全景导览](docs/REPO_GUIDE.md)与[SOP](docs/RSI_LOOP_SOP.md)。
 
 - 一次交整篇 formalise：逐条编号结论写 `def claim_k : Prop := …`，或在 skipped 点名并说明具体理由；全部跳过时交 `claims: []`，不交 Lean。
-- 同文件附 `prove_claim_k` 或 `refute_claim_k`，最多一个；未附证者以至少 15 个非空白字符的 open 说明卡点与已试反例，且 `3 × open 数 ≤ 命题数`。
-- 按 as_printed 保留漏项和错误常数，疑似笔误另记 plain；有限特例不能替代全称量词。提交前独立读回、检索二审规则并检查整包。
+- 同文件附 `prove_claim_k` 或 `refute_claim_k`，最多一个；未附证者以至少 15 个非空白字符的 open 说明卡点与已测边界情形，且 `3 × open 数 ≤ 命题数`。
+- 按 as_printed 保留原有条件与常数，解释另记 plain；有限特例不能替代全称量词。提交前独立读回、检索二审规则并检查整包。
 - 官方只导入 Mathlib，禁止 MethodLoop、MethodLoop.*、Mathlib2.*，辅助引理须内联。提交上报 `--model` / `--effort`，未解可登记 stuck；冻结后由原形式化者补交 prove / refute。
 - 平台 desk-ai 负责去注释盲审、独立 readback、八项 Checklist、盲写第二版与内核 ↔、异构 differ 仲裁及按原文重算。不再交人工 review、单独第二版或 equiv；本地 review 用于自检与 misformal 巡检。
 
@@ -176,7 +182,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。
 
-当前方法库的 `card-telemetry` 覆盖 **2/135** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
+当前方法库的 `card-telemetry` 覆盖 **2/295** 张证明卡，共 32 次卡片命中。命中次数按卡片累计，不代表独立任务数。
 
 <!-- AUTO_METRICS_END -->
 
@@ -184,7 +190,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 - v4.1 概念簇与符号映射只是启发式，同簇不保证证明可迁移，下标可能被误作范数；命中后仍须核对前提和结论。
 - 有命中记录的两张卡的平均 Token 差字段均为 0，不能据此估计节省量。
-- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 445 条认证池，也不属于本仓 Core 验收声明。
+- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 1,085 条认证池，也不属于本仓 Core 验收声明。
 - 旧 `M-ALG-01/02` 的内容分别迁至 `M-REL-01 / M-LINALG-01`；当前两张 M-ALG 卡用于摊还与随机算法、通信复杂度，旧引用须按内容迁移。
 - 全部 60 对为已见种子或调试探针，对齐由作者标注，并非独立双人金标。按 family_id 整组切分，待定样例隔离，未经准入不进入训练；这些结果不支持未见泛化结论。
 - [106 篇审计报告](docs/AUDIT_CORPUS_REPORT.md)是历史快照，不能作为当前 166 篇统计分母；有限实例验算不替代一般证明。
@@ -193,7 +199,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 | 可公开复用 | 仅可匿名统计 | 不得公开 |
 |---|---|---|
-| 公共 Lean 声明、脱敏方法卡、签字原创探针与带用途限制的语料 | 未经 Lean 确认的 L0/L1 待核数量与聚合类别 | 未确认 `runs/*/result.json` fail 原文、反例细节、脚本、点名错误指控 |
+| 公共 Lean 声明、脱敏方法卡、签字原创探针与带用途限制的语料 | 复核中的条数与聚合类别 | 私有记录原文、逐项分析、运行脚本与身份线索 |
 | 经过门禁的公开账本与复现实测 | 含待核项的论文匿名汇总 | 本机绝对路径、账户、凭据与私有运行日志 |
 
 维护入口见[文档索引](docs/README.md)。同步只投影允许公开的字段，不执行来源脚本；发布前执行编译、语义与脱敏门禁。

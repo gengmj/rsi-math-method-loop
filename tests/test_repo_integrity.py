@@ -159,7 +159,9 @@ class PublicSnapshot(unittest.TestCase):
         cards = [c for c in registry.load_methods() if "source_arxiv" in c]
         lemmas = [r for r in load("methods/certified_mathlib_lemmas.json")
                   if r["domain"].startswith("paper_")]
-        self.assertEqual((len(cards), len(lemmas)), (32, 128))
+        self.assertEqual((len(cards), len(lemmas)), (192, 768))
+        refs = Counter(v["lean_theorem"] for c in cards for v in c["proven_variants"])
+        self.assertEqual(refs, Counter(r["name"] for r in lemmas))
         for card in cards:
             self.assertEqual(set(card), {
                 "id", "track", "name", "source_arxiv", "bottleneck_pattern", "core_transformation",
@@ -172,10 +174,17 @@ class PublicSnapshot(unittest.TestCase):
                 self.assertEqual(set(variant), {"task_id", "lean_theorem", "summary", "verified_at"})
         forbidden = re.compile(
             r"(?i)https?://|source_(?:file|target)|audit_boundaries|clue_pending|\bL[01]\s+fail|"
-            r"\b(?:bug|fail|failed|counterexample|unconfirmed)\b|反例|证伪|待核|疑似漏洞"
+            r"\b(?:bug|fail|failed|counterexample|unconfirmed)\b|反例|证伪|待核|漏洞|错误|失败"
         )
         for obj in [*cards, *lemmas, load("audits/semantic_drift_audit_summary.json")]:
             self.assertFalse(any(forbidden.search(s) for s in strings(obj)), obj.get("id", "audit"))
+        public_only = re.compile(
+            r"(?i)\b(?:users|admin(?:istrator))\b|/[cef]/|paper_audit\.json|runs[\\/][^\s]+[\\/]result\.json"
+        )
+        for path in ("methods/library.json", "methods/certified_mathlib_lemmas.json",
+                     "audits/semantic_drift_audit_summary.json", "knowledge/catalog.json",
+                     "skills/lean-audit-memory/SKILL.md", "README.md", *ROOT.glob("docs/**/*.md")):
+            self.assertNotRegex((ROOT / path).read_text(encoding="utf8"), public_only)
 
     def test_learned_card_privacy(self):
         for key in (learned.FM, learned.EF, "review_fidelity_cards"):

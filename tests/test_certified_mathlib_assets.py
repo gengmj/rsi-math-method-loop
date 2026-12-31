@@ -686,6 +686,197 @@ PAPER_SOURCES = {
     "M-OPT-07": "2612.44434v1",
     "M-HW-19": "2612.45509v1",
 }
+# Each group pins the version, domain suffix and four declaration suffixes in paper order.
+# Store the common wave/paper prefix once rather than repeating it for each name.
+PAPER_WAVES = {
+    11: ("MIXPREC", 6, """
+2612.48059v1 precision_trap_continual_48059 unbiased_grid_mse block_leakage_floor block_spectrum_full_rank bank_null_preservation
+2612.45490v1 learning_coordinate_systems_45490 affine_projection_iff_period diagonal_magnitudes_xor boundary_exact_fit_count bucket_majority_coarsening
+2612.43859v1 venice_universal_spectral_43859 spectral_ratio_bounds waterfilling_optimum tier_isometry norm_restoration
+2612.41870v1 where_does_adapter_41870 substep_deletion balanced_dither subspace_energy woodbury_inverse
+2612.41547v1 what_does_straight_41547 rounded_residual_alignment offgrid_weighted_excess balanced_shift_moment network_loss_certificate
+2612.42959v1 finding_stationary_points_42959 grid_rounding_bias sampled_rank_bound projected_descent gradient_query_ceiling
+2612.37941v1 accurate_models_intel_37941 xmx_below_grid fp16_dot_lattice amx_tie_order zero_mismatch_quantile
+2612.36247v1 ecvq_generative_entropy_36247 local_quantization_center exact_mse_region finite_edit_error finite_edit_geometry
+2612.34793v1 large_scale_low_34793 random_dot_mean input_square_variance rounding_square_variance relu_network_exact
+2612.32411v1 topology_is_all_32411 binary_belief_obstruction marked_update_iff forecast_separation grouped_error_sharp
+2612.32043v1 privacy_has_memory_32043 future_rms_lower_bound delayed_quantizer_separation shared_trigger_strict_rdp within_batch_shift_bounds
+2612.31837v1 lower_bounds_layerwise_31837 group_spectral_tail cube_radius_optimality covering_error_bound additive_exact_boundary
+2612.31103v1 joint_runtime_optimization_31103 calibrated_error_split base_score_identity feedback_cost_monotone prefill_budget_reserve
+2612.31101v1 measurement_order_minimum_31101 fresh_fault_bound direct_round_minimum interval_cost_bound chain_parity_moments
+2612.31441v1 quantization_dimensions_metric_3144 separated_extraction codebook_error_lower negative_ball_window spectrum_count_bound
+2612.30663v1 gated_task_arithmetic_30663 ideal_psi_zero_interference adamw_residual_span row_error_polynomial gd_gate_closed_form
+"""),
+    12: ("HW", 20, """
+2612.48590v1 closing_or_library_48590 cession_optimality dictionary_upper_bound integer_cutoff resolvent_validity
+2612.48171v1 regularized_inexact_dual_48171 armijo_squared_decrease inner_spectral_floor pcg_residual_threshold primal_feasibility
+2612.47712v1 locality_parallelism_sparsity_47712 forward_summary_merge moment_cost_threshold occupied_block_bounds zero_query_moment_gradient
+2612.47622v1 fast_fly_error_47622 deterministic_projection one_sided_quantile repeated_checks sketch_distortion
+2612.47483v1 parallel_exact_all_47483 doubling_min_plus euler_interval_bound negative_cycle_violation prefix_winner
+2612.47275v1 sparse_design_block_47275 reference_gram_scaling frame_colour_bound two_level_schwarz_lower dirichlet_end_rank
+2612.46974v1 subquadratic_time_matrix_46974 enlargement_gain five_term_identity frontier_savings lifted_query
+2612.47904v1 rl_spai_algebraically_47904 incremental_qr_column residual_norm_update exact_reduction_cache shifted_episode_return
+2612.46509v1 hadamard_norm_prefix_46509 covariance_identity hankel_square_entry odd_sine_sum pairwise_local_gain
+2612.46330v1 reducing_latency_communication_4633 bivariate_factorization checksum_identity single_loss_decode strassen_weight_two
+2612.46010v1 optimal_deterministic_parallel_4601 four_column_elimination sampled_threshold_gap index_weight_sum block_minima_monotone
+2612.45170v1 regime_adaptive_tensor_45170 exit_cost far_block_complexity one_step_decrease switching_budget
+2612.44582v1 resketch_mergeable_partitionable_44 dynamic_row_success filter_preserves_frequency kll_weighted_frequency partition_load_bound
+2612.43956v1 quantum_versus_classical_43956 sign_code_separation readout_copy_gate_bounds dimension_thresholds heat_lookup_threshold
+2612.43840v1 dynamical_low_rank_43840 cp_three_pair_expansion tt_real_block_contraction sog_global_residual reflected_angular_bound
+2612.43819v1 sparse_hitting_sets_43819 power_window prefix_clear tile_capacity random_guarantee
+"""),
+    13: ("AUDIT", 6, """
+2612.49068v1 cd_spec_lossless_49068 exact_inheritance vault_slot_bound survival_product_bound gate_thresholds
+2612.49054v1 learning_empirical_measures_49054 bounded_cell_projection local_surrogate_bound quantile_coordinate_isometry radial_moment_repair
+2612.48677v1 unicomark_unbiased_robust_48677 bsc_count_llr uniform_hamming_loss routed_margin balanced_recovery_bound
+2612.48568v1 what_clustering_quote_48568 normaliser_spread optimism_envelope sampling_count scalar_excess_cap
+2612.48405v1 tensor_compression_mixture_48405 channel_projection scalar_profile pooled_posterior_gain weighted_overlap_floor
+2612.48396v1 continual_domain_pre_48396 clmsm_zero_iff fastdoc_triplet_minimum hamming_embedding_sq_error skipclip_misordered_pair_bound
+2612.48121v1 reasoning_privileged_answer_48121 gated_kd_mean greedy_psi_equiv softmax_argmax softmax_confidence
+2612.47884v1 decoding_trajectory_forgetting_4788 kendall_similarity_range pairwise_order_kl token_kl_nonneg trajectory_kl_bound
+2612.47784v1 more_models_or_47784 d2g_missing_calls d2g_score_loss d2g_finite_budget d2g_sharp_coefficient
+2612.47778v1 encore_training_free_47778 affine_feature_shift band_power_match fixed_gain_correction ridge_minimum
+2612.47709v1 causal_discovery_batched_47709 batch_correction_bound hellinger_moment_bound penalized_score_separation streaming_recenter
+2612.47415v1 limit_laws_beta_47415 bernoulli_likelihood_split multiplier_sqrt_contraction one_step_moment perpetuity_prefix_bound
+2612.47148v1 which_noise_levels_47148 channel_mean_bound gaussian_band_price sampler_half_young uniform_score_energy
+2612.46652v1 clustering_trainability_thresholds_ attention_deficit_bound closed_threshold local_power_dissipation quenched_rate_gap
+2612.46356v1 demystifying_maximum_attention_4635 early_tracking_bound global_loss_floor normalized_task_perturbation output_error_score_gradient
+2612.45901v1 fast_algebraic_uniform_45901 clipped_log_optimum oa_pair_unique retained_risk_optimum strict_efficiency_ratio
+"""),
+    14: ("COMM", 21, """
+2612.48512v1 new_bounds_equal_48512 binary_entropy_majorant bootstrap_gain cell_corner_bound potential_sum
+2612.47863v1 joint_source_channel_47863 exotic_class_rounding logistic_subset_converse noiseless_cutoff_maximum product_gain_bound
+2612.47539v1 robust_gain_control_47539 conditional_beam_cancellation mrt_coherent_power quadratic_transform_gap stability_row_bound
+2612.47504v1 general_formula_quantum_47504 diagonal_variational spectral_threshold_slack stochastic_positive_part tail_half_l1
+2612.47141v1 exact_multiplicativity_conjugate_47 channel_interpolation hermitian_trace_square paired_power_exactness threshold_half_kl
+2612.47076v1 information_freshness_multi_47076 age_interval_lower_bound balanced_two_channel_mean cycle_reward_moments strict_two_approximation
+2612.46743v1 new_lower_bound_46743 bsc_exchange lengths_rate ternary_entropy tv_permutation
+2612.46661v1 error_exponents_classical_46661 augustin_cost_tilt codeword_tilt_bound relaxed_cost_mass testing_moment_bound
+2612.46236v1 fairness_oriented_stochastic_46236 simplex_shift_order signed_surrogate_sinr sampled_sinr_envelope worst_user_convergence
+2612.46112v1 binary_output_gelfand_46112 extreme_mixture kernel_equations kernel_row score_interval
+2612.45920v1 inference_centric_semantic_45920 fano_context_bound gradient_tension outage_dominance flat_budget_ceiling
+2612.45809v1 capacity_limits_embodied_45809 halfturn_phase_kernel interval_variance matched_radial_displacement scalar_codebook_reuse
+2612.45230v1 noise_ofdm_estimation_45230 low_snr_gain_eq_iff ofdm_identification_and_fisher weighted_energy_llr zero_padded_covariance_sign
+2612.45147v1 rate_invariant_precoding_45147 channel_separation_leakage common_scale_threshold peak_power_floor row_power_convexity
+2612.44929v1 enhanced_fractional_programming_449 clipped_spectral_max joint_auxiliary_max mm_rate_monotone polar_conjugate_max
+2612.44587v1 selective_wireless_energy_44587 finite_retention_bounds sharp_spectral_contrast diode_reversal_threshold matched_rational_bound
+"""),
+    15: ("ISAC", 7, """
+2612.47697v1 adaptive_optimization_framework_476 af_shift_increment fft_coordinate_score mm_masked_energy softmax_peak_mono
+2612.47660v1 nora_non_orthogonal_47660 af_moment_contraction q_step_gram_invariance radial_spectrum_projection smooth_maximum_bound
+2612.46737v1 sensing_privacy_isac_46737 los_zero_loss_iff no_los_mean_matching projector_covariance strong_echo_sector
+2612.46448v2 radarlrp_part_indoor_46448 01_radial_projection 02_merged_gate 03_scaled_gaussian 04_particle_normalization
+2612.46394v1 noise_aware_spatial_46394 observable_band alias_correction resolved_phase information_peak
+2612.46025v2 exact_minimax_risk_46025 conditional_mse dither_density_bound dual_origin_threshold dual_support_square
+2612.45106v1 how_long_can_45106 shortening_dimension singleton_residue syndrome_length_bound two_pair_criterion
+2612.44655v1 temporal_rank_restoration_44655 block_commutation_paths excited_normal_kernel graph_energy temporal_minor
+2612.44552v1 exploiting_jamming_periodicity_4455 diagonal_residual echo_stability margin_recovery recognition_alignment
+2612.44520v1 ris_vs_relay_44520 detection_saturation df_bottleneck_rate geometric_channel_rank ris_phase_projection
+2612.44290v1 secrecy_optimal_charging_44290 clipping_preserves_cap diode_third_moment_bounds minimum_peak_inverse secrecy_source_mono
+2612.43338v1 beyond_diagonal_ris_43338 bcd_objective_limit branch_sensitivity quadratic_transform scattering_increment
+2612.43114v1 galois_narrow_sense_43114 canonical_bch_interval coset_leader_test lift_orbit_minimum two_sided_obstruction
+2612.42473v1 learning_nonlinear_waveform_42473 common_phase_invariance frame_power_normalization linear_fusion_increment sequential_score_reduction
+2612.42402v1 uncertainty_aware_point_42402 covariance_transfer gram_nonzero_eigenvalue probing_power_bounds spectral_rank_certificate
+2612.42367v1 lyapunov_based_world_42367 aoi_queue_bounds drift_bound failure_fraction rate_stable_reliability
+"""),
+    16: ("CODE", 3, """
+2612.49052v1 information_freshness_energy_49052 age_truncation_bound bellman_sampling_threshold last_idle_condition renewal_approximation
+2612.48546v1 equivalence_quantum_rank_48546 nonsingular_count_bound paired_graph_span reciprocal_multipliers span_radical_criterion
+2612.48149v1 complete_classification_diameter_48 adjacent_block_counts cap_sign deficit_bounds three_local_bounds
+2612.48003v1 universal_bandwidth_bounds_48003 common_information_dimension joint_partition_ceiling lrc_retired_read_bound mds_ordered_read_bound
+2612.47856v1 optimal_geometric_orthogonal_47856 aperiodic_difference_criterion gdf_count_congruences gdf_order_43 quarter_weight_maximum
+2612.47844v1 sharper_block_preserving_47844 block_moment_bound weighted_agreement_tail quarter_ball_bound greedy_separation
+2612.47787v1 exponent_vector_polytopes_47787 prime_support reduced_divisor_ratio square_divisor_window unique_entry
+2612.47641v1 order_optimal_bounds_47641 box_support entropy_light_columns ks_isolating_point ks_tail_transfer
+2612.46678v1 lengths_binary_linear_46678 column_relation_uniqueness shifted_match_bound tail_difference_independence zero_padding_lcs
+2612.46527v1 double_circulant_codes_46527 complement_gram fourier_recovery quartic_fifth_root reciprocal_pair_factor
+2612.45820v1 distcert_certified_bounds_45820 certificate_descent fractional_packing irreducible_support sector_weight_duality
+2612.45363v1 constructions_additive_non_45363 double_twist_kernel parity_moment_cancellation schur_coefficient_rigidity subfield_twist_zeros
+2612.44914v1 optimal_list_sizes_44914 crossing_count local_list_bound rate_to_list_size weighted_cutoff
+2612.44683v1 list_decoding_hyperderivative_44683 affine_match_count joint_slack_budget linear_radius_exact weighted_list_bound
+2612.44576v1 permutation_equivalence_families_44 binary_square_positions product_congruences signed_ternary_digits zha_minus_overlap
+2612.44436v1 optimality_criterion_equi_44436 class_collision gain_saturation shared_triple_obstruction six_deletions
+"""),
+    17: ("DSP", 13, """
+2612.48871v1 random_batch_method_48871 diffusion_stability euler_stability noise_split uniform_error
+2612.48506v1 dual_space_langevin_48506 dula_step_contraction dula_moment_bound map_bregman_bound scaled_burnin_bound
+2612.48249v1 conditional_limit_theorems_48249 grid_event_bounds conditional_rate_gap block_mixture_tail qubit_threshold_sign
+2612.47957v1 multi_threshold_sampling_47957 conditional_information_entry count_information_loss quantizer_right_margin scalar_crb_minimum
+2612.47139v1 optimal_sampling_matrix_47139 leverage_split poisson_inclusion cur_reconstruction twelve_planes_quartic
+2612.45338v1 order_optimal_recovery_45338 cell_noise coordinate_energy laguerre_energy zero_transcript
+2612.44888v1 data_driven_incompressible_44888 cofactor_sq_bound exact_penalty nodal_penalty_dual pressure_projection
+2612.44813v2 spectral_approximation_constrained_ cutoff_energy_window quartic_pressure_separation reduced_cost_bracket spectral_square_sum
+2612.44048v1 discrete_data_assimilation_44048 energy_reset_bound fv_projection_split history_step restart_iteration
+2612.43928v1 random_sampling_pir_43928 equalized_sampling_cost mds_recovery_tail simplex_strict_gain two_file_minimum
+2612.43445v1 multiband_signal_reconstruction_434 alias_recovery block_error mismatch_energy stability_margin_bound
+2612.42865v1 uniform_spectral_gaps_42865 centered_error_step error_history_bound gibbs_face_convexity lyapunov_gap_transfer
+2612.42231v1 zero_error_relay_42231 pair_block_inverse single_change_collision sum_erasure_bijection tight_relay_factorization
+2612.42147v1 learning_sparse_approximate_42147 energy_worst_case isotropic_commutator optimal_spectral_scale spai_column_gain
+2612.42139v1 optimal_sampling_windows_42139 explicit_degree_condition fredholm_energy_gap prolate_coercivity quadratic_band_map
+2612.40373v1 weak_error_estimates_40373 diagonal_trace_tail implicit_energy_bounds modal_euler_expansion resolvent_smoothing
+"""),
+    18: ("HWCTRL", 6, """
+2612.49075v1 interface_control_prescribed_49075 arrhenius_linear_bound exterior_energy_rate fuel_rate_bound quadratic_rate_ratio
+2612.48905v1 global_controllability_navier_48905 ball_minimum diagonal_moment_rank node_stress_bound oblique_tilt
+2612.48647v1 guarantees_receding_horizon_48647 retry_cap_acceptance bellman_residual physical_oracle_bound eventual_action_optimality
+2612.48639v1 scale_invariant_solutions_48639 determinant_pair_bound leverage_dispersion metric_row_scaling scalar_perturbation
+2612.48500v1 stabilization_wave_equation_48500 affine_sign_selection boundary_velocity_coefficient energy_decay_transfer robust_boundary_dissipation
+2612.48345v1 square_root_law_48345 gain_telescope mixture_row_kl span_pairing weighted_gain_information
+2612.48236v1 multirate_observer_based_48236 periodic_observer_poles affine_interval_contraction sampled_error_envelope joint_radius_step
+2612.48026v1 st_planner_reliable_48026 adaptive_duration_sign disk_section_cover layer_time_derivative safety_penalty_time_derivative
+2612.47885v1 learning_restless_matchings_47885 bpm_price_residual policy_transfer prediction_error tv_expectation
+2612.47760v1 modular_auditable_policy_47760 host_period_overrun locked_residual_energy normal_lock_iff scale_budget_iff
+2612.47177v1 stochastic_control_without_47177 geometric_objective scalar_flat_lqr tracking_cost_lower_bound weighted_comparator
+2612.47124v1 dynamic_programming_principle_47124 inverse_clock_modulus overshoot_value_transfer dpp_splicing_infimum hjb_jump_tail_bound
+2612.47108v1 time_optimal_control_47108 adjoint_cancellation cure_rate_bound interval_absorption joint_vi_signs
+2612.46968v1 exact_mirror_geometry_46968 bellman_decrease dual_lift_invariant gain_mass_recovery projected_gain_bound
+2612.46706v1 reducing_expected_cost_46706 batch_gap_cancellation equal_progress_update rank_change_reversal restart_cost_series
+2612.46625v1 optimal_output_regulation_46625 compatible_graph joint_correction_iff forcing_invariance mismatch_dynamics
+"""),
+    19: ("RL", 2, """
+2612.49105v1 when_load_balancing_49105 binary_envelope even_slice_excess finite_construction_gap ranked_coefficient
+2612.49041v1 recalibrated_routing_llm_49041 fbeta_ratio_stability buffered_oracle_bound refit_cutoff_bound weighted_regret_identity
+2612.49037v1 anisotropic_gaussian_follow_49037 compatibility_gap local_norm_balance optimal_noise_scale seesaw_cdf_sum
+2612.48989v1 best_both_worlds_48989 attainable_complexity self_bound_closure supported_calibration tsallis_conjugate
+2612.48973v1 sublinear_regret_online_48973 branch_bias_gap gain_comparison one_step_backup stationary_policy_gap
+2612.48563v1 risk_averse_counterfactual_48563 allocation_optimality calibration_quantile oracle_indicator_merger pairwise_risk_bound
+2612.48532v1 diffusion_conditioned_qubo_48532 assignment_range_bound capacity_energy_gap capped_slack_coverage projected_ground_states
+2612.48424v1 adaptive_random_forests_48424 challenger_transition finite_mixture_bet mdw_orthant_correction retention_loss_order
+2612.48210v1 online_fair_division_48210 net_prediction_loss bet_share_and_potential two_side_threshold_budget frequency_rank_compensation
+2612.47167v1 poisson_limits_bernoulli_47167 finite_net_sampling_error logistic_rate_limit poisson_ridge_curvature scaled_pseudo_regret
+2612.47128v1 atlas_per_terminal_47128 bellman_skip_threshold load_survival_ratio macrodiversity_gain rule_price_response
+2612.46695v1 sharp_bounds_high_46695 single_test_bound weighted_pair_identity first_test_average sharp_test_expectation
+2612.46313v1 differentially_private_adaptive_463 gradient_sensitivity neyman_strong_convexity expanding_clip_distance transcript_ratio
+2612.46123v1 online_learning_reliable_46123 cov_quadratic_bounds factor_seminorm reliability_gap sum_mean_radii
+2612.45859v1 optimal_threshold_policy_45859 group_rate_rigidity group_threshold_exists pair_action_transfer residual_hinge_order
+2612.45596v1 fixed_budget_target_45596 duel_first_crossing hard_index one_jump_cutoff rank_certificate
+"""),
+    20: ("DATA", 12, """
+2612.49124v1 optimizing_differentially_private_4 budget_swap_gain inverse_variance_excess laplace_clip_factor scaled_risk_ratio
+2612.47984v1 classical_quantum_streaming_47984 additive_hull_bound local_to_global_margin pairwise_four sampled_accuracy
+2612.47858v1 adaptive_geometry_aware_47858 allocation_price_bound checkpoint_gap_bound shared_break_even tail_rounding_bound
+2612.47137v1 ufedproto_unsupervised_prototype_47 01_prototype_forecast_bound 02_contrastive_loss_variation 03_one_round_deviation 04_objective_convergence
+2612.47121v1 democratizing_ai_safety_47121 covariance_scatter_entry deployment_class_moments leave_rebuild sensitivity_sqrt_three
+2612.46812v1 one_bf16_step_46812 applied_share_floor neighbor_variance_floor one_step_relative_gap stepzip_index_recovery
+2612.46744v1 lower_bounds_memorization_46744 agreement_entropy gaussian_memorization pca_sign_error privacy_tail_bound
+2612.46590v2 fastcsa_fast_compressed_46590 block_span_sum mix_log_budget sampled_psi_walk sparse_entropy_mono
+2612.46192v1 tropics_tropical_geometry_46192 merge_prune_bound output_scale_residual rescaling_invariance zonotope_support
+2612.45970v1 privacy_leakage_before_45970 horizon_threshold late_spectral_lower projection_vs_source weight_crossing_margin
+2612.44604v1 one_test_is_44604 client_peak normalized_bound one_test worker_extremes
+2612.44592v1 price_joint_differential_44592 binary_separation clipped_count elimination_accuracy hidden_selection
+2612.44544v1 approximation_posterior_distributio class_density_ratio forward_f_optimality nested_tv_contraction uniform_ratio_moment
+2612.44379v1 cloudsplat_distributional_contrasti covariance_eigenvalue_bounds signed_quantile_gap softplus_rank_swap violation_probability
+2612.44335v1 hardness_private_release_44335 anchor_majority_charge graph_density_decoder group_privacy_path witness_recovery_finite
+2612.44200v1 proper_sample_compression_44200 candidate_partition short_message_miss single_display_bound sparse_nonmodal_pattern
+"""),
+}
+for wave, (prefix, first, group) in PAPER_WAVES.items():
+    for number, line in enumerate(group.strip().splitlines(), 1):
+        source, suffix, *names = line.split()
+        key = f"M-{prefix}-{first + number - 1:02}"
+        PAPER_SOURCES[key] = source
+        DOMAIN_CARDS[key] = (f"paper_w{wave}_{number:02}_{suffix}",
+                             {f"w{wave}p{number:02}_{name}" for name in names})
 NAMES.update(name for _, names in DOMAIN_CARDS.values() for name in names)
 FRONTIER = {"M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02", "M-ALG-01", "M-ALG-02"}
 
@@ -700,10 +891,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
         schema = load("certified_mathlib_lemmas_schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(entries)
-        self.assertEqual((schema["minItems"], schema["maxItems"]), (445, 445))
-        self.assertEqual(len(entries), 445)
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (1085, 1085))
+        self.assertEqual(len(entries), 1085)
         self.assertEqual({entry["name"] for entry in entries}, NAMES)
-        self.assertEqual(len({entry["id"] for entry in entries}), 445)
+        self.assertEqual(len({entry["id"] for entry in entries}), 1085)
         for entry in entries:
             with self.subTest(name=entry["name"]):
                 self.assertEqual(set(entry), FIELDS)
@@ -746,8 +937,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         library = load("library.json")
         Draft202012Validator(load("schema.json")).validate(library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 135)
-        self.assertEqual(len({card["id"] for card in methods}), 135)
+        self.assertEqual(len(methods), 295)
+        self.assertEqual(len({card["id"] for card in methods}), 295)
         cards = {card["id"]: card for card in methods}
         self.assertTrue(FRONTIER | DOMAIN_CARDS.keys() <= cards.keys())
         self.assertEqual(cards["M-REL-01"]["lean_theorems"], [
@@ -779,7 +970,7 @@ class CertifiedMathlibAssets(unittest.TestCase):
         for card_id, (domain, expected) in DOMAIN_CARDS.items():
             with self.subTest(card=card_id):
                 card = cards[card_id]
-                track = "track2_coding" if domain in coding else "track3_mathlib2_bridge"
+                track = "track2_coding" if domain in coding or domain.startswith("paper_w16_") else "track3_mathlib2_bridge"
                 self.assertEqual(card["track"], track)
                 keywords = {k.strip().lower() for k in card["keywords"]}
                 self.assertFalse((generic | {"the", "and", "of", "for", "with"}) & keywords)
@@ -800,13 +991,15 @@ class CertifiedMathlibAssets(unittest.TestCase):
                     self.assertIn("Lean v4.36.0 独立", variant["summary"])
                     self.assertEqual(datetime.fromisoformat(variant["verified_at"]).tzinfo, timezone.utc)
 
-    def test_paper_cards_cite_the_matching_version_and_cover_two_waves(self):
+    def test_paper_cards_cite_the_matching_version_and_cover_twelve_waves(self):
         cards = {c["id"]: c for c in load("library.json")["methods"]}
-        self.assertEqual(len(set(PAPER_SOURCES.values())), 32)
+        self.assertEqual(len(set(PAPER_SOURCES.values())), 192)
+        self.assertEqual(len({s.split("v")[0] for s in PAPER_SOURCES.values()}), 192)
         self.assertEqual({key for key, (d, _) in DOMAIN_CARDS.items() if d.startswith("paper_")},
                          PAPER_SOURCES.keys())
         entries = load("certified_mathlib_lemmas.json")
-        for offset, start in ((0, 317), (16, 381)):
+        for offset in range(0, 192, 16):
+            start = 317 + offset * 4
             wave = list(PAPER_SOURCES)[offset:offset + 16]
             expected = {name for key in wave for name in DOMAIN_CARDS[key][1]}
             self.assertEqual(len(expected), 64)
@@ -814,6 +1007,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
             for key in wave:
                 card = cards[key]
                 self.assertEqual(card["source_arxiv"], PAPER_SOURCES[key])
+                self.assertRegex(card["source_arxiv"], r"^[0-9]{4}\.[0-9]{4,5}v[1-9][0-9]*$")
+                if offset >= 32:
+                    for variant in card["proven_variants"]:
+                        self.assertIn("arXiv:" + PAPER_SOURCES[key] + "；", variant["summary"])
                 for field in ("name", "bottleneck_pattern", "core_transformation",
                               "required_hypotheses", "failure_conditions", "variant_directions"):
                     for text in strings(card[field]):
@@ -854,17 +1051,26 @@ class CertifiedMathlibAssets(unittest.TestCase):
             for claim in claims:
                 self.assertTrue(claim.startswith("def claim_1 : Prop :="))
 
-        self.assertEqual((audit["audited"], audit["strict_ok"]), (320, 313))
+        self.assertEqual((audit["audited"], audit["strict_ok"]), (960, 943))
         equiv = audit["non_vacuous_equiv"]
         self.assertEqual(equiv["checker"], "checkNonVacuousEquiv")
         self.assertEqual((equiv["submitted"], equiv["kernel_verified"], equiv["meta_passed"]),
-                         (313, 313, 313))
+                         (953, 953, 953))
         cohorts = audit["cohorts"]
         self.assertEqual([(c["waves"], c["audited"], c["strict_ok"], c["prose_discrepancies"])
-                          for c in cohorts], [("Waves 1–6", 192, 185, 7), ("Waves 9–10", 128, 128, 0)])
-        self.assertEqual(cohorts[1]["shards"], 8)
+                          for c in cohorts], [("Waves 1–6", 192, 185, 7), ("Waves 9–10", 128, 128, 0),
+                                              ("Waves 11–15", 320, 314, 6), ("Waves 16–20", 320, 316, 4)])
+        self.assertEqual([c["shards"] for c in cohorts], [8, 8, 20, 20])
+        for key in ("audited", "strict_ok"):
+            self.assertEqual(sum(c[key] for c in cohorts), audit[key])
+        self.assertEqual(equiv["as_printed_passed"], 10)
+        self.assertEqual(equiv["meta_passed"], audit["strict_ok"] + equiv["as_printed_passed"])
+        for cohort in cohorts[2:]:
+            self.assertEqual(cohort["prose_discrepancies"], cohort["submitted"] - cohort["strict_ok"])
+            self.assertIn("checkNonVacuousEquiv", cohort["note"])
+            self.assertIn("as_printed", cohort["note"])
         for key in ("submitted", "kernel_verified", "meta_passed"):
-            self.assertEqual([c[key] for c in cohorts], [185, 128])
+            self.assertEqual([c[key] for c in cohorts], [185, 128, 320, 320])
             self.assertEqual(sum(c[key] for c in cohorts), equiv[key])
         items = audit["as_printed"]
         self.assertEqual(len(items), audit["audited"] - audit["strict_ok"])
@@ -873,6 +1079,16 @@ class CertifiedMathlibAssets(unittest.TestCase):
             "rayleigh_quotient_hermitian_bounds", "discrete_cramer_rao_variance_lower_bound",
             "fixed_priority_arbiter_onehot_grant_safety", "watchdog_timeout_bounded_recovery_fsm",
             "soft_thresholding_proximal_l1_optimality",
+            "w13p12_bernoulli_likelihood_split",
+            "w13p13_sampler_half_young",
+            "w14p01_binary_entropy_majorant",
+            "w15p09_margin_recovery",
+            "w15p10_ris_phase_projection",
+            "w15p12_branch_sensitivity",
+            "w17p04_conditional_information_entry",
+            "w18p06_mixture_row_kl",
+            "w18p12_inverse_clock_modulus",
+            "w20p04_04_objective_convergence",
         ])
         for item in items:
             self.assertEqual(set(item), {"name", "checklist_gaps", "note"})

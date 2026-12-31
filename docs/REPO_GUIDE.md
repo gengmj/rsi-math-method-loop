@@ -12,7 +12,7 @@
 ### 整篇审计包如何交接（2026-12-12）
 
 1. 按领取版本盘点论文编号结论：每条写为 `def claim_k : Prop := …`；仅在 Mathlib 缺少所需定义时，才可在 `skipped` 里给出 `label` 和具体 `why`。漏一条整包退回。全部跳过时交 `claims: []` 和逐条理由，不交 Lean 文件；`formal.json` 不再要求 `version`。
-2. 按 `as_printed` 建模，保留原有漏项、错误常数，在 `plain` 另注疑似笔误；不能用有限特例替代 `∀`。每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，两者不并存；未附证的用至少 15 个非空白字符的 `open` 交代卡点和已试反例，且 `3 × open 数 ≤ 命题数`。
+2. 按 `as_printed` 建模，保留原有条件与常数，在 `plain` 另注解释；不能用有限特例替代 `∀`。每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，两者不并存；未附证的用至少 15 个非空白字符的 `open` 交代卡点和已测边界情形，且 `3 × open 数 ≤ 命题数`。
 3. 先用 `query --action review` 本地自检，再用 `package-check` 查结构与文本守卫；有本地 Mathlib 时加上内核与公理检查。官方禁止导入 `MethodLoop`、`MethodLoop.*` 或 `Mathlib2.*`：本地可导入 MethodLoop 复现，提交时从 Mathlib 导入并内联辅助引理。提交上报 `--model` / `--effort`，试证未解可用 `stuck` 登记。
 4. 一次提交给官方。CI 的 `desk-ai` 只看 LaTeX 和去注释 Lean，独立 readback 并核对八项 Checklist；再盲写第二版，成立和证伪都要经过 Lean 内核 `↔` 等价。平台负责异构双模型 `differ` 仲裁与按原文 Python 重算，并接受 `misformal` 举报。参与者不再提交人工 `review`、单独第二版或 `equiv`；冻结的未解命题只由原形式化者补交 `prove` / `refute`。本仓的 review 检索也可用于 `misformal` 巡检。
 
@@ -37,7 +37,7 @@
 
 **时间截面**：`AUDIT_CORPUS_REPORT.md` 是 106 篇历史快照。当前 `optimization_comparison.json` 的真实审计两组为 111+55=166 篇，对应 manifest，不能用历史 106 篇作当前均值分母。`audits/debug_layer_stats.json` 记录 496 份产物、125 份编译通过；它与 37 条公共 theorem、60 条配对是不同计数单位。
 
-**证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。待核线索不是已确认论文错误。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
+**证据边界**：有限实例通过仅支持该测试范围；历史 pass 标记不自动产生本语料的 `equivalent`。复核中的记录只作匿名统计。G2 同时引入卡片与快筛，实测差异不能单独归因为卡片的因果收益。
 
 ### v4.1 两段式上下文检索
 
@@ -119,7 +119,7 @@ python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturba
 `method_loop/corpus_builder.py` 的 `validate_corpus()` 默认执行完整核验：
 
 1. 检查 Draft 2020-12 Schema、稳定 ID 唯一性、家族已见性一致、类别与 review 卡一致。
-2. 对所有文本复用 `curate_audits.PRIVATE` 扫描隐私路径及凭证；若有本地只读审计来源，扫描未确认 fail 的 quote/counterexample/script，与公开文本按连续 24 字符窗口查重。无私有来源时不声称核对过来源内容，公开树仍有全局门禁。
+2. 对所有文本复用 `curate_audits.PRIVATE` 扫描隐私路径及凭证；若有本地只读审计来源，扫描复核中记录的引文、分析及脚本，与公开文本按连续 24 字符窗口查重。无私有来源时不声称核对过来源内容，公开树仍有全局门禁。
 3. 精确比较所有种子的模块、声明全名、theorem 类型与完整源码签名，检查全部公共核心 theorem 无漏项、无重复。更名或增加 theorem 时必须同步配对。
 4. 通过 `lake env lean --version` 验证实际 v4.36.0，运行 `lake build`，再导入 MethodLoop，对每条种子打印公理依赖。仅允许常规 propext / Classical.choice / Quot.sound；源码不得含占位证明。
 5. 每条声称 compiled 的脱敏探针分别以 `lake env lean --stdin` 编译，再对 `CorpusProbe.probe` 打印并检查公理。拒绝 sorry/admit、自定义公理及不适合教学片段的元编程指令；这是受维护仓库片段的校验器，不是对任意恶意 Lean 的安全沙箱。命令返回值必须为 0；不写入公共定理文件。

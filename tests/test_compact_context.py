@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 135)
+        self.assertEqual(len(methods), 295)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -110,6 +110,16 @@ class CompactContextTest(unittest.TestCase):
             ("Orrery centered CRT reconstruction", "M-MIXPREC-03", "orrery_centered_crt_reconstruct"),
             ("network coding shared cut transcript", "M-COMM-20", "net_coding_vs_routing_shared_cut_transcript"),
             ("pinwheel agent window capacity", "M-HW-19", "pinwheel_realtime_agent_window_capacity"),
+            ("unbiased quantization grid support stochastic rounding", "M-MIXPREC-06", "w11p01_unbiased_grid_mse"),
+            ("online softmax shifted exponential summary merge", "M-HW-22", "w12p03_forward_summary_merge"),
+            ("trajectory inheritance discrete prefix shared noise", "M-AUDIT-06", "w13p01_exact_inheritance"),
+            ("Augustin mean exponential tilt", "M-COMM-28", "w14p08_augustin_cost_tilt"),
+            ("BCH defining set interval normalization", "M-ISAC-19", "w15p13_canonical_bch_interval"),
+            ("affine pruning prefix agreement list size", "M-CODE-16", "w16p14_affine_match_count"),
+            ("MIMO sampling alias recovery left inverse", "M-DSP-23", "w17p11_alias_recovery"),
+            ("host period overrun mean inverse period", "M-HWCTRL-15", "w18p10_host_period_overrun"),
+            ("dyadic scales first crossing pairwise duel", "M-RL-17", "w19p16_duel_first_crossing"),
+            ("StepZip signed index recovery BF16", "M-DATA-17", "w20p06_stepzip_index_recovery"),
         ):
             with self.subTest(query=query):
                 selected = cc.build_context_bundle(query)["selected_ids"]
@@ -277,7 +287,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 445)
+        self.assertEqual(len(entries), 1085)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:

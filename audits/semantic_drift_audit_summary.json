@@ -1,7 +1,7 @@
 {
-  "scope": "Waves 1–6 engineering lemmas and Waves 9–10 lemmas drawn from 32 arXiv papers",
+  "scope": "Engineering lemmas from Waves 1–6 and 768 lemmas linked to 192 versioned arXiv papers from Waves 9–20.",
   "lean_version": "v4.36.0",
-  "protocol": "Blind readback of each Lean proposition before comparison with its prose. Only strict ok verdicts passing all eight CHECKLIST items entered equivalence checking.",
+  "protocol": "Blindly read back each Lean proposition before comparing it with the prose on all eight checklist items. Waves 1–6 and 9–10 submitted strict ok items only. Waves 11–20 also submitted ten as_printed refinements with explicit boundary values, retaining the original quantifiers.",
   "checklist": [
     "quantifiers",
     "bounds",
@@ -12,14 +12,16 @@
     "junk_values",
     "as_printed"
   ],
-  "audited": 320,
-  "strict_ok": 313,
+  "audited": 960,
+  "strict_ok": 943,
   "non_vacuous_equiv": {
     "checker": "checkNonVacuousEquiv",
-    "submitted": 313,
-    "kernel_verified": 313,
+    "submitted": 953,
+    "kernel_verified": 953,
     "criterion": "Lean checked each structural equivalence proof. The Meta check requires both directions to use their premises and rejects reuse of the original proof or independent truth-value shortcuts.",
-    "meta_passed": 313
+    "meta_passed": 953,
+    "as_printed_passed": 10,
+    "coverage": "All 640 Waves 11–20 submissions passed checkNonVacuousEquiv: 630 strict ok plus 10 explicit totalization refinements. Together with 313 earlier strict submissions, this gives 953 Meta passes. Seven earlier as_printed items were not submitted."
   },
   "cohorts": [
     {
@@ -41,6 +43,28 @@
       "kernel_verified": 128,
       "meta_passed": 128,
       "shards": 8
+    },
+    {
+      "waves": "Waves 11–15",
+      "audited": 320,
+      "strict_ok": 314,
+      "prose_discrepancies": 6,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 passed Lean kernel and Meta checkNonVacuousEquiv, including 6 as_printed refinements that make Lean’s totalized boundary values explicit. These 6 are outside strict_ok."
+    },
+    {
+      "waves": "Waves 16–20",
+      "audited": 320,
+      "strict_ok": 316,
+      "prose_discrepancies": 4,
+      "submitted": 320,
+      "kernel_verified": 320,
+      "meta_passed": 320,
+      "shards": 20,
+      "note": "All 320 passed Lean kernel and Meta checkNonVacuousEquiv, including 4 as_printed refinements that make Lean’s totalized boundary values explicit. These 4 are outside strict_ok."
     }
   ],
   "as_printed": [
@@ -97,6 +121,86 @@
         "as_printed"
       ],
       "note": "Lean proves a quadratic loss gap. Uniqueness follows from strict positivity away from the thresholded point but is not a separate conclusion."
+    },
+    {
+      "name": "w13p12_bernoulli_likelihood_split",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "At empirical frequencies 0 and 1, set each zero-weight term w log(w/y) to zero for y > 0."
+    },
+    {
+      "name": "w13p13_sampler_half_young",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "Keep a = 0 in the domain by setting a log(a/b) to zero there for b > 0."
+    },
+    {
+      "name": "w14p01_binary_entropy_majorant",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "Use 0 log 0 = 0 so binary entropy is zero at both endpoints."
+    },
+    {
+      "name": "w15p09_margin_recovery",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "For any negative residual J, Real.sqrt J is zero. Equivalently, take the square root of max(J, 0)."
+    },
+    {
+      "name": "w15p10_ris_phase_projection",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "Use arg(0) = 0, so a zero complex component has phase factor one."
+    },
+    {
+      "name": "w15p12_branch_sensitivity",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "In the identity for all t, Lean takes 1/(ωt) = 0 at t = 0, giving X(0) = ωL. The derivative is evaluated at positive capacitance."
+    },
+    {
+      "name": "w17p04_conditional_information_entry",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "For q(i) = 0, set the corresponding summands on both sides to zero, including the quotient 0/0."
+    },
+    {
+      "name": "w18p06_mixture_row_kl",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "At zero mixture mass m(i), take the weighted logarithm term to be zero."
+    },
+    {
+      "name": "w18p12_inverse_clock_modulus",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "Take Real.sqrt x to mean the square root of max(x, 0), including when the integrated expression is negative."
+    },
+    {
+      "name": "w20p04_04_objective_convergence",
+      "checklist_gaps": [
+        "conventions",
+        "as_printed"
+      ],
+      "note": "Keep τ unrestricted. At τ = 0, Lean assigns 2w/τ the value zero."
     }
   ]
 }

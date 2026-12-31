@@ -47,7 +47,8 @@ def _snapshot(root):
     drift = dict(benchmark=dict(file=benchmark, count=read(root / benchmark)["summary"]["probes"]),
                  audit=dict(file=audit, count=summary["audited"], strict_ok=summary["strict_ok"],
                             submitted=equiv["submitted"], kernel_verified=equiv["kernel_verified"],
-                            meta_passed=equiv["meta_passed"]))
+                            meta_passed=equiv["meta_passed"],
+                            as_printed_passed=equiv["as_printed_passed"]))
     catalog = dict(semantic_drift=drift, theorems=theorems, debug_metrics=metrics, paired_corpus=paired,
                    domains={d: dict(audited_papers=counts[d], modelling_cards=models[d])
                             for d in sorted(counts.keys() | models.keys())},
@@ -68,8 +69,8 @@ def _skill(c, banks):
              "- 一次交整篇 `formalise` 审计包：每条编号结论都写成 `def claim_k : Prop := …`，"
              "或在 `skipped` 点名 `label` 并写具体原因；漏一条会退回整包。全部跳过可用 `claims: []`，不交 Lean 文件。",
              "- 每条命题附同文件的 `prove_claim_k` 或 `refute_claim_k`，二者择一；"
-             "没有附证的写至少 15 个非空白字符的 `open`，交代卡在哪、试了哪些反例，且 `open` 不超过三分之一。",
-             "- 遵守 `as_printed`：保留印刷版的漏项和错误常数，在 `plain` 另注疑似笔误；"
+             "没有附证的写至少 15 个非空白字符的 `open`，交代卡点和已测试的边界情形，且 `open` 不超过三分之一。",
+             "- 遵守 `as_printed`：保留印刷版的条件与常数，在 `plain` 另注解释；"
              "严禁以有限特例替代一般全称命题 `∀`。版本由领取时记录；提交上报 `--model` / `--effort`，未解可用 `stuck` 登记。",
              "- 提交前运行 `python -X utf8 -m method_loop package-check --meta formal.json --lean claims.lean`。"
              "无本地 Mathlib 时先加 `--no-compile` 做静态检查；要真编译，用 `--lean-dir` 指向已有 Mathlib 的锁定环境。",
@@ -97,10 +98,11 @@ def _skill(c, banks):
               "", "## 工程语义漂移：先盲读，再对照", "",
               f"`{benchmark['file']}`：{benchmark['count']} 道工程探针。每次只展示原文、标签和一个命题，"
               "独立复述后再核对八项 CHECKLIST。按题族切分，隐藏答案和解释。",
-              f"`{audit['file']}`：第 1–6、9–10 批共盲审 {audit['count']} 条定理，"
-              f"{audit['strict_ok']} 条严格通过并送检，Lean v4.36.0 内核与 Meta "
+              f"`{audit['file']}`：第 1–6、9–20 批共盲审 {audit['count']} 条定理，"
+              f"{audit['strict_ok']} 条严格通过。Lean v4.36.0 内核与 Meta "
               f"`checkNonVacuousEquiv` 通过 {audit['meta_passed']}/{audit['submitted']}。"
-              "复用前先查 `as_printed` 中的文字差异。",
+              f"第 11–20 批 640/640 通过等价检查，其中 {audit['as_printed_passed']} 条在第二版显式写出边界取值，"
+              "不计入严格通过数。复用前按引理名查 `as_printed`。",
               "", "## 提交前自检：先查高频语义偏移", ""]
     for r in sorted(banks["review_fidelity_cards"], key=lambda r: (-r["evidence_count"], r["id"])):
         lines.append(f"- **{r['title']}**（{r['evidence_count']} 份）：{r['rule']}。{r['fix_strategy']}")

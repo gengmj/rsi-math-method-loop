@@ -29,18 +29,21 @@ class MemoryExport(unittest.TestCase):
             self.assertNotRegex(t["signature"], r"\n\s*\|")
         degree_sum = next(t for t in catalog["theorems"] if t["name"] == "degree_sum_twice_edges")
         self.assertIn("fun e => [e.1, e.2]", degree_sum["signature"])
-        for key, count in (("benchmark", 80), ("audit", 320)):
+        for key, count in (("benchmark", 80), ("audit", 960)):
             asset = catalog["semantic_drift"][key]
             self.assertEqual(asset["count"], count)
             self.assertTrue((ROOT / asset["file"]).is_file())
             self.assertIn(asset["file"], skill)
         audit = catalog["semantic_drift"]["audit"]
-        for key in ("strict_ok", "submitted", "kernel_verified", "meta_passed"):
-            self.assertEqual(audit[key], 313)
-        self.assertIn("313/313", skill)
+        self.assertEqual(audit["strict_ok"], 943)
+        self.assertEqual(audit["as_printed_passed"], 10)
+        for key in ("submitted", "kernel_verified", "meta_passed"):
+            self.assertEqual(audit[key], 953)
+        self.assertIn("953/953", skill)
+        self.assertIn("640/640", skill)
         self.assertIn("checkNonVacuousEquiv", skill)
-        self.assertEqual(catalog["card_banks"]["proof_methods"]["count"], 135)
-        self.assertEqual(catalog["card_banks"]["certified_mathlib_lemmas"]["count"], 445)
+        self.assertEqual(catalog["card_banks"]["proof_methods"]["count"], 295)
+        self.assertEqual(catalog["card_banks"]["certified_mathlib_lemmas"]["count"], 1085)
         for card in read(ROOT / "methods/library.json")["methods"]:
             if "source_arxiv" in card:
                 self.assertIn("arXiv:" + card["source_arxiv"], skill)
