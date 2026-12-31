@@ -23,6 +23,10 @@ print([m["id"] for m in hits["methods"]])
 
 索引器只看指定目录一层的 `.lean`，按声明行与首个 namespace 识别 theorem/def。先挑一个已知分片核对全名；嵌套命名空间、多模块或非标准声明需接目标库现有索引，不能把空检索解释成“无此定理”。把 `lean_theorems` 与 `lean_counterexamples` 映射到真实声明并用 `#check` 验名。原卡上的 `MethodLoop.*` 不会因更换目录自动变成 `Mathlib2.*`；没有对应声明的卡先留在原型库。
 
+独立认证池与分片索引分开迁移。当前 `methods/library.json` 有 81 张证明方法卡，`methods/certified_mathlib_lemmas.json` 有 229 条认证引理。第 6 批的 16 张卡各通过 `proven_variants[].lean_theorem` 关联 4 条引理，按 `name` 查找即可。不要因 `lean_theorems` 为空而丢弃这些卡。
+
+在本仓库运行 `python -m method_loop.compact_context --query "Kraft prefix-free binary code" --json`，检查 `selected_ids` 中是否同时出现 `M-COMM-09` 和 `kraft_inequality_prefix_free_binary_code`。迁移时保留该卡的 `track2_coding` 分类；其余 15 张新卡属于 `track3_mathlib2_bridge`。独立重放时在 `code` 前加 `import Mathlib`。
+
 ### 3 · 将候选变成可重放的分片
 
 从通过项中挑一个有标签、验证范围和原文可核对的命题；记录版本、假设和依赖。在目标工程中新建分片、按上游模块约定导入，对命题类型进行独立核对。用目标工程的 `lake env lean <分片文件>` 检查，再构建包含该模块的 Mathlib2 目标。Python 脚本只用于独立数值对照，在隔离环境内运行；不要将其输出当作 Lean 证明。

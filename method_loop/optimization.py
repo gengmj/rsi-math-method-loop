@@ -2,6 +2,7 @@
 from statistics import mean, median, quantiles
 
 from .curate_audits import ROOT, read, number
+from .registry import summarize_card_telemetry
 
 KEYS = ("steps", "tokens", "seconds", "usd")
 START, END = "<!-- AUTO_METRICS_START -->", "<!-- AUTO_METRICS_END -->"
@@ -111,7 +112,11 @@ def markdown(data):
                 cells.append(cell)
             lines.append('| ' + ' | '.join(cells) + ' |')
     lines += ['', '按有记录的篇目分别取均值；步数、Token、费用仅计 OpenCode。耗时优先采用实测，旧记录使用账本首末时间差。'
-              '耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。', '', END]
+              '耗时均值排除非正值及超过全样本稳健上界的记录；各组剔除数、中位数和有效篇数见 JSON；两组差异不等于方法库的因果收益。']
+    telemetry = summarize_card_telemetry()
+    hits = sum(card["hits"] for card in telemetry["cards"])
+    lines += ['', f"当前方法库的 `card-telemetry` 覆盖 **{telemetry['tracked_cards']}/{telemetry['total_cards']}"
+              f"** 张证明卡，共 {hits} 次卡片命中。命中次数按卡片累计，不代表独立任务数。", '', END]
     return '\n'.join(lines)
 
 

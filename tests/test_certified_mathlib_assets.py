@@ -227,6 +227,102 @@ DOMAIN_CARDS = {
         "empirical_mean_single_sample_sensitivity",
         "bernoulli_kl_pinsker_quadratic_lower_bound",
     }),
+    "M-HW-06": ("bitwidth_cdc_fifo", {
+        "gray_code_adjacent_single_bit_diff",
+        "gray_binary_bit_recurrence_inverse",
+        "ring_buffer_occupancy_wrap_invariant",
+        "cdc_two_flop_mtbf_monotonicity",
+    }),
+    "M-HW-07": ("systolic_tensor_accel", {
+        "int8_symmetric_dequant_dot_error_bound",
+        "im2col_conv1d_toeplitz_equivalence",
+        "sparse_csr_spmv_dense_equivalence",
+        "winograd_f2x3_minimal_filter_identity",
+    }),
+    "M-MIXPREC-02": ("floating_point_ulp_error", {
+        "higham_prod_one_plus_delta_bound",
+        "inner_product_backward_error_bound",
+        "condition_number_linear_system_sensitivity",
+        "mixed_precision_iterative_refinement_step",
+    }),
+    "M-HW-08": ("hw_cache_dvfs_power", {
+        "cmos_dvfs_cubic_power_and_energy_law",
+        "memory_hierarchy_amat_monotonicity",
+        "leakage_dynamic_energy_amgm_optimum",
+        "dma_burst_amortized_efficiency_bound",
+    }),
+    "M-COMM-07": ("ofdm_cp_channel_eq", {
+        "circulant_matrix_dft_eigenvalue_diag",
+        "ofdm_cp_spectral_efficiency_factor",
+        "mmse_scalar_equalizer_mse_optimality",
+        "zf_vs_mmse_noise_enhancement_dominance",
+    }),
+    "M-ISAC-03": ("ris_intelligent_surface", {
+        "ris_coherent_phase_alignment_snr_max",
+        "ris_quantized_phase_coherence_loss",
+        "ris_cascaded_pathloss_midpoint_extremum",
+        "ris_direct_plus_reflected_constructive_gain",
+    }),
+    "M-COMM-08": ("mimo_spatial_diversity", {
+        "alamouti_2x2_orthogonality_and_decoupling",
+        "mrc_vs_egc_snr_cauchy_dominance",
+        "waterfilling_kkt_rate_optimality",
+        "mimo_diagonalized_channel_frobenius_power",
+    }),
+    "M-COMM-09": ("channel_coding_bounds", {
+        "plotkin_binary_code_distance_bound",
+        "kraft_inequality_prefix_free_binary_code",
+        "gibbs_kl_divergence_nonnegativity",
+        "kl_divergence_product_chain_additivity",
+    }),
+    "M-SUBSP-07": ("subspace_angles_grassmann", {
+        "projection_distance_frobenius_trace_identity",
+        "subspace_overlap_eta_chordal_duality",
+        "projector_difference_norm_le_one_quad",
+        "subspace_projector_right_unitary_invariance",
+    }),
+    "M-ISAC-04": ("radar_ambiguity_cfar", {
+        "periodic_ambiguity_function_peak_at_origin",
+        "ca_cfar_threshold_scale_invariance",
+        "coherent_pulse_integration_snr_gain",
+        "lfm_chirp_instantaneous_frequency_deriv",
+    }),
+    "M-DSP-05": ("wavelet_filterbank_pr", {
+        "haar_2point_orthogonal_energy_conservation",
+        "qmf_polyphase_perfect_reconstruction",
+        "first_order_iir_step_response_exact_bounds",
+        "parseval_tight_frame_energy_identity",
+    }),
+    "M-DSP-06": ("kalman_adaptive_lms", {
+        "kalman_joseph_form_covariance_psd",
+        "kalman_scalar_gain_variance_optimality",
+        "nlms_posterior_error_and_weight_contraction",
+        "kalman_scalar_riccati_monotone_bound",
+    }),
+    "M-OPT-04": ("convex_opt_descent", {
+        "l_smooth_gradient_descent_decrease_lemma",
+        "strongly_convex_pl_gradient_domination",
+        "soft_thresholding_proximal_l1_optimality",
+        "convex_projection_pythagorean_nonexpansive",
+    }),
+    "M-GSP-01": ("graph_spectral_laplacian", {
+        "graph_laplacian_dirichlet_quadratic_form",
+        "graph_laplacian_constant_nullspace_zero_dc",
+        "graph_laplacian_trace_total_weight",
+        "graph_laplacian_spectral_upper_bound_two",
+    }),
+    "M-DATA-04": ("streaming_welford_sets", {
+        "welford_online_mean_m2_exact_recurrence",
+        "ema_finite_horizon_weight_unity",
+        "subset_mean_bounded_by_global_extrema",
+        "jaccard_distance_symm_diff_identity",
+    }),
+    "M-AUDIT-04": ("eval_calibration_metrics", {
+        "brier_score_proper_scoring_optimality",
+        "f1_score_harmonic_bounds_and_am_ineq",
+        "ece_binned_calibration_global_bias_bound",
+        "binary_cross_entropy_proper_scoring_optimality",
+    }),
 }
 NAMES.update(name for _, names in DOMAIN_CARDS.values() for name in names)
 FRONTIER = {"M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02", "M-ALG-01", "M-ALG-02"}
@@ -242,10 +338,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
         schema = load("certified_mathlib_lemmas_schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(entries)
-        self.assertEqual((schema["minItems"], schema["maxItems"]), (165, 165))
-        self.assertEqual(len(entries), 165)
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (229, 229))
+        self.assertEqual(len(entries), 229)
         self.assertEqual({entry["name"] for entry in entries}, NAMES)
-        self.assertEqual(len({entry["id"] for entry in entries}), 165)
+        self.assertEqual(len({entry["id"] for entry in entries}), 229)
         for entry in entries:
             with self.subTest(name=entry["name"]):
                 self.assertEqual(set(entry), FIELDS)
@@ -288,8 +384,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         library = load("library.json")
         Draft202012Validator(load("schema.json")).validate(library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 65)
-        self.assertEqual(len({card["id"] for card in methods}), 65)
+        self.assertEqual(len(methods), 81)
+        self.assertEqual(len({card["id"] for card in methods}), 81)
         cards = {card["id"]: card for card in methods}
         self.assertTrue(FRONTIER | DOMAIN_CARDS.keys() <= cards.keys())
         self.assertEqual(cards["M-REL-01"]["lean_theorems"], [
@@ -314,7 +410,7 @@ class CertifiedMathlibAssets(unittest.TestCase):
         cards = {card["id"]: card for card in load("library.json")["methods"]}
         entries = {entry["name"]: entry for entry in load("certified_mathlib_lemmas.json")}
         generic = {"graph", "bound", "measure", "finite", "martingale", "concentration", "inequality"}
-        coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc"}
+        coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc", "channel_coding_bounds"}
         for card_id, (domain, expected) in DOMAIN_CARDS.items():
             with self.subTest(card=card_id):
                 card = cards[card_id]
@@ -329,6 +425,9 @@ class CertifiedMathlibAssets(unittest.TestCase):
                 for variant in variants:
                     name = variant["lean_theorem"]
                     self.assertEqual(entries[name]["domain"], domain)
+                    if domain == "graph_spectral_laplacian":
+                        for field in ("statement_nl", "method_hint", "keywords_en"):
+                            self.assertNotRegex(str(entries[name][field]), r"(?i)bound|measure|finite")
                     axioms = entries[name]["standalone_axioms"]
                     self.assertEqual(axioms, sorted(axioms))
                     self.assertEqual(entries[name]["id"], hashlib.sha256(name.encode()).hexdigest()[:32])

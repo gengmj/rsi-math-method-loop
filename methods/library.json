@@ -4175,6 +4175,1016 @@
           "verified_at": "2026-12-31T05:25:57.430141+00:00"
         }
       ]
+    },
+    {
+      "id": "M-HW-06",
+      "track": "track3_mathlib2_bridge",
+      "name": "格雷码、FIFO 回绕与跨时钟域同步 / Gray code, FIFO wraparound and CDC timing",
+      "bottleneck_pattern": "怎样区分进位引起的位翻转、指针回绕和同步器的时间裕量？",
+      "core_transformation": "定位最低零位，用相邻位异或抵消成对翻转；逆向用已恢复的高位解码。以模 2D 的指针差恢复占用量，把同步时间增量转成 MTBF 的指数倍率。",
+      "required_hypotheses": [
+        "格雷码输入是相邻自然数",
+        "深度 D>0，累计读写满足 r≤w 且 w−r≤D",
+        "指数模型的时间常数和分母各因子为正"
+      ],
+      "failure_conditions": [
+        "跨多个计数取样时可能翻转多位",
+        "只比较模 D 地址无法区分空与满",
+        "指数增益不保证硬件采样安全"
+      ],
+      "variant_directions": [
+        "分别检查长进位和满队列回绕时保留的位。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "格雷码",
+        "跨时钟域",
+        "环形缓冲区",
+        "指针回绕",
+        "亚稳态",
+        "Gray code",
+        "single-bit transition",
+        "FIFO occupancy",
+        "ring buffer",
+        "clock domain crossing",
+        "two-flop synchronizer",
+        "MTBF",
+        "Nat.testBit"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:gray_code_adjacent_single_bit_diff",
+          "lean_theorem": "gray_code_adjacent_single_bit_diff",
+          "summary": "令 G(n) = n XOR ⌊n/2⌋。从最低位 0 开始编号。若自然数 n 的第 k 位为 0，且所有低于 k 的位均为 1，则 G(n) 与 G(n+1) 在第 k 位不同，在每个 j ≠ k 的位上相同。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:33:37.661824+00:00"
+        },
+        {
+          "task_id": "generic:gray_binary_bit_recurrence_inverse",
+          "lean_theorem": "gray_binary_bit_recurrence_inverse",
+          "summary": "对任意自然数 n，设 bᵢ 和 gᵢ 分别为 n 和 G(n) = n XOR ⌊n/2⌋ 的第 i 位。每个 i 都满足 gᵢ = bᵢ XOR bᵢ₊₁，且 bᵢ = gᵢ XOR bᵢ₊₁。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:33:26.008145+00:00"
+        },
+        {
+          "task_id": "generic:ring_buffer_occupancy_wrap_invariant",
+          "lean_theorem": "ring_buffer_occupancy_wrap_invariant",
+          "summary": "设自然数深度 D>0，累计读写次数满足 r≤w 且 u=w−r≤D。令 M=2D、W=w mod M、R=r mod M。则 (W+M−R) mod M = u；W=R 当且仅当 u=0；(W+D) mod M = R 当且仅当 u=D；W mod D = R mod D 当且仅当 u 为 0 或 D。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:33:49.349899+00:00"
+        },
+        {
+          "task_id": "generic:cdc_two_flop_mtbf_monotonicity",
+          "lean_theorem": "cdc_two_flop_mtbf_monotonicity",
+          "summary": "给定正实数 T0、fc、fd、τ 和实数 t1≤t2，令 F(t)=exp(t/τ) / (T0·fc·fd)。则 F(t1)>0，F(t1)≤F(t2)，且对任意实数 Δ 有 F(t1+Δ)=F(t1)·exp(Δ/τ)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:33:14.262651+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-HW-07",
+      "track": "track3_mathlib2_bridge",
+      "name": "量化点积与滑窗加速 / Quantized dot products and sliding-window acceleration",
+      "bottleneck_pattern": "怎样核对整数乘加、滑窗展开、稀疏求和与快速滤波是否保留了目标计算？",
+      "core_transformation": "将点积误差拆成两个线性项和一个交叉项。以滑窗为矩阵行，稀疏行只对非零位置求和；展开 Winograd 的四个共享乘积，逐项比对两个输出。",
+      "required_hypotheses": [
+        "反量化误差各不超过半个非负尺度",
+        "整数点积精确累加",
+        "滑窗按 i+j 取样，稀疏支集与非零项一致"
+      ],
+      "failure_conditions": [
+        "饱和或累加溢出会改变误差模型",
+        "卷积核翻转会改变滑窗结果",
+        "重复列索引不能按集合直接去重"
+      ],
+      "variant_directions": [
+        "用单位脉冲核检查下标方向，用空支集检查零行。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "反量化点积",
+        "滑窗展开",
+        "稀疏矩阵向量积",
+        "快速滤波",
+        "INT8",
+        "symmetric quantization",
+        "im2col",
+        "Conv1D",
+        "sliding window",
+        "CSR SpMV",
+        "Winograd minimal filtering",
+        "Finset.sum_subset"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:int8_symmetric_dequant_dot_error_bound",
+          "lean_theorem": "int8_symmetric_dequant_dot_error_bound",
+          "summary": "在有限集 s 上，给定实值 a、b，整数码 qa、qb 和非负尺度 sa、sb。若逐项有 |aᵢ−sa·qaᵢ|≤sa/2、|bᵢ−sb·qbᵢ|≤sb/2，则 |∑ᵢaᵢbᵢ−sa·sb·∑ᵢqaᵢqbᵢ|≤(sa/2)∑ᵢ|bᵢ|+(sb/2)∑ᵢ|aᵢ|+|s|·sa·sb/4。整数点积在 ℤ 中累加后嵌入 ℝ。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:44:34.412279+00:00"
+        },
+        {
+          "task_id": "generic:im2col_conv1d_toeplitz_equivalence",
+          "lean_theorem": "im2col_conv1d_toeplitz_equivalence",
+          "summary": "给定长度 L+K 的实序列 x 和长度 K 的实核 k，令 L×K 矩阵 Tᵢⱼ=xᵢ₊ⱼ。每个 i∈Fin L 上有 (Tk)ᵢ=∑ⱼxᵢ₊ⱼkⱼ。对任意实数 α、β 和长度 K 的实核 k₁、k₂，还有 (T(αk₁+βk₂))ᵢ=α(Tk₁)ᵢ+β(Tk₂)ᵢ。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:44:22.254877+00:00"
+        },
+        {
+          "task_id": "generic:sparse_csr_spmv_dense_equivalence",
+          "lean_theorem": "sparse_csr_spmv_dense_equivalence",
+          "summary": "对有限行列指标、元素相等可判定的半环矩阵 A 和向量 x，令 Sᵢ={j | Aᵢⱼ≠0}。任一行满足 (Ax)ᵢ=∑ⱼ∈Sᵢ Aᵢⱼxⱼ，且 |Sᵢ| 不超过列指标类型的基数。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:44:46.192515+00:00"
+        },
+        {
+          "task_id": "generic:winograd_f2x3_minimal_filter_identity",
+          "lean_theorem": "winograd_f2x3_minimal_filter_identity",
+          "summary": "对四个实输入 d₀,…,d₃ 和三个实核系数 g₀,g₁,g₂，令 m₁=(d₀−d₂)g₀，m₂=(d₁+d₂)(g₀+g₁+g₂) / 2，m₃=(d₂−d₁)(g₀−g₁+g₂) / 2，m₄=(d₁−d₃)g₂。则 m₁+m₂+m₃=d₀g₀+d₁g₁+d₂g₂，且 m₂−m₃−m₄=d₁g₀+d₂g₁+d₃g₂。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:44:58.053292+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-MIXPREC-02",
+      "track": "track3_mathlib2_bridge",
+      "name": "舍入误差与混合精度迭代改进 / Roundoff and mixed-precision iterative refinement",
+      "bottleneck_pattern": "点积发生消去时，如何估计误差并判断残差校正是否有效？",
+      "core_transformation": "逐因子展开相对扰动，点积按各项绝对值累加。用左逆传递右端扰动，再把校正后的误差写成 (I−BA) 作用于旧误差。",
+      "required_hypotheses": [
+        "逐项扰动有统一绝对值上限",
+        "相对敏感度要求解与右端的范数为正，且算子与左逆有范数估计",
+        "校正使用准确残差和线性映射 B"
+      ],
+      "failure_conditions": [
+        "不能用消去后的点积替代绝对值之和",
+        "ρ≥1 时单步估计不保证严格收缩",
+        "舍入模型本身不验证具体浮点指令"
+      ],
+      "variant_directions": [
+        "比较异号抵消和同号累积的点积，再代入精确逆检查一步校正。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "舍入误差",
+        "单位舍入误差",
+        "混合精度",
+        "迭代改进",
+        "残差校正",
+        "条件数",
+        "Higham",
+        "unit roundoff",
+        "dot product",
+        "backward error",
+        "condition number",
+        "iterative refinement",
+        "residual correction",
+        "Finset.prod_range_succ"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:higham_prod_one_plus_delta_bound",
+          "lean_theorem": "higham_prod_one_plus_delta_bound",
+          "summary": "设 n 为自然数，u≥0，δ 为实数序列，且每个 i<n 都满足 |δᵢ|≤u。则 |∏_{i<n}(1+δᵢ)−1|≤(1+u)ⁿ−1。n=0 时两侧均为 0。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:36.517057+00:00"
+        },
+        {
+          "task_id": "generic:inner_product_backward_error_bound",
+          "lean_theorem": "inner_product_backward_error_bound",
+          "summary": "给定任意有限指标集 s、实值函数 a、b、θ 及实数 γ。若每个 i∈s 均满足 |θᵢ|≤γ，则 |∑_{i∈s}aᵢbᵢ(1+θᵢ)−∑_{i∈s}aᵢbᵢ|≤γ∑_{i∈s}|aᵢ||bᵢ|。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:48.129189+00:00"
+        },
+        {
+          "task_id": "generic:condition_number_linear_system_sensitivity",
+          "lean_theorem": "condition_number_linear_system_sensitivity",
+          "summary": "设 E 为带实模结构的半范数加法交换群，实线性映射 A、Ainv 满足 Ainv(Av)=v、‖Av‖≤L‖v‖、‖Ainv v‖≤M‖v‖，其中 L,M≥0。若 Ax=b、Ax̂=b+δb 且 ‖x‖、‖b‖ 均为正，则 ‖x̂−x‖/‖x‖≤LM·(‖δb‖/‖b‖)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:24.714371+00:00"
+        },
+        {
+          "task_id": "generic:mixed_precision_iterative_refinement_step",
+          "lean_theorem": "mixed_precision_iterative_refinement_step",
+          "summary": "设 E 为带实模结构的半范数加法交换群，A、B 为实线性映射，Ax★=b，ρ≥0，且对所有 v 有 ‖v−B(Av)‖≤ρ‖v‖。令 r₀=b−Ax₀、x₁=x₀+Br₀，则 x₁−x★=(x₀−x★)−B(A(x₀−x★))，且 ‖x₁−x★‖≤ρ‖x₀−x★‖。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:59.828349+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-HW-08",
+      "track": "track3_mathlib2_bridge",
+      "name": "频压缩放、缓存与突发传输 / DVFS, cache latency and DMA bursts",
+      "bottleneck_pattern": "如何从频压关系、缓存未命中率和启动开销推出功耗、时延与效率阈值？",
+      "core_transformation": "将 f=kV 代入动态功率，按条件未命中率展开两级 AMAT。另对 af+b/f 用均值不等式求最优频率，对有效带宽清分母求最短突发长度。",
+      "required_hypotheses": [
+        "频压模型系数为正",
+        "访问时间非负，未命中率在 [0,1] 内",
+        "能量模型 a、b、f 为正",
+        "峰值带宽与启动时间为正，目标效率介于 0 和 1 之间"
+      ],
+      "failure_conditions": [
+        "二级全局未命中率不能再乘一级未命中率",
+        "af+b/f 与频压平方能耗模型不可混用",
+        "固定正开销下有限突发不能达到峰值带宽"
+      ],
+      "variant_directions": [
+        "用零未命中率和目标效率趋近 1 的情形检查公式。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "动态调压调频",
+        "缓存层次",
+        "平均访问时间",
+        "突发传输",
+        "漏电能量",
+        "CMOS DVFS",
+        "dynamic power",
+        "cache hierarchy",
+        "AMAT",
+        "miss rate",
+        "DMA burst length",
+        "energy per operation",
+        "Real.sqrt"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:cmos_dvfs_cubic_power_and_energy_law",
+          "lean_theorem": "cmos_dvfs_cubic_power_and_energy_law",
+          "summary": "固定正实数活动因子 α、负载电容 C 和频压系数 k，令 f(V)=kV、动态功率 P(V)=αCV²f(V)、每操作能量 Eop(V)=P(V) / f(V)。若 0<V1≤V2，则 P(V1)=αCkV1³，Eop(V1)=αCV1²，且 P(V1)≤P(V2)、Eop(V1)≤Eop(V2)。两者从 V1 到 V2 的比值分别为 (V2/V1)³ 和 (V2/V1)²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:37:58.714438+00:00"
+        },
+        {
+          "task_id": "generic:memory_hierarchy_amat_monotonicity",
+          "lean_theorem": "memory_hierarchy_amat_monotonicity",
+          "summary": "设一级访问时间 t1、二级追加时间 t2 和主存追加时间 tm 均非负，一级未命中率及二级条件未命中率满足 0≤m1≤m1'≤1、0≤m2≤m2'≤1。令 amat(a,b)=t1+a(t2+b·tm)，则 t1≤amat(m1,m2)≤amat(m1',m2')≤t1+t2+tm。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:38:33.757520+00:00"
+        },
+        {
+          "task_id": "generic:leakage_dynamic_energy_amgm_optimum",
+          "lean_theorem": "leakage_dynamic_energy_amgm_optimum",
+          "summary": "设 a、b、f 均为正实数，每操作能量模型为 E(x)=ax+b/x，其中动态项随频率线性增长，漏电项与频率成反比。令 fOpt=√(b/a)，则 fOpt>0，E(f)≥2√(ab)，E(fOpt)=2√(ab)，且 E(f)=2√(ab) 当且仅当 f=fOpt。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:38:22.086275+00:00"
+        },
+        {
+          "task_id": "generic:dma_burst_amortized_efficiency_bound",
+          "lean_theorem": "dma_burst_amortized_efficiency_bound",
+          "summary": "给定峰值带宽 B>0、每次突发的固定启动时间 T>0、实数传输长度 0<L1≤L2 和目标效率 0<η<1。令 beff(L)=L/(L/B+T)，则 beff(L1)<B，beff(L1)≤beff(L2)，且 ηB≤beff(L1) 当且仅当 (η/(1−η))BT≤L1。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:38:10.306360+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-COMM-07",
+      "track": "track3_mathlib2_bridge",
+      "name": "OFDM 循环前缀与单抽头均衡 / OFDM cyclic prefix and single-tap equalization",
+      "bottleneck_pattern": "如何分开计算循环前缀开销与子载波均衡误差？",
+      "core_transformation": "用循环换元验证傅里叶向量是循环矩阵的特征向量；单独计算 N/(N+L)。对复权重的均方误差配方，比较 MMSE 与零迫噪声项。",
+      "required_hypotheses": [
+        "块长 N>0，信道矩阵按 i−j 循环取值",
+        "噪声方差为正",
+        "零迫比较要求信道系数非零"
+      ],
+      "failure_conditions": [
+        "前缀不足时线性卷积未必化成循环卷积",
+        "傅里叶指数符号会改变特征值约定",
+        "零信道不能反演"
+      ],
+      "variant_directions": [
+        "取零前缀和深衰落子载波，分别检查效率与均衡误差。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "循环前缀",
+        "循环矩阵",
+        "单抽头均衡",
+        "噪声增强",
+        "OFDM",
+        "cyclic prefix",
+        "CP overhead",
+        "circulant matrix",
+        "DFT eigenvalue",
+        "scalar equalizer",
+        "linear MMSE",
+        "zero forcing",
+        "Complex.exp"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:circulant_matrix_dft_eigenvalue_diag",
+          "lean_theorem": "circulant_matrix_dft_eigenvalue_diag",
+          "summary": "设 N 为正自然数，h:ℤ/Nℤ→ℂ，k∈ℤ/Nℤ。取 Cᵢⱼ=h(i−j)、v(j)=exp(2π𝑖·k.val·j.val/N) 和 Hₖ=∑ₗh(l)exp(−2π𝑖·k.val·l.val/N)。则对每个 i，(Cv)ᵢ=Hₖv(i)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:40:22.341266+00:00"
+        },
+        {
+          "task_id": "generic:ofdm_cp_spectral_efficiency_factor",
+          "lean_theorem": "ofdm_cp_spectral_efficiency_factor",
+          "summary": "设 N、L₁、L₂ 为自然数，N>0 且 L₁≤L₂。令 η(n,l)=n/(n+l)，除法在实数域中进行。则 0<η(N,L₂)≤η(N,L₁)≤1，且 1−L₁/(N+L₁)=η(N,L₁)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:40:47.291299+00:00"
+        },
+        {
+          "task_id": "generic:mmse_scalar_equalizer_mse_optimality",
+          "lean_theorem": "mmse_scalar_equalizer_mse_optimality",
+          "summary": "给定复信道 h、复权重 w 和实数 σ²>0。令 d=‖h‖²+σ²，w*=conj(h) / d，M(u)=‖uh−1‖²+σ²‖u‖²。则 M(w*)=σ²/d，M(w*)≤M(w)，且 M(w)=M(w*)+d‖w−w*‖²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:40:35.186564+00:00"
+        },
+        {
+          "task_id": "generic:zf_vs_mmse_noise_enhancement_dominance",
+          "lean_theorem": "zf_vs_mmse_noise_enhancement_dominance",
+          "summary": "设 h∈ℂ 非零，σ²>0，p=‖h‖²，Z=σ²/p，M=σ²/(p+σ²)。则 0<M<Z，M/Z=p/(p+σ²)，且 Z−M=(σ²)²/[p(p+σ²)]。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:40:59.393772+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ISAC-03",
+      "track": "track3_mathlib2_bridge",
+      "name": "智能反射面的相位与路径增益 / RIS phase alignment and cascaded gain",
+      "bottleneck_pattern": "怎样构造达到合成幅度上限的相移，并估计相位量化损失？",
+      "core_transformation": "用共轭归一化让各反射项对齐直达径，零项另选单位相位。以余弦估计误差后的实部；固定总距离时先最大化两段距离之积再取倒数平方。",
+      "required_hypotheses": [
+        "相移逐项为单位模",
+        "投影权重非负且相位误差绝对值不超过 δ∈[0,π]",
+        "两段距离均为正"
+      ],
+      "failure_conditions": [
+        "连续最优相移未必能由量化器实现",
+        "δ>π/2 时实部下界可为负",
+        "中点使逆平方级联因子最小"
+      ],
+      "variant_directions": [
+        "比较直达径为零与非零时的参考相位。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "智能反射面",
+        "相位对齐",
+        "相位量化",
+        "级联路径损耗",
+        "直达径",
+        "RIS",
+        "passive beamforming",
+        "phase quantization",
+        "coherent combining",
+        "cascaded path loss",
+        "direct path",
+        "Complex.mul_conj"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:ris_coherent_phase_alignment_snr_max",
+          "lean_theorem": "ris_coherent_phase_alignment_snr_max",
+          "summary": "给定有限指标集 s 和复信道 g、h。对所有在 s 上逐项满足 |θᵢ|=1 的相移，合成幅度 |∑ᵢ∈ₛ gᵢθᵢhᵢ| 不超过 ∑ᵢ∈ₛ |gᵢ||hᵢ|，且存在一组单位模相移恰好达到该上界。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:12.021154+00:00"
+        },
+        {
+          "task_id": "generic:ris_quantized_phase_coherence_loss",
+          "lean_theorem": "ris_quantized_phase_coherence_loss",
+          "summary": "在有限集 s 上，设实权重 aᵢ≥0，实相位误差满足 |Δφᵢ|≤δ，且 0≤δ≤π。复合成量 ∑ᵢ∈ₛ aᵢ exp(iΔφᵢ) 的实部介于 cos(δ)∑ᵢ∈ₛ aᵢ 与 ∑ᵢ∈ₛ aᵢ 之间。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:35.552702+00:00"
+        },
+        {
+          "task_id": "generic:ris_cascaded_pathloss_midpoint_extremum",
+          "lean_theorem": "ris_cascaded_pathloss_midpoint_extremum",
+          "summary": "两段正距离 d₁、d₂ 满足 d₁+d₂=D，则 d₁d₂≤D²/4，且 1/(d₁d₂)²≥16/D⁴。若 d₁=D/2，级联增益因子 1/(d₁d₂)² 恰等于 16/D⁴。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:00.132089+00:00"
+        },
+        {
+          "task_id": "generic:ris_direct_plus_reflected_constructive_gain",
+          "lean_theorem": "ris_direct_plus_reflected_constructive_gain",
+          "summary": "给定直达复系数 hd 和有限集 s 上的反射系数 cᵢ。对所有在 s 上满足 |θᵢ|=1 的相移，|hd+∑ᵢ∈ₛ θᵢcᵢ|≤|hd|+∑ᵢ∈ₛ |cᵢ|，且有一组单位模相移达到等号。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:23.812769+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-COMM-08",
+      "track": "track3_mathlib2_bridge",
+      "name": "MIMO 空间分集与注水分配 / MIMO diversity and water filling",
+      "bottleneck_pattern": "如何分别验证空时正交、接收合并增益、功率分配与信道能量？",
+      "core_transformation": "展开 Alamouti 矩阵两侧的共轭乘积；用柯西不等式比较 EGC 和 MRC。按注水活跃集估计对数速率增量，用迹的循环性消去酉因子。",
+      "required_hypotheses": [
+        "分支集非空且公共噪声功率为正",
+        "增益和水位为正，备选功率非负且总量不超过注水方案",
+        "信道分解满足 UᴴU=I、VVᴴ=I"
+      ],
+      "failure_conditions": [
+        "不等噪声功率需要重新加权",
+        "未激活通道不能分配负功率",
+        "非酉变换可能改变总能量"
+      ],
+      "variant_directions": [
+        "以等幅分支核对合并等号，用恰在水位的通道检查零功率。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "空间分集",
+        "空时分组码",
+        "最大比合并",
+        "等增益合并",
+        "注水分配",
+        "Alamouti code",
+        "space-time block coding",
+        "MRC",
+        "EGC",
+        "receive diversity",
+        "water filling",
+        "KKT conditions",
+        "MIMO channel",
+        "Complex.mul_conj"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:alamouti_2x2_orthogonality_and_decoupling",
+          "lean_theorem": "alamouti_2x2_orthogonality_and_decoupling",
+          "summary": "对任意复符号 s₁、s₂，令 X=[[s₁,s₂],[−conj(s₂),conj(s₁)]]，E=|s₁|²+|s₂|²。则 XᴴX=EI₂ 且 XXᴴ=EI₂，即列间与行间交叉项均为零，各列与各行能量均为 E。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:39:34.031731+00:00"
+        },
+        {
+          "task_id": "generic:mrc_vs_egc_snr_cauchy_dominance",
+          "lean_theorem": "mrc_vs_egc_snr_cauchy_dominance",
+          "summary": "设 s 为非空有限分支集，hᵢ 为复信道系数，公共噪声功率 σ²>0。令 MRC 信噪比为 ∑ᵢ|hᵢ|²/σ²，EGC 信噪比为 (∑ᵢ|hᵢ|)²/(|s|σ²)。则 0≤SNR_EGC≤SNR_MRC，且各分支幅度两两相等时两种信噪比相等。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:39:58.064534+00:00"
+        },
+        {
+          "task_id": "generic:waterfilling_kkt_rate_optimality",
+          "lean_theorem": "waterfilling_kkt_rate_optimality",
+          "summary": "设 s 为有限信道集，gᵢ>0、μ>0，令 pᵢ=max(0,μ−1/gᵢ)。对任意满足 qᵢ≥0 且 ∑ᵢqᵢ≤∑ᵢpᵢ 的分配 q，有各 pᵢ≥0 且 ∑ᵢln(1+gᵢqᵢ)≤∑ᵢln(1+gᵢpᵢ)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:40:10.109842+00:00"
+        },
+        {
+          "task_id": "generic:mimo_diagonalized_channel_frobenius_power",
+          "lean_theorem": "mimo_diagonalized_channel_frobenius_power",
+          "summary": "设 D 是以有限集 m、n 为行列索引的任意复矩阵，复方阵 U、V 分别满足 UᴴU=Iₘ、VVᴴ=Iₙ。令 H=UDV，则 ∑ᵢ∑ⱼ|Hᵢⱼ|²=∑ᵢ∑ⱼ|Dᵢⱼ|²，且 tr(HᴴH)=tr(DᴴD)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:39:46.104055+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-COMM-09",
+      "track": "track2_coding",
+      "name": "二元码距离、前缀码与相对熵 / Plotkin, Kraft and KL divergence",
+      "bottleneck_pattern": "如何用逐列计数、前缀树和对数分解控制码本规模与分布差异？",
+      "core_transformation": "按列统计有序码字对的分歧，将前缀码补至等长后数互斥叶集。用对数切线比较两分布，再拆开乘积分布的对数比并分别求和。",
+      "required_hypotheses": [
+        "Plotkin 的规模式要求 2d>n",
+        "不同索引的码字互不为前缀",
+        "KL 非负性要求两分布正且归一，乘积可加式只要求正值和两个源分布归一"
+      ],
+      "failure_conditions": [
+        "2d≤n 时不能除以 2d−n",
+        "重复码字会重复计算叶子",
+        "零概率项需单独处理对数约定"
+      ],
+      "variant_directions": [
+        "用单码字和等分布检查计数及散度等号。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "二元码",
+        "最小码距",
+        "前缀码",
+        "前缀树",
+        "相对熵",
+        "乘积分布",
+        "Plotkin",
+        "binary code",
+        "Hamming distance",
+        "Kraft-McMillan",
+        "prefix-free code",
+        "Gibbs",
+        "KL divergence",
+        "product distribution",
+        "Finset.card_biUnion"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:plotkin_binary_code_distance_bound",
+          "lean_theorem": "plotkin_binary_code_distance_bound",
+          "summary": "设 C 为长度 n 的有限二元码，M 为码字数。若任意不同码字的汉明距离至少为自然数 d，则 2M(M−1)d ≤ nM²。若 n < 2d，进一步有 M(2d−n) ≤ 2d。两式均在自然数域中成立，包括空码与单码字情形。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:34:36.881250+00:00"
+        },
+        {
+          "task_id": "generic:kraft_inequality_prefix_free_binary_code",
+          "lean_theorem": "kraft_inequality_prefix_free_binary_code",
+          "summary": "设 s 为有限索引集，每个索引 i 对应长度 ℓᵢ 不超过自然数 L 的二元列表。若任意不同索引 i、j 的码字都满足前者不是后者的前缀，则 ∑ᵢ∈s (1/2)^ℓᵢ ≤ 1。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:34:25.082691+00:00"
+        },
+        {
+          "task_id": "generic:gibbs_kl_divergence_nonnegativity",
+          "lean_theorem": "gibbs_kl_divergence_nonnegativity",
+          "summary": "设 p、q 在有限集 s 上逐点严格为正，且各自在 s 上的和为 1。则 D(p‖q)=∑ᵢ∈s pᵢ ln(pᵢ/qᵢ) ≥ 0，且 D(p‖q)=0 当且仅当每个 i∈s 都有 pᵢ=qᵢ。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:34:01.392783+00:00"
+        },
+        {
+          "task_id": "generic:kl_divergence_product_chain_additivity",
+          "lean_theorem": "kl_divergence_product_chain_additivity",
+          "summary": "设 p₁、q₁ 在有限集 s 上严格为正，p₂、q₂ 在有限集 t 上严格为正。若 p₁ 和 p₂ 在各自集合上的和均为 1，则 D(p₁⊗p₂‖q₁⊗q₂)=D(p₁‖q₁)+D(p₂‖q₂)，其中 D(p‖q)=∑ p ln(p/q)。q₁ 和 q₂ 无需归一化。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:34:13.133372+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-SUBSP-07",
+      "track": "track3_mathlib2_bridge",
+      "name": "投影距离与子空间重叠 / Grassmann chordal distance and subspace overlap",
+      "bottleneck_pattern": "如何比较两个子空间而不依赖基向量的排列和相位？",
+      "core_transformation": "用自伴幂等性化简投影差的平方迹。将等列数正交标架代入，得到距离平方为 2(r−‖UᴴV‖_F²)。按投影与补投影分解向量，并消去右侧换基因子。",
+      "required_hypotheses": [
+        "一般距离式要求正交投影",
+        "重叠公式要求 U、V 同形且列正交归一",
+        "右换基满足 RRᴴ=I"
+      ],
+      "failure_conditions": [
+        "不同秩时不能共用同一列数 r",
+        "非正交基的 UUᴴ 未必是投影",
+        "投影差的向量收缩不等同于 Frobenius 范数至多为 1"
+      ],
+      "variant_directions": [
+        "对同一标架右乘相位矩阵，再用正交子空间核对两个极端。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "投影距离",
+        "子空间重叠",
+        "弦距离",
+        "酉换基",
+        "正交投影",
+        "Grassmannian",
+        "chordal distance",
+        "subspace overlap",
+        "orthogonal projector",
+        "right unitary invariance",
+        "Matrix.trace"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:projection_distance_frobenius_trace_identity",
+          "lean_theorem": "projection_distance_frobenius_trace_identity",
+          "summary": "设 P、Q 为同一有限维复空间上的自伴幂等矩阵。将元素模平方和嵌入复数域后，‖P−Q‖_F² = tr(P) + tr(Q) − 2 tr(PQ)。两投影的秩可不同。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:43:34.571840+00:00"
+        },
+        {
+          "task_id": "generic:subspace_overlap_eta_chordal_duality",
+          "lean_theorem": "subspace_overlap_eta_chordal_duality",
+          "summary": "复矩阵 U、V 的行列指标相同，且 UᴴU=VᴴV=I。记 r 为列数、P_U=UUᴴ、P_V=VVᴴ，则 ‖P_U−P_V‖_F² = 2(r−‖UᴴV‖_F²)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:43:58.685984+00:00"
+        },
+        {
+          "task_id": "generic:projector_difference_norm_le_one_quad",
+          "lean_theorem": "projector_difference_norm_le_one_quad",
+          "summary": "对同一有限维复空间上的自伴幂等矩阵 P、Q 及任意向量 v，有 ∑ᵢ‖((P−Q)v)ᵢ‖² ≤ ∑ᵢ‖vᵢ‖²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:43:46.552904+00:00"
+        },
+        {
+          "task_id": "generic:subspace_projector_right_unitary_invariance",
+          "lean_theorem": "subspace_projector_right_unitary_invariance",
+          "summary": "给定同形复矩阵 U、V 和满足 RRᴴ=I 的列空间换基方阵 R，则 (UR)(UR)ᴴ=UUᴴ，且 ‖(UR)ᴴV‖_F²=‖UᴴV‖_F²。等式对未归一化的 U、V 也成立。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:44:10.501249+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-ISAC-04",
+      "track": "track3_mathlib2_bridge",
+      "name": "雷达模糊函数与恒虚警检测 / Radar ambiguity and CA-CFAR detection",
+      "bottleneck_pattern": "怎样核对延迟与多普勒响应、检测门限、积累增益和瞬时频率？",
+      "core_transformation": "用循环移位保能量和柯西不等式定位原点峰值。在检测式两侧消去公共正倍率；分别累加信号幅度和噪声功率，对二次相位求导。",
+      "required_hypotheses": [
+        "周期长度为正",
+        "参考窗非空且参考值非负",
+        "相干积累按 M 倍幅度和 M 倍噪声功率建模",
+        "扫频时长为正"
+      ],
+      "failure_conditions": [
+        "原点峰值未必唯一",
+        "只缩放待检单元会改变判决",
+        "角频率与频率相差 2π 因子"
+      ],
+      "variant_directions": [
+        "用门限相等时的严格判决和扫频两端的相位导数作检查。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "周期模糊函数",
+        "恒虚警检测",
+        "相干积累",
+        "线性调频",
+        "参考窗",
+        "periodic ambiguity function",
+        "CA-CFAR",
+        "cell averaging",
+        "coherent pulse integration",
+        "LFM chirp",
+        "Doppler frequency",
+        "Complex.exp"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:periodic_ambiguity_function_peak_at_origin",
+          "lean_theorem": "periodic_ambiguity_function_peak_at_origin",
+          "summary": "设 N 为正自然数，s:ZMod N→ℂ。对循环延迟 d 和实频率 f，令 A(d,f)=∑ₙ s(n)·conj(s(n−d))·exp(−2πif·n.val)。则 |A(0,0)|=∑ₙ|s(n)|²，且对任意 τ∈ZMod N、ν∈ℝ，有 |A(τ,ν)|≤|A(0,0)|。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:41:47.593221+00:00"
+        },
+        {
+          "task_id": "generic:ca_cfar_threshold_scale_invariance",
+          "lean_theorem": "ca_cfar_threshold_scale_invariance",
+          "summary": "设 ref 为非空有限集，参考值 yRef 在 ref 上非负，待检值 yCUT 为实数，α1≤α2，c>0。记 avg(f)=∑ᵢ∈ref f(i) / |ref|。则 c·yCUT>α1·avg(c·yRef) 当且仅当 yCUT>α1·avg(yRef)；若 yCUT>α2·avg(yRef)，则 yCUT>α1·avg(yRef)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:41:11.217545+00:00"
+        },
+        {
+          "task_id": "generic:coherent_pulse_integration_snr_gain",
+          "lean_theorem": "coherent_pulse_integration_snr_gain",
+          "summary": "设脉冲数 M 为正自然数，幅度 A 为实数，噪声方差 σ²>0。记单脉冲信噪比 snr1=A²/σ²，相干积累信噪比 snrCoh=(M·A)²/(M·σ²)。则 snrCoh=M·snr1，且 snr1≤snrCoh。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:41:23.237822+00:00"
+        },
+        {
+          "task_id": "generic:lfm_chirp_instantaneous_frequency_deriv",
+          "lean_theorem": "lfm_chirp_instantaneous_frequency_deriv",
+          "summary": "设 f0、B、T、t 为实数，T>0。令 φ(u)=2π(f0·u+B·u²/(2T))，ωInst(u)=2π(f0+(B/T)·u)。则 φ 在 t 处可导且导数为 ωInst(t)，并且 ωInst(0)=2πf0、ωInst(T)=2π(f0+B)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:41:35.466950+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-DSP-05",
+      "track": "track3_mathlib2_bridge",
+      "name": "Haar 小波、多相重构与紧框架 / Haar wavelets, polyphase reconstruction and tight frames",
+      "bottleneck_pattern": "怎样区分能量守恒、按比例重构和递推响应的单调性？",
+      "core_transformation": "将 Haar 和差除以 √2 后展开平方。用 RE=cI 合并分析和合成算子，用 ΦΦᴴ=AI 化简系数能量。将阶跃响应的剩余量写成几何幂。",
+      "required_hypotheses": [
+        "重构推出单射需 c≠0",
+        "一阶 IIR 从零启动且 0<α<1",
+        "紧框架恒等式作用在信号空间"
+      ],
+      "failure_conditions": [
+        "缩放重构不必是恒等重构",
+        "α=1 时响应一步到顶，不再严格递增",
+        "冗余框架的反向矩阵积未必为标量恒等阵"
+      ],
+      "variant_directions": [
+        "用相等输入检验 Haar 差分支，用零增益区分重构与可逆性。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "哈尔小波",
+        "多相重构",
+        "完美重构",
+        "紧框架",
+        "阶跃响应",
+        "Haar wavelet",
+        "two-point transform",
+        "polyphase matrix",
+        "perfect reconstruction",
+        "tight frame",
+        "IIR step response",
+        "Matrix.mulVec_mulVec"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:haar_2point_orthogonal_energy_conservation",
+          "lean_theorem": "haar_2point_orthogonal_energy_conservation",
+          "summary": "对任意实数 x、y，令 r₂=√2，s=(x+y) / r₂，d=(x−y) / r₂。则 s²+d²=x²+y²，且 (s+d) / r₂=x、(s−d) / r₂=y。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:45:22.139290+00:00"
+        },
+        {
+          "task_id": "generic:qmf_polyphase_perfect_reconstruction",
+          "lean_theorem": "qmf_polyphase_perfect_reconstruction",
+          "summary": "设 M 为有限指标集，E、R 为 M 上的复方阵，c 为复数。若 R·E=cI，则对每个复输入向量 x，R(Ex)=c·x，且每一分量 i 满足 (R(Ex))ᵢ=c·xᵢ。若 c≠0，则对任意输入 x₁、x₂，Ex₁=Ex₂ 蕴含 x₁=x₂。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:45:45.658615+00:00"
+        },
+        {
+          "task_id": "generic:first_order_iir_step_response_exact_bounds",
+          "lean_theorem": "first_order_iir_step_response_exact_bounds",
+          "summary": "设实数 α 满足 0<α<1，实序列 y 满足 y(0)=0，且对每个自然数 n 有 y(n+1)=(1−α)y(n)+α。则所有 n 均满足 y(n)=1−(1−α)ⁿ、0≤y(n)<1 和 y(n)<y(n+1)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:45:10.252423+00:00"
+        },
+        {
+          "task_id": "generic:parseval_tight_frame_energy_identity",
+          "lean_theorem": "parseval_tight_frame_energy_identity",
+          "summary": "设 d、K 为有限指标集，Φ 为行指标 d、列指标 K 的复矩阵，A 为实数。若 ΦΦᴴ=AI，则任意复向量 x:d→ℂ 满足 ∑ₖ |(Φᴴx)ₖ|²=A·∑ᵢ |xᵢ|²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:45:33.937258+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-DSP-06",
+      "track": "track3_mathlib2_bridge",
+      "name": "卡尔曼更新与自适应滤波 / Kalman updates and normalized LMS",
+      "bottleneck_pattern": "如何验证协方差半正定、标量增益最优以及自适应权重的单步变化？",
+      "core_transformation": "把 Joseph 更新的二次型拆成两个非负项。对标量增益配方得到 Riccati 映射，交叉相乘比较先验。展开 NLMS 权重误差，提取 μ(2−μ)。",
+      "required_hypotheses": [
+        "协方差对称半正定",
+        "增益优化要求先验与噪声方差为正",
+        "NLMS 目标无噪声，输入非零且 0≤μ≤2"
+      ],
+      "failure_conditions": [
+        "标量 Riccati 的严格上界要求观测系数非零",
+        "端点步长可使权重误差范数不变",
+        "单步不增不保证识别全部权重"
+      ],
+      "variant_directions": [
+        "用零观测系数检查增益，比较 μ=1 与 μ=2 的后验误差。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "卡尔曼滤波",
+        "协方差更新",
+        "归一化最小均方",
+        "权重收缩",
+        "标量增益",
+        "Kalman filter",
+        "Joseph form",
+        "covariance update",
+        "Riccati map",
+        "NLMS",
+        "adaptive filter",
+        "Matrix.transpose_mul"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:kalman_joseph_form_covariance_psd",
+          "lean_theorem": "kalman_joseph_form_covariance_psd",
+          "summary": "设 P、R 分别为状态空间和观测空间上的实对称矩阵，且对任意 u、w 有 uᵀPu≥0、wᵀRw≥0。对任意相容的观测矩阵 H 和增益 K，令 A=I−KH，P⁺=APAᵀ+KRKᵀ。则 (P⁺)ᵀ=P⁺，且对任意 v 有 vᵀP⁺v≥0。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:38:45.528532+00:00"
+        },
+        {
+          "task_id": "generic:kalman_scalar_gain_variance_optimality",
+          "lean_theorem": "kalman_scalar_gain_variance_optimality",
+          "summary": "设 p>0、r>0，h、k 为任意实数。令 D=h²p+r、k★=ph/D、V(g)=(1−gh)²p+g²r。则 V(k★)=pr/D，V(k)=V(k★)+D(k−k★)²，且 V(k★)≤V(k)、V(k★)≤p。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:38:57.480273+00:00"
+        },
+        {
+          "task_id": "generic:nlms_posterior_error_and_weight_contraction",
+          "lean_theorem": "nlms_posterior_error_and_weight_contraction",
+          "summary": "设 w、w★、x 为有限维实向量，xᵀx>0 且 0≤μ≤2。令 d=w★ᵀx、e=d−wᵀx、w⁺=w+(μe/(xᵀx))x。则 d−(w⁺)ᵀx=(1−μ)e，且 ‖w⁺−w★‖²=‖w−w★‖²−μ(2−μ)e²/(xᵀx)≤‖w−w★‖²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:39:21.491364+00:00"
+        },
+        {
+          "task_id": "generic:kalman_scalar_riccati_monotone_bound",
+          "lean_theorem": "kalman_scalar_riccati_monotone_bound",
+          "summary": "设 0≤p₁≤p₂、r>0，h 为任意实数。对 f(p)=pr/(h²p+r)，有 0≤f(p₁)≤f(p₂)≤p₂；若 h≠0，还有 f(p₂)<r/h²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:39:09.385067+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-OPT-04",
+      "track": "track3_mathlib2_bridge",
+      "name": "二次模型、软阈值与凸投影 / Quadratic models, soft thresholding and convex projection",
+      "bottleneck_pattern": "如何从局部模型或变分条件推出一步下降、最优性差距与投影收缩？",
+      "core_transformation": "在二次上模型中代入负梯度步，对下模型配方控制函数差。按 y 与 ±λ 的关系验证软阈值；互代两个投影点并相加变分条件。",
+      "required_hypotheses": [
+        "二次模型的曲率参数为正",
+        "下降系数为正需 0<η<2/L",
+        "软阈值 λ≥0",
+        "投影点属于目标集合且满足变分条件"
+      ],
+      "failure_conditions": [
+        "零梯度不保证严格下降",
+        "下模型中的比较点未必是最小点",
+        "只知点属于集合不足以推出投影收缩"
+      ],
+      "variant_directions": [
+        "取 y=±λ 核对零解，取 η=1/L 检查标准下降量。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "二次模型",
+        "软阈值",
+        "近端算子",
+        "梯度支配",
+        "凸投影",
+        "变分条件",
+        "quadratic model",
+        "gradient domination",
+        "soft thresholding",
+        "proximal operator",
+        "L1 regularization",
+        "Euclidean projection",
+        "Finset.sum_nonneg"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:l_smooth_gradient_descent_decrease_lemma",
+          "lean_theorem": "l_smooth_gradient_descent_decrease_lemma",
+          "summary": "设 L>0，有限维实向量 x、g 满足对任意 y 都有 f(y)≤f(x)+⟨g,y−x⟩+(L/2)‖y−x‖₂²。任意实步长 η 都满足 f(x−ηg)≤f(x)−η(1−Lη/2)‖g‖₂²。若 0<η<2/L，则函数值不增；取 η=1/L 得 f(x−g/L)≤f(x)−‖g‖₂²/(2L)。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:35:00.958616+00:00"
+        },
+        {
+          "task_id": "generic:strongly_convex_pl_gradient_domination",
+          "lean_theorem": "strongly_convex_pl_gradient_domination",
+          "summary": "对有限维实向量 x、y、g 和 μ>0，若 f(y)≥f(x)+⟨g,y−x⟩+(μ/2)‖y−x‖₂²，则 f(x)−f(y)≤‖g‖₂²/(2μ)。取 y 为最小点、g 为 x 处梯度时即得通常的 PL 界。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:35:25.392152+00:00"
+        },
+        {
+          "task_id": "generic:soft_thresholding_proximal_l1_optimality",
+          "lean_theorem": "soft_thresholding_proximal_l1_optimality",
+          "summary": "设 λ≥0，F(u)=(u−y)²/2+λ|u|。当 y>λ 时取 s=y−λ，当 y<−λ 时取 s=y+λ，其余情形取 s=0。对任意实数 x 有 F(s)+(x−s)²/2≤F(x)，因此 s 是唯一全局最小点。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:35:13.250271+00:00"
+        },
+        {
+          "task_id": "generic:convex_projection_pythagorean_nonexpansive",
+          "lean_theorem": "convex_projection_pythagorean_nonexpansive",
+          "summary": "设 p₁、p₂、z 属于有限维实向量集 C，且对 i=1,2 和每个 u∈C 均有 ⟨yᵢ−pᵢ,u−pᵢ⟩≤0。则 ‖p₁−z‖₂²+‖y₁−p₁‖₂²≤‖y₁−z‖₂²，且 ‖p₁−p₂‖₂²≤⟨p₁−p₂,y₁−y₂⟩、‖p₁−p₂‖₂²≤‖y₁−y₂‖₂²。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:34:48.943515+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-GSP-01",
+      "track": "track3_mathlib2_bridge",
+      "name": "图拉普拉斯与狄利克雷能量 / Laplacian quadratic forms and Dirichlet energy",
+      "bottleneck_pattern": "哪些权重条件分别保证信号能量非负、直流消除和迹等于总权重？",
+      "core_transformation": "按行和构造 L=D−W。交换指标后将 L 与 2D−L 的二次型分别写成加权差平方和与和平方和的一半。用行列和检验直流分量，逐项计算迹。",
+      "required_hypotheses": [
+        "能量比较要求权重对称且非负",
+        "零直流结论允许对称有符号权重",
+        "迹与总权重的等式采用零对角，非负性另需权重非负"
+      ],
+      "failure_conditions": [
+        "自环计入行和却在 L 的对角项中抵消",
+        "有向权重未必使列和为零",
+        "孤立点的度不能直接用作除数"
+      ],
+      "variant_directions": [
+        "用常数信号核对零响应，用二分图上的交替符号检查系数 2。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "图拉普拉斯",
+        "狄利克雷能量",
+        "零直流",
+        "加权度",
+        "无符号拉普拉斯",
+        "Dirichlet energy",
+        "combinatorial Laplacian",
+        "constant signal",
+        "zero DC",
+        "weighted outdegree",
+        "signless Laplacian",
+        "Matrix.diagonal",
+        "Matrix.trace"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:graph_laplacian_dirichlet_quadratic_form",
+          "lean_theorem": "graph_laplacian_dirichlet_quadratic_form",
+          "summary": "设 W 是任意有限指标集上的实对称逐项非负矩阵，dᵢ=∑ⱼWᵢⱼ，L=diag(d)−W。对任意实信号 x，xᵀLx=½∑ᵢ∑ⱼWᵢⱼ(xᵢ−xⱼ)²，且 xᵀLx≥0。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:37:23.281840+00:00"
+        },
+        {
+          "task_id": "generic:graph_laplacian_constant_nullspace_zero_dc",
+          "lean_theorem": "graph_laplacian_constant_nullspace_zero_dc",
+          "summary": "设 W 是任意有限指标集上的实对称矩阵，dᵢ=∑ⱼWᵢⱼ，L=diag(d)−W。对任意实常数 c 和实信号 x，Lᵀ=L，L(c𝟙)=0，且 ∑ᵢ(Lx)ᵢ=0。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:37:11.442202+00:00"
+        },
+        {
+          "task_id": "generic:graph_laplacian_trace_total_weight",
+          "lean_theorem": "graph_laplacian_trace_total_weight",
+          "summary": "设 W 是任意有限指标集上对角元全为零的逐项非负实方阵，dᵢ=∑ⱼWᵢⱼ，L=diag(d)−W。则 tr(L)=∑ᵢ∑ⱼWᵢⱼ，且 tr(L)≥0。这里不要求 W 对称。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:48:33.565258+00:00"
+        },
+        {
+          "task_id": "generic:graph_laplacian_spectral_upper_bound_two",
+          "lean_theorem": "graph_laplacian_spectral_upper_bound_two",
+          "summary": "设 W 是任意有限指标集上的实对称逐项非负矩阵，dᵢ=∑ⱼWᵢⱼ，D=diag(d)，L=D−W。对任意实信号 x，xᵀLx≤2∑ᵢdᵢxᵢ²。允许存在零度顶点。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:37:35.310032+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-DATA-04",
+      "track": "track3_mathlib2_bridge",
+      "name": "在线矩与集合差异 / Welford moments and set differences",
+      "bottleneck_pattern": "如何把流式更新还原为批量统计，并核对筛选样本和集合距离的分母？",
+      "core_transformation": "联合归纳前缀和与离差平方和。保留 EMA 初值权重后作几何求和；用全局极值逐项夹住子样本，再将并集拆成交集和对称差。",
+      "required_hypotheses": [
+        "Welford 的均值与 M2 均从零开始",
+        "EMA 权重非负需 0≤α≤1",
+        "子样本非空",
+        "距离的并集非空"
+      ],
+      "failure_conditions": [
+        "M2 尚未除以样本数",
+        "遗漏初值会损失权重",
+        "对称差基数的三角不等式不能直接套用不同分母"
+      ],
+      "variant_directions": [
+        "检查空前缀、单个观测和两个相同非空集合。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "在线均值",
+        "流式方差",
+        "离差平方和",
+        "指数移动平均",
+        "对称差",
+        "杰卡德距离",
+        "Welford algorithm",
+        "online mean",
+        "streaming variance",
+        "EMA",
+        "subset mean",
+        "Jaccard distance",
+        "symmetric difference",
+        "Finset.mem_symmDiff"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:welford_online_mean_m2_exact_recurrence",
+          "lean_theorem": "welford_online_mean_m2_exact_recurrence",
+          "summary": "对实数流 x，设 μ₀=M2₀=0，μₙ₊₁=μₙ+(xₙ−μₙ) / (n+1)，M2ₙ₊₁=M2ₙ+(xₙ−μₙ)(xₙ−μₙ₊₁)。则每个自然数 n 都满足 nμₙ=∑_{k<n} xₖ 和 M2ₙ=∑_{k<n} (xₖ−μₙ)²，包括空前缀。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:43:22.791345+00:00"
+        },
+        {
+          "task_id": "generic:ema_finite_horizon_weight_unity",
+          "lean_theorem": "ema_finite_horizon_weight_unity",
+          "summary": "对任意实数 α 和自然数 n，初始状态权重 (1−α)ⁿ 与各观测权重之和 ∑_{k<n} α(1−α)ᵏ 相加等于 1。若 0≤α≤1，则每个 k<n 的观测权重都非负。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:47.424918+00:00"
+        },
+        {
+          "task_id": "generic:subset_mean_bounded_by_global_extrema",
+          "lean_theorem": "subset_mean_bounded_by_global_extrema",
+          "summary": "给定有限指标集 S、非空子集 T⊆S 和实值函数 x。以 T 的基数为分母的算术平均值 (∑_{i∈T} xᵢ) / |T| 位于闭区间 [min_{i∈S} xᵢ, max_{i∈S} xᵢ] 内。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:43:10.881607+00:00"
+        },
+        {
+          "task_id": "generic:jaccard_distance_symm_diff_identity",
+          "lean_theorem": "jaccard_distance_symm_diff_identity",
+          "summary": "对同一可判定相等类型上的有限集 A、B、C，设 A∪B 非空，定义 dJ(X,Y)=1−|X∩Y|/|X∪Y|，商取实数。则 dJ(A,B)=|A△B|/|A∪B| 且 0≤dJ(A,B)≤1；另有 |A△C|≤|A△B|+|B△C|。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:42:59.213373+00:00"
+        }
+      ]
+    },
+    {
+      "id": "M-AUDIT-04",
+      "track": "track3_mathlib2_bridge",
+      "name": "概率评分、F1 与分箱校准 / Proper scoring, F1 and binned calibration",
+      "bottleneck_pattern": "怎样验证概率报告的最优性，并比较分箱误差、全局偏差与分类指标？",
+      "core_transformation": "将 Brier 超额损失写成报告误差的平方，将交叉熵差写成伯努利 KL 散度。用加权三角不等式比较 ECE 与全局偏差，用精确率和召回率之差的平方比较两种均值。",
+      "required_hypotheses": [
+        "对数评分的两个概率均在 (0,1) 内",
+        "F1 的精确率和召回率为正",
+        "分箱权重非负且和为 1，准确率和置信度在 [0,1] 内"
+      ],
+      "failure_conditions": [
+        "对数不能直接代入概率端点",
+        "分箱偏差可正负抵消，全局无偏不代表逐箱校准",
+        "零分母需另定评分规则"
+      ],
+      "variant_directions": [
+        "构造两箱等权反向偏差，再用真实概率报告检查两种损失的等号。"
+      ],
+      "lean_theorems": [],
+      "lean_counterexamples": [],
+      "keywords": [
+        "概率评分",
+        "分箱校准",
+        "校准误差",
+        "交叉熵",
+        "调和平均",
+        "Brier score",
+        "proper scoring rule",
+        "F1 score",
+        "harmonic mean",
+        "expected calibration error",
+        "ECE",
+        "binary cross entropy",
+        "Real.log"
+      ],
+      "proven_variants": [
+        {
+          "task_id": "generic:brier_score_proper_scoring_optimality",
+          "lean_theorem": "brier_score_proper_scoring_optimality",
+          "summary": "任取实数 p、q，定义 B(u)=p(1−u)²+(1−p)u²。则 B(q)=p(1−p)+(q−p)²，B(p)≤B(q)，且 B(q)=B(p) 当且仅当 q=p。当 p 是伯努利事件的真实概率时，B 是报告值 u 的期望 Brier 损失。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:35:49.213833+00:00"
+        },
+        {
+          "task_id": "generic:f1_score_harmonic_bounds_and_am_ineq",
+          "lean_theorem": "f1_score_harmonic_bounds_and_am_ineq",
+          "summary": "任取正实数 P、R，定义 F1=2PR/(P+R)。则 min(P,R)≤F1≤max(P,R)，且 F1≤(P+R) / 2。F1 等于算术平均值当且仅当 P=R。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:13.063226+00:00"
+        },
+        {
+          "task_id": "generic:ece_binned_calibration_global_bias_bound",
+          "lean_theorem": "ece_binned_calibration_global_bias_bound",
+          "summary": "设 bins 是有限分箱集合，箱内权重 wᵦ 非负且总和为 1，各箱准确率 aᵦ 和置信度 cᵦ 都在 [0,1] 内。令 ECE=∑ᵦ wᵦ|aᵦ−cᵦ|，全局准确率 A=∑ᵦ wᵦaᵦ，全局置信度 C=∑ᵦ wᵦcᵦ。则 0≤ECE≤1 且 |A−C|≤ECE。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:36:01.032084+00:00"
+        },
+        {
+          "task_id": "generic:binary_cross_entropy_proper_scoring_optimality",
+          "lean_theorem": "binary_cross_entropy_proper_scoring_optimality",
+          "summary": "设 0<p<1、0<q<1，令 L(u)=−[p ln u+(1−p)ln(1−u)]，D(p‖q)=p ln(p/q)+(1−p)ln((1−p) / (1−q))。则 L(q)=L(p)+D(p‖q)，L(p)≤L(q)，且 L(q)=L(p) 当且仅当 q=p。（Lean v4.36.0 独立编译与公理检查通过。）",
+          "verified_at": "2026-12-31T05:35:37.108615+00:00"
+        }
+      ]
     }
   ]
 }

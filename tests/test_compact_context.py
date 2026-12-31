@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 65)
+        self.assertEqual(len(methods), 81)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -265,7 +265,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 165)
+        self.assertEqual(len(entries), 229)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:
@@ -395,6 +395,38 @@ class CompactContextTest(unittest.TestCase):
              "watchdog_timeout_bounded_recovery_fsm"),
             ("M-AUDIT-03", "Bernoulli Pinsker divergence", "单点替换 均值敏感度",
              "bernoulli_kl_pinsker_quadratic_lower_bound"),
+            ("M-HW-06", "Gray code single-bit transition", "格雷码 指针回绕",
+             "gray_code_adjacent_single_bit_diff"),
+            ("M-HW-07", "Winograd minimal filtering four products", "反量化点积 滑窗展开",
+             "winograd_f2x3_minimal_filter_identity"),
+            ("M-MIXPREC-02", "Higham rounding error unit roundoff", "迭代改进 残差校正",
+             "higham_prod_one_plus_delta_bound"),
+            ("M-HW-08", "CMOS DVFS dynamic power", "动态调压调频 缓存层次",
+             "cmos_dvfs_cubic_power_and_energy_law"),
+            ("M-COMM-07", "OFDM cyclic prefix overhead", "循环前缀 单抽头均衡",
+             "ofdm_cp_spectral_efficiency_factor"),
+            ("M-ISAC-03", "RIS phase quantization coherent combining", "智能反射面 相位量化",
+             "ris_quantized_phase_coherence_loss"),
+            ("M-COMM-08", "Alamouti space-time block coding", "空间分集 注水分配",
+             "alamouti_2x2_orthogonality_and_decoupling"),
+            ("M-COMM-09", "Kraft prefix-free binary code", "前缀码 最小码距",
+             "kraft_inequality_prefix_free_binary_code"),
+            ("M-SUBSP-07", "Grassmannian chordal distance subspace overlap", "弦距离 酉换基",
+             "subspace_overlap_eta_chordal_duality"),
+            ("M-ISAC-04", "CA-CFAR cell averaging threshold", "恒虚警检测 相干积累",
+             "ca_cfar_threshold_scale_invariance"),
+            ("M-DSP-05", "Haar wavelet two-point transform", "多相重构 紧框架",
+             "haar_2point_orthogonal_energy_conservation"),
+            ("M-DSP-06", "Kalman Joseph form covariance update", "卡尔曼滤波 权重收缩",
+             "kalman_joseph_form_covariance_psd"),
+            ("M-OPT-04", "soft thresholding proximal operator", "软阈值 近端算子",
+             "soft_thresholding_proximal_l1_optimality"),
+            ("M-GSP-01", "Laplacian Dirichlet energy quadratic form", "图拉普拉斯 狄利克雷能量",
+             "graph_laplacian_dirichlet_quadratic_form"),
+            ("M-DATA-04", "Welford online mean streaming variance", "在线均值 流式方差",
+             "welford_online_mean_m2_exact_recurrence"),
+            ("M-AUDIT-04", "Brier score proper scoring rule", "分箱校准 概率评分",
+             "brier_score_proper_scoring_optimality"),
         )
         for card_id, english, chinese, lemma in cases:
             for query in (english, chinese):
