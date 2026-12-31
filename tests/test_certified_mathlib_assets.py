@@ -83,6 +83,150 @@ DOMAIN_CARDS = {
         "shannon_entropy_uniform_upper_bound",
         "chebyshev_polynomial_unit_interval_bound",
     }),
+    "M-SUBSP-02": ("wy_perturbation", {
+        "compact_wy_gauge_phase_invariance",
+        "compact_wy_core_perturbation_frobenius_bound",
+        "woodbury_sherman_morrison_matrix_identity",
+        "subspace_block_deflation_residual_orthogonality",
+    }),
+    "M-COMM-02": ("array_doa_mimo", {
+        "music_noise_subspace_null_spectrum",
+        "mmse_tikhonov_quadratic_optimality",
+        "ula_steering_vector_beam_pattern_identities",
+        "rls_forgetting_factor_window_bound",
+    }),
+    "M-HW-02": ("fpga_hw_arith", {
+        "mac_accumulator_bitwidth_guard_bits_bound",
+        "saturating_clip_projection_nonexpansive",
+        "horner_polynomial_pipeline_error_bound",
+        "systolic_tiled_gemm_exact_equivalence",
+    }),
+    "M-COMM-03": ("comm_coding_info", {
+        "hamming_sphere_packing_upper_bound",
+        "pam_constellation_average_energy_identity",
+        "bsc_cascade_flip_probability_identity",
+        "hellinger_tv_sandwiched_bounds",
+    }),
+    "M-DSP-02": ("dsp_spectral_filter", {
+        "circular_convolution_dft_multiplication_theorem",
+        "dft_time_shift_phase_modulation",
+        "iir_first_order_ar_bibo_stability_bound",
+        "rayleigh_quotient_hermitian_bounds",
+    }),
+    "M-DATA-02": ("data_streaming_ml", {
+        "softmax_shift_invariance_and_simplex_bounds",
+        "bloom_filter_zero_false_negative_invariant",
+        "weighted_mean_minimizes_weighted_l2_loss",
+        "online_ewma_convex_envelope_and_step_decay",
+    }),
+    "M-HW-03": ("hw_sched_queue", {
+        "token_bucket_leaky_fifo_backlog_bound",
+        "binary_reduction_tree_depth_and_associative_eq",
+        "little_law_finite_horizon_exact_identity",
+        "multi_stage_pipeline_latency_and_throughput_law",
+    }),
+    "M-AUDIT-02": ("quant_audit_stats", {
+        "popoviciu_bounded_variance_upper_bound",
+        "chebyshev_finite_sample_tail_bound",
+        "matrix_op_frobenius_norm_sandwich",
+        "psd_quadratic_form_congruence_and_trace_nonneg",
+    }),
+    "M-ISAC-01": ("isac_nearfield_radar", {
+        "fresnel_parabolic_range_error_bound",
+        "matched_filter_cross_correlation_peak_bound",
+        "discrete_cramer_rao_variance_lower_bound",
+        "isac_bandwidth_range_resolution_monotonicity",
+    }),
+    "M-SUBSP-03": ("matrix_spectral_stability", {
+        "gershgorin_circle_eigenvalue_inclusion",
+        "strictly_diagonally_dominant_injective",
+        "richardson_optimal_contraction_rate_bound",
+        "schur_complement_block_ldu_identity",
+    }),
+    "M-DSP-03": ("bci_eeg_neuro_signal", {
+        "csp_generalized_rayleigh_unit_interval",
+        "common_average_reference_orthogonal_projector",
+        "whitening_transform_covariance_identity",
+        "multichannel_bandpower_relative_simplex",
+    }),
+    "M-HW-04": ("hw_memory_noc_verify", {
+        "cyclic_bank_interleaving_conflict_free_stride",
+        "credit_based_flow_control_buffer_safety",
+        "fixed_priority_arbiter_onehot_grant_safety",
+        "fft_bit_reversal_involution_bijective",
+    }),
+    "M-COMM-04": ("mimo_precoding_capacity", {
+        "zf_precoder_zero_interuser_interference",
+        "sinr_fractional_monotonicity_and_bounds",
+        "mimo_rank_one_channel_beamforming_gain",
+        "ofdm_power_sum_rate_cauchy_upper_bound",
+    }),
+    "M-ISAC-02": ("nearfield_beamfocusing_6g", {
+        "rayleigh_distance_aperture_scaling_law",
+        "spherical_wave_distance_triangle_bounds",
+        "doppler_shift_velocity_carrier_bounds",
+        "subband_phase_spread_partition_bound",
+    }),
+    "M-HW-05": ("fixed_point_cordic_dsp", {
+        "complex_mul_gauss_three_mult_identity",
+        "cordic_rotation_norm_scaling_identity",
+        "twos_complement_sign_extension_invariance",
+        "fixed_point_right_shift_floor_error_bound",
+    }),
+    "M-SUBSP-04": ("matrix_factorization_qr", {
+        "householder_reflector_hermitian_unitary",
+        "givens_rotation_orthogonal_zeroing",
+        "cholesky_triangular_quadratic_positivity",
+        "gram_matrix_hermitian_psd_identity",
+    }),
+    "M-SUBSP-05": ("iterative_solver_krylov", {
+        "neumann_series_finite_truncation_residual",
+        "contraction_linear_iteration_error_bound",
+        "steepest_descent_exact_line_search_orth",
+        "chebyshev_three_term_recurrence_eval",
+    }),
+    "M-COMM-05": ("rf_impairment_iq_phase", {
+        "iq_imbalance_mirror_image_leakage_norm",
+        "papr_peak_to_average_power_bounds",
+        "unit_circle_phase_noise_chord_bound",
+        "adc_uniform_quantizer_sqnr_scaling",
+    }),
+    "M-COMM-06": ("ecc_linear_crc_ldpc", {
+        "linear_code_min_dist_eq_min_weight",
+        "parity_check_odd_weight_detection",
+        "repetition_code_majority_decoding_correct",
+        "binary_hamming_xor_weight_invariance",
+    }),
+    "M-DSP-04": ("dsp_window_multirate", {
+        "hann_window_bounds_and_symmetry",
+        "polyphase_decimation_sum_decomposition",
+        "signal_coherence_unit_interval_bound",
+        "moving_average_fir_convex_hull_and_dc_gain",
+    }),
+    "M-DATA-03": ("streaming_sketch_privacy", {
+        "l1_query_sensitivity_scaling_composition",
+        "convex_combination_aggregator_range_bound",
+        "normalized_importance_weights_expectation_mono",
+        "jaccard_similarity_unit_interval_and_sym",
+    }),
+    "M-SUBSP-06": ("tensor_tucker_lowrank", {
+        "bilateral_projection_tucker_error_split",
+        "low_rank_outer_product_frobenius_norm",
+        "unitary_invariance_frobenius_norm",
+        "matrix_trace_cyclic_and_frob_inner",
+    }),
+    "M-HWCTRL-02": ("hw_pipeline_control_fsm", {
+        "valid_ready_handshake_transfer_conservation",
+        "watchdog_timeout_bounded_recovery_fsm",
+        "hysteresis_schmitt_trigger_chatter_guard",
+        "wcet_serial_pipeline_deadline_margin",
+    }),
+    "M-AUDIT-03": ("audit_stats_concentration", {
+        "markov_finite_sample_nonneg_tail_bound",
+        "variance_second_moment_minus_sq_mean",
+        "empirical_mean_single_sample_sensitivity",
+        "bernoulli_kl_pinsker_quadratic_lower_bound",
+    }),
 }
 NAMES.update(name for _, names in DOMAIN_CARDS.values() for name in names)
 FRONTIER = {"M-OPT-01", "M-OPT-02", "M-OPT-03", "M-RL-01", "M-ECON-01", "M-ECON-02", "M-ALG-01", "M-ALG-02"}
@@ -98,10 +242,10 @@ class CertifiedMathlibAssets(unittest.TestCase):
         schema = load("certified_mathlib_lemmas_schema.json")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator(schema).validate(entries)
-        self.assertEqual((schema["minItems"], schema["maxItems"]), (69, 69))
-        self.assertEqual(len(entries), 69)
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (165, 165))
+        self.assertEqual(len(entries), 165)
         self.assertEqual({entry["name"] for entry in entries}, NAMES)
-        self.assertEqual(len({entry["id"] for entry in entries}), 69)
+        self.assertEqual(len({entry["id"] for entry in entries}), 165)
         for entry in entries:
             with self.subTest(name=entry["name"]):
                 self.assertEqual(set(entry), FIELDS)
@@ -144,8 +288,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
         library = load("library.json")
         Draft202012Validator(load("schema.json")).validate(library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 41)
-        self.assertEqual(len({card["id"] for card in methods}), 41)
+        self.assertEqual(len(methods), 65)
+        self.assertEqual(len({card["id"] for card in methods}), 65)
         cards = {card["id"]: card for card in methods}
         self.assertTrue(FRONTIER | DOMAIN_CARDS.keys() <= cards.keys())
         self.assertEqual(cards["M-REL-01"]["lean_theorems"], [
@@ -170,10 +314,11 @@ class CertifiedMathlibAssets(unittest.TestCase):
         cards = {card["id"]: card for card in load("library.json")["methods"]}
         entries = {entry["name"]: entry for entry in load("certified_mathlib_lemmas.json")}
         generic = {"graph", "bound", "measure", "finite", "martingale", "concentration", "inequality"}
+        coding = {"comm_hw", "comm_coding_info", "ecc_linear_crc_ldpc"}
         for card_id, (domain, expected) in DOMAIN_CARDS.items():
             with self.subTest(card=card_id):
                 card = cards[card_id]
-                track = "track2_coding" if domain == "comm_hw" else "track3_mathlib2_bridge"
+                track = "track2_coding" if domain in coding else "track3_mathlib2_bridge"
                 self.assertEqual(card["track"], track)
                 keywords = {k.strip().lower() for k in card["keywords"]}
                 self.assertFalse((generic | {"the", "and", "of", "for", "with"}) & keywords)
@@ -184,6 +329,8 @@ class CertifiedMathlibAssets(unittest.TestCase):
                 for variant in variants:
                     name = variant["lean_theorem"]
                     self.assertEqual(entries[name]["domain"], domain)
+                    axioms = entries[name]["standalone_axioms"]
+                    self.assertEqual(axioms, sorted(axioms))
                     self.assertEqual(entries[name]["id"], hashlib.sha256(name.encode()).hexdigest()[:32])
                     self.assertEqual(variant["task_id"], "generic:" + name)
                     self.assertIn("Lean v4.36.0 独立", variant["summary"])

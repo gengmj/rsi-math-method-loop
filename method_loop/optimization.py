@@ -93,7 +93,7 @@ def markdown(data):
     for section in ('round1_mvp', 'real_audit'):
         if section == 'real_audit':
             lines += ['', '百分比为相对 G0 的变化，按表中显示精度计算；未舍入值的变化见 [JSON](audits/optimization_comparison.json)。',
-                      '', '### 真实论文审计：接入方法库前后', '',
+                      '', '### 真实论文的审计结果：接入方法库前后', '',
                       '| 配置 | 篇数 | 平均步数 | 篇均 Token | 篇均耗时（秒） | 篇均费用（USD） |',
                       '|---|---:|---:|---:|---:|---:|']
         for r in data[section]:

@@ -27,8 +27,8 @@ flowchart TD
 | 入口 | 当前规模与用途 |
 |---|---|
 | [lean/](lean/) | 5 个公共模块，**37 theorem / 13 def**；锁定 v4.36.0，**零外部依赖**；本地 `import MethodLoop` |
-| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **69 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
-| [methods/](methods/) | **41** 张证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
+| [认证 Mathlib 引理](methods/certified_mathlib_lemmas.json) | **165 条**独立认证 Mathlib v4.36.0 引理，记录公理依赖；需 `import Mathlib`，与 Core 工程分开 |
+| [methods/](methods/) | **65** 张证明方法卡、**15** 张语义二审卡、**16** 张建模卡、**9** 张报错修复卡、**6** 张归档审计模式卡 |
 | [corpus/](corpus/) | **60 对** NL ↔ Lean：37 equivalent / 21 drifted / 2 inconclusive |
 | [knowledge/](knowledge/) | 自动目录、公共签名与语料摘要；由 `export-skill` 重建 |
 | [skills/](skills/) | 可挂载的 lean-audit-memory Skill，与目录确定性同步 |
@@ -49,9 +49,9 @@ python -X utf8 -m method_loop.compact_context --query "Bellman contraction fixed
 python -X utf8 -m method_loop.compact_context --query "Frobenius matrix perturbation" --max-bytes 5000
 ```
 
-v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 69 条认证引理。
+v4.1 先归一化 LaTeX、数学符号与英文词形，以库内 IDF 初筛，再按概念簇一致性重排；低置信候选拒答。默认离线、确定性，受 UTF-8 字节预算约束，默认加载 165 条认证引理。
 
-新增的 8 张卡覆盖定点计算、通信硬件、信号处理、数据处理、子空间算法、混合精度、硬件控制和跨层审计。每张卡通过 `proven_variants` 关联 4 条引理。例如检索 `Compact WY orthogonality defect`，可从 `M-SUBSP-01` 查到正交缺陷公式及其适用条件。
+第 3–5 批新增 24 张双语方法卡、96 条认证引理，覆盖阵列测向、近场雷达、信道编码、数值线性代数、硬件控制和统计审计等方向。每张新卡通过 `proven_variants` 关联 4 条引理。例如检索 `Fresnel near-field radar approximation`，可从 `M-ISAC-01` 查到抛物近似的误差方向、适用条件与四次余项上界。
 
 ```sh
 # 显式替换认证引理池
@@ -145,7 +145,7 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 
 百分比为相对 G0 的变化，按表中显示精度计算；未舍入值的变化见 [JSON](audits/optimization_comparison.json)。
 
-### 真实论文审计：接入方法库前后
+### 真实论文的审计结果：接入方法库前后
 
 | 配置 | 篇数 | 平均步数 | 篇均 Token | 篇均耗时（秒） | 篇均费用（USD） |
 |---|---:|---:|---:|---:|---:|
@@ -159,8 +159,8 @@ Round 1 是同组六题的 18 次实测；G2 同时增加方法卡与快筛，�
 ### 诚实边界
 
 - v4.1 概念簇与符号映射只是启发式，同簇不保证证明可迁移，下标可能被误作范数；命中后仍须核对前提和结论。
-- `card-telemetry` 仅 **2/41** 张证明卡有记录，共 32 次卡片命中，不是 32 个独立任务；平均 Token 差字段均为 0，不能据此估计节省量。
-- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 69 条认证池，也不属于本仓 Core 验收声明。
+- `card-telemetry` 仅 **2/65** 张证明卡有记录，共 32 次卡片命中，不是 32 个独立任务；平均 Token 差字段均为 0，不能据此估计节省量。
+- 历史 `M-PROB-02` 的 `audit_KL_nonneg`、`audit_protocol_composition` 为外部引用，不属于 165 条认证池，也不属于本仓 Core 验收声明。
 - 旧 `M-ALG-01/02` 的内容分别迁至 `M-REL-01 / M-LINALG-01`；当前两张 M-ALG 卡用于摊还与随机算法、通信复杂度，旧引用须按内容迁移。
 - 全部 60 对为已见种子或调试探针，对齐由作者标注，并非独立双人金标。按 family_id 整组切分，待定样例隔离，未经准入不进入训练；这些结果不支持未见泛化结论。
 - [106 篇审计报告](docs/AUDIT_CORPUS_REPORT.md)是历史快照，不能作为当前 166 篇统计分母；有限实例验算不替代一般证明。

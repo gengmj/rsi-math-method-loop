@@ -29,7 +29,7 @@ class CompactContextTest(unittest.TestCase):
         library = load("methods/library.json")
         validate("methods/schema.json", library)
         methods = library["methods"]
-        self.assertEqual(len(methods), 41)
+        self.assertEqual(len(methods), 65)
         method_ids = {card["id"] for card in methods}
         for card_id in ("M-NT-06", "M-GRAPH-03", "M-GRAPH-04",
                         "M-GRAPH-05", "M-GRAPH-06", "M-NT-07",
@@ -94,7 +94,8 @@ class CompactContextTest(unittest.TestCase):
         self.assertLessEqual(len(review.encode("utf-8")), 5000)
 
     def test_no_match_and_protocol(self):
-        for query in ("graph bound measure finite", "martingale concentration inequality"):
+        for query in ("graph bound measure finite", "martingale concentration inequality",
+                      "finite graph measure bound", "the and of for with"):
             for domain in (None, "graph", "nt"):
                 bundle = cc.build_context_bundle(query, domain=domain)
                 self.assertEqual(bundle["mode"], "v4_gated")
@@ -264,7 +265,7 @@ class CompactContextTest(unittest.TestCase):
         validate("methods/certified_mathlib_lemmas_schema.json", pool)
         entries = cc._read_lemmas(cc.METHODS_DIR / "certified_mathlib_lemmas.json",
                                   certified_only=True)
-        self.assertEqual(len(entries), 69)
+        self.assertEqual(len(entries), 165)
         bundle = cc.build_context_bundle("frobenius neumann power remainder")
         self.assertIn("frobenius_neumann_power_remainder_le", bundle["selected_ids"]["lemmas"])
         with tempfile.TemporaryDirectory() as directory:
@@ -346,6 +347,54 @@ class CompactContextTest(unittest.TestCase):
              "epoch_tagged_echo_isolation_safety_invariant"),
             ("M-AUDIT-01", "Chan variance merge parallel reduction", "跨层误差 误差预算",
              "parallel_chan_variance_merge_identity"),
+            ("M-SUBSP-02", "Woodbury Sherman Morrison right inverse", "低秩更新 块消去",
+             "woodbury_sherman_morrison_matrix_identity"),
+            ("M-COMM-02", "MUSIC noise subspace", "阵列测向 噪声子空间",
+             "music_noise_subspace_null_spectrum"),
+            ("M-HW-02", "Horner polynomial pipeline error", "霍纳法 饱和限幅",
+             "horner_polynomial_pipeline_error_bound"),
+            ("M-COMM-03", "Hamming sphere packing", "汉明球 球形填充",
+             "hamming_sphere_packing_upper_bound"),
+            ("M-DSP-02", "circular convolution DFT multiplication", "循环卷积 相位调制",
+             "circular_convolution_dft_multiplication_theorem"),
+            ("M-DATA-02", "Bloom filter zero false negatives", "布隆过滤器 零假阴性",
+             "bloom_filter_zero_false_negative_invariant"),
+            ("M-HW-03", "token bucket FIFO backlog", "令牌桶 队列积压",
+             "token_bucket_leaky_fifo_backlog_bound"),
+            ("M-AUDIT-02", "Popoviciu population variance", "总体方差 极差",
+             "popoviciu_bounded_variance_upper_bound"),
+            ("M-ISAC-01", "Fresnel near-field radar approximation", "近场雷达 菲涅耳近似",
+             "fresnel_parabolic_range_error_bound"),
+            ("M-SUBSP-03", "Gershgorin circle eigenvalue inclusion", "盖尔圆盘 严格对角占优",
+             "gershgorin_circle_eigenvalue_inclusion"),
+            ("M-DSP-03", "EEG common average reference", "脑电信号 公共平均参考",
+             "common_average_reference_orthogonal_projector"),
+            ("M-HW-04", "credit flow control buffer safety", "片上网络 信用流控",
+             "credit_based_flow_control_buffer_safety"),
+            ("M-COMM-04", "multiuser MIMO zero forcing precoder", "零迫预编码 用户间干扰",
+             "zf_precoder_zero_interuser_interference"),
+            ("M-ISAC-02", "Rayleigh distance aperture scaling", "瑞利距离 孔径缩放",
+             "rayleigh_distance_aperture_scaling_law"),
+            ("M-HW-05", "CORDIC rotation norm scaling", "旋转增益 补码符号扩展",
+             "cordic_rotation_norm_scaling_identity"),
+            ("M-SUBSP-04", "Householder reflector complex QR", "豪斯霍尔德反射 正交消元",
+             "householder_reflector_hermitian_unitary"),
+            ("M-SUBSP-05", "steepest descent exact line search", "最速下降 精确线搜索",
+             "steepest_descent_exact_line_search_orth"),
+            ("M-COMM-05", "IQ imbalance mirror image leakage", "镜像泄漏 峰均功率比",
+             "iq_imbalance_mirror_image_leakage_norm"),
+            ("M-COMM-06", "repetition code majority decoding", "重复码 多数译码",
+             "repetition_code_majority_decoding_correct"),
+            ("M-DSP-04", "polyphase decimation decomposition", "多相分解 抽取",
+             "polyphase_decimation_sum_decomposition"),
+            ("M-DATA-03", "normalized importance weights", "重要性权重 凸聚合",
+             "normalized_importance_weights_expectation_mono"),
+            ("M-SUBSP-06", "Tucker bilateral projection error", "双侧投影 外积能量",
+             "bilateral_projection_tucker_error_split"),
+            ("M-HWCTRL-02", "watchdog timeout heartbeat", "看门狗超时 安全锁存",
+             "watchdog_timeout_bounded_recovery_fsm"),
+            ("M-AUDIT-03", "Bernoulli Pinsker divergence", "单点替换 均值敏感度",
+             "bernoulli_kl_pinsker_quadratic_lower_bound"),
         )
         for card_id, english, chinese, lemma in cases:
             for query in (english, chinese):
